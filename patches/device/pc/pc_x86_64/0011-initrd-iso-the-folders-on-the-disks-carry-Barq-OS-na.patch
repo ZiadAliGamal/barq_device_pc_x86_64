@@ -1,0 +1,442 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:22:50 +0200
+Subject: [PATCH] initrd, iso: the folders on the disks carry Barq OS' name
+
+/barq on the ISO, BarqOS for data kept on the stick, EFI/BarqOS on the EFI
+partition, barq-logs and barq-addons. With names of its own, an installed Barq
+OS can sit beside another system of the same base without sharing its folders
+and its startup menu.
+---
+ initrd/pc_init.c       | 24 ++++++++---------
+ initrd/test_pc_init.py | 58 +++++++++++++++++++++---------------------
+ iso/build_iso.py       | 12 ++++-----
+ iso/remaster_iso.py    |  6 ++---
+ iso/test_build_iso.py  | 32 +++++++++++------------
+ iso/test_grub_menu.py  |  4 +--
+ rootdir/fstab.pc       |  2 +-
+ 7 files changed, 69 insertions(+), 69 deletions(-)
+
+diff --git a/initrd/pc_init.c b/initrd/pc_init.c
+index 7899fa5..83162b2 100644
+--- a/initrd/pc_init.c
++++ b/initrd/pc_init.c
+@@ -9,18 +9,18 @@
+  * Before it mounts the user data it does the wipe Settings' Erase all data asked for in misc.img ("factory reset").
+  *
+  * Kernel command line:
+- *   pc.src=DIR      install folder, relative to the partition root (default: lineage)
++ *   pc.src=DIR      install folder, relative to the partition root (default: barq)
+  *   pc.live=1       keep user data in RAM (the live ISO)
+  *   pc.apex_reset=1 once: remove /data/apex/decompressed before Android starts (a boot loop after a power cut)
+  *   pc.previous=1   boot the system kept from before the last update (system.old.img / system.old/)
+- *   pc.persist=1    with pc.live=1: keep user data in LineageOS/userdata.img on the stick instead of RAM;
++ *   pc.persist=1    with pc.live=1: keep user data in BarqOS/userdata.img on the stick instead of RAM;
+  *                   the first boot asks its size and creates it
+  *   iso-scan/filename=PATH  the live ISO is this file on some partition (multiboot sticks); without it,
+  *                   pc-init also looks for our ISO (volume label BARQ_OS) at the root and one
+  *                   folder down of every partition, as Ventoy keeps them
+  *   pc.id=ID        only accept a folder holding install-ID.id (written by the installer; the live ISO
+  *                   uses pc.id=live), so an installed system and the live USB stick never get mixed up
+- *   pc.addons=0     with pc.live=1: leave out the add-on zips in lineage-pc-addons/ on the stick
++ *   pc.addons=0     with pc.live=1: leave out the add-on zips in barq-addons/ on the stick
+  *   pc.ksu=0        start without KernelSU, whose module (the system's /vendor/lib/modules/kernelsu.ko) is
+  *                   otherwise loaded before Android starts unless Settings turned it off (/metadata/pc-ksu.off);
+  *                   the boot entry "without KernelSU" has it, the way back when a KernelSU module stops the start;
+@@ -69,7 +69,7 @@
+ #include <termios.h>
+ #include <unistd.h>
+ 
+-#define DEFAULT_SRC "lineage"
++#define DEFAULT_SRC "barq"
+ #define SRC_MOUNT "/mnt/src"
+ #define ISO_MOUNT "/mnt/iso"
+ #define ANDROID_ROOT "/android"
+@@ -80,11 +80,11 @@
+ #define MAX_ADDONS 8
+ #define FIND_TRIES 60
+ /* The live ISO's boot logs: this folder at the root of the partition holding the ISO. */
+-#define LIVE_LOGS "lineage-pc-logs"
++#define LIVE_LOGS "barq-logs"
+ /* The live ISO's persistent user data (pc.persist=1): an ext4 image in this folder of the same partition.
+  * The first boot asks its size, copies in a small empty ext4 (the template build_iso.py puts in the
+  * initrd: its non-zero blocks only), grows the file and then the file system, online. */
+-#define PERSIST_DIR "LineageOS"
++#define PERSIST_DIR "BarqOS"
+ #define PERSIST_IMAGE SRC_MOUNT "/" PERSIST_DIR "/userdata.img"
+ #define PERSIST_TEMPLATE "/persist/userdata.pcx"
+ #define PERSIST_MAGIC "PCX1"
+@@ -159,7 +159,7 @@ static void parse_cmdline(const char *cmdline, struct options *o)
+ 
+ /* ---- plan ------------------------------------------------------------------------------ */
+ 
+-/* An add-on zip from the live stick (lineage-pc-addons/): its addon.img's bytes inside the zip, and the
++/* An add-on zip from the live stick (barq-addons/): its addon.img's bytes inside the zip, and the
+  * ro.system.build.date.utc its addon.json names (empty when none). */
+ struct slice {
+ 	unsigned long long offset, size;
+@@ -1831,7 +1831,7 @@ static void mount_metadata(const struct options *o, struct plan *p)
+  * (fstab's /misc), then restarts into recovery, which formats /data and /metadata. This system has neither: without
+  * /misc uncrypt failed and system_server stopped at "failed to setup BCB", so the button did nothing (#531).
+  *
+- * misc is now a file: misc.img in the install folder, LineageOS/misc.img on a persistent live stick, and a file in RAM
++ * misc is now a file: misc.img in the install folder, BarqOS/misc.img on a persistent live stick, and a file in RAM
+  * on the live ISO (its data is in RAM, gone with the restart anyway). pc-init makes it when it is missing, attaches it
+  * to a loop device and makes MISC_NODE for it before Android starts. On the next boot it reads the
+  * message before anything mounts the data and does what recovery would: --wipe_data (and --wipe_ab) formats the user
+@@ -2618,7 +2618,7 @@ static void show_first_start_text(int quiet)
+ }
+ 
+ #define LOG_STICK_TRIES 2
+-#define LOG_STICK_README "Logs of the last boots of LineageOS for PCs. Send this folder to the developer.\n"
++#define LOG_STICK_README "Logs of the last starts of Barq OS. Attach this folder when you report a problem.\n"
+ 
+ /* The disk a block device belongs to: its own name, or the parent of a partition. */
+ static int disk_of(const char *name, char *disk, size_t len)
+@@ -3024,7 +3024,7 @@ static void keep_live_logs(const struct plan *p)
+  * and Android takes in the add-on's apps; with pc.persist=1 the layers' fingerprint (describe_layers) makes adding or
+  * removing a zip an upgrade, as on an install. An add-on made for another build is left out (mount_root). The
+  * installer copies the same zip into a new install (PcInstaller, pc-installd stick_google_apps). */
+-#define STICK_ADDONS "lineage-pc-addons"
++#define STICK_ADDONS "barq-addons"
+ #define ADDON_STICK_MOUNT "/mnt/addon-stick"
+ #define ZIP_DIR_MAX (64 * 1024)
+ #define ZIP_TAIL_MAX (ZIP_DIR_MAX + 22)
+@@ -3121,7 +3121,7 @@ static void add_stick_addon(const char *path, struct plan *p)
+ 		close(fd);
+ }
+ 
+-/* The zips of root/lineage-pc-addons, in name order; 0 when the folder is not there. */
++/* The zips of root/barq-addons, in name order; 0 when the folder is not there. */
+ static int add_stick_folder(const char *root, struct plan *p)
+ {
+ 	char dir[PATH_MAX / 2], names[MAX_ADDONS][NAME_MAX + 1];
+@@ -3176,7 +3176,7 @@ static void add_second_stick_addons(struct plan *p)
+ 		closedir(dir);
+ }
+ 
+-/* The live ISO's layers: lineage-pc-addons/ next to it, else on a second stick. */
++/* The live ISO's layers: barq-addons/ next to it, else on a second stick. */
+ static void find_stick_addons(struct plan *p)
+ {
+ 	p->addon_count = 0;
+diff --git a/initrd/test_pc_init.py b/initrd/test_pc_init.py
+index e66eb14..b52c4ca 100644
+--- a/initrd/test_pc_init.py
++++ b/initrd/test_pc_init.py
+@@ -46,7 +46,7 @@ class PcInitTest(unittest.TestCase):
+ 
+ class CmdlineTest(PcInitTest):
+     def test_defaults(self):
+-        self.assertEqual(self.parse("quiet"), {"src": "lineage", "live": "0", "previous": "0", "id": "", "iso": ""})
++        self.assertEqual(self.parse("quiet"), {"src": "barq", "live": "0", "previous": "0", "id": "", "iso": ""})
+ 
+     def test_reads_the_install_folder_live_mode_and_previous_system(self):
+         self.assertEqual(self.parse("BOOT_IMAGE=/x pc.src=android/lineage pc.live=1 pc.previous=1 quiet"),
+@@ -60,25 +60,25 @@ class PlanTest(PcInitTest):
+     # The install folder holds the system as one image or extracted, and the user data as an image or a
+     # folder; the live ISO keeps user data in RAM.
+     def test_system_image_and_data_folder(self):
+-        root = self.install("lineage/system.img", "lineage/userdata/")
+-        self.assertEqual(self.plan(root), {"system": "lineage/system.img", "system_kind": "img",
+-                                           "data": "lineage/userdata", "data_kind": "dir",
+-                                           "metadata": "lineage/metadata", "metadata_kind": "dir",
++        root = self.install("barq/system.img", "barq/userdata/")
++        self.assertEqual(self.plan(root), {"system": "barq/system.img", "system_kind": "img",
++                                           "data": "barq/userdata", "data_kind": "dir",
++                                           "metadata": "barq/metadata", "metadata_kind": "dir",
+                                            "logs": "", "addons": ""})
+ 
+     def test_extracted_system_and_data_image(self):
+-        root = self.install("lineage/system/init", "lineage/data.img")
+-        self.assertEqual(self.plan(root), {"system": "lineage/system", "system_kind": "dir",
+-                                           "data": "lineage/data.img", "data_kind": "img",
+-                                           "metadata": "lineage/metadata", "metadata_kind": "dir",
++        root = self.install("barq/system/init", "barq/data.img")
++        self.assertEqual(self.plan(root), {"system": "barq/system", "system_kind": "dir",
++                                           "data": "barq/data.img", "data_kind": "img",
++                                           "metadata": "barq/metadata", "metadata_kind": "dir",
+                                            "logs": "", "addons": ""})
+ 
+     def test_a_new_install_gets_a_data_folder(self):
+-        root = self.install("lineage/system.img")
++        root = self.install("barq/system.img")
+         self.assertEqual(self.plan(root)["data_kind"], "dir")
+ 
+     def test_live_keeps_data_in_ram(self):
+-        root = self.install("lineage/system.img", "lineage/data.img")
++        root = self.install("barq/system.img", "barq/data.img")
+         plan = self.plan(root, "pc.live=1")
+         self.assertEqual((plan["data"], plan["data_kind"]), ("", "tmpfs"))
+         self.assertEqual((plan["metadata"], plan["metadata_kind"]), ("", "tmpfs"))
+@@ -86,45 +86,45 @@ class PlanTest(PcInitTest):
+     # The live ISO keeps /metadata in RAM, so the boot logs (/metadata/pc-logs) would die with a PC that
+     # freezes; they go to a folder on the stick instead. An installed system keeps them in metadata/.
+     def test_live_logs_go_to_the_stick(self):
+-        root = self.install("lineage/system.img")
+-        self.assertEqual(self.plan(root, "pc.live=1")["logs"], "lineage-pc-logs")
++        root = self.install("barq/system.img")
++        self.assertEqual(self.plan(root, "pc.live=1")["logs"], "barq-logs")
+ 
+     def test_installed_logs_stay_in_metadata(self):
+-        root = self.install("lineage/system.img")
++        root = self.install("barq/system.img")
+         self.assertEqual(self.plan(root)["logs"], "")
+ 
+     # Add-ons (the installer's choice of Google services) are images in addons/, laid over the system
+     # in name order; an update replaces the system and keeps them.
+     def test_addons_are_listed_in_name_order(self):
+-        root = self.install("lineage/system.img", "lineage/addons/b-google.img", "lineage/addons/a-fix.img",
+-                            "lineage/addons/notes.txt")
+-        self.assertEqual(self.plan(root)["addons"], "lineage/addons/a-fix.img,lineage/addons/b-google.img")
++        root = self.install("barq/system.img", "barq/addons/b-google.img", "barq/addons/a-fix.img",
++                            "barq/addons/notes.txt")
++        self.assertEqual(self.plan(root)["addons"], "barq/addons/a-fix.img,barq/addons/b-google.img")
+ 
+     def test_live_has_no_addons(self):
+-        root = self.install("lineage/system.img", "lineage/addons/google.img")
++        root = self.install("barq/system.img", "barq/addons/google.img")
+         self.assertEqual(self.plan(root, "pc.live=1")["addons"], "")
+ 
+     def test_previous_system_after_a_bad_update(self):
+-        root = self.install("lineage/system.img", "lineage/system.old.img")
+-        self.assertEqual(self.plan(root, "pc.previous=1")["system"], "lineage/system.old.img")
+-        root = self.install("lineage/system/init", "lineage/system.old/init")
+-        self.assertEqual(self.plan(root, "pc.previous=1")["system"], "lineage/system.old")
++        root = self.install("barq/system.img", "barq/system.old.img")
++        self.assertEqual(self.plan(root, "pc.previous=1")["system"], "barq/system.old.img")
++        root = self.install("barq/system/init", "barq/system.old/init")
++        self.assertEqual(self.plan(root, "pc.previous=1")["system"], "barq/system.old")
+ 
+     def test_custom_folder(self):
+         root = self.install("os/android/system.img")
+         self.assertEqual(self.plan(root, "pc.src=os/android")["system"], "os/android/system.img")
+ 
+     # With pc.id= the folder must hold install-<id>.id: an installed system and the live ISO both use
+-    # the folder name "lineage", and each must find its own copy when the other's disk is attached.
++    # the folder name "barq", and each must find its own copy when the other's disk is attached.
+     def test_the_install_id_picks_the_right_folder(self):
+-        root = self.install("lineage/system.img", "lineage/install-0011aabb.id")
+-        self.assertEqual(self.plan(root, "pc.id=0011aabb")["system"], "lineage/system.img")
++        root = self.install("barq/system.img", "barq/install-0011aabb.id")
++        self.assertEqual(self.plan(root, "pc.id=0011aabb")["system"], "barq/system.img")
+         self.assertIsNone(self.plan(root, "pc.id=ffff0000"))
+         self.assertIsNone(self.plan(root, "pc.id=live pc.live=1"))
+ 
+     def test_without_an_id_any_folder_will_do(self):
+-        root = self.install("lineage/system.img", "lineage/install-0011aabb.id")
+-        self.assertEqual(self.plan(root)["system"], "lineage/system.img")
++        root = self.install("barq/system.img", "barq/install-0011aabb.id")
++        self.assertEqual(self.plan(root)["system"], "barq/system.img")
+ 
+     def test_a_partition_without_the_folder_is_not_the_install(self):
+         self.assertIsNone(self.plan(self.install("other/system.img")))
+@@ -147,9 +147,9 @@ class LiveLogsTest(PcInitTest):
+     def test_the_stick_folder_becomes_the_log_folder(self):
+         self.assertEqual(self.run_exe("--live-logs").splitlines(), [
+             "remount /mnt/src rw",
+-            "mkdir /mnt/src/lineage-pc-logs",
++            "mkdir /mnt/src/barq-logs",
+             "mkdir /android/metadata/pc-logs",
+-            "bind /mnt/src/lineage-pc-logs /android/metadata/pc-logs",
++            "bind /mnt/src/barq-logs /android/metadata/pc-logs",
+             "write /proc/sys/vm/dirty_writeback_centisecs 100",
+             "write /proc/sys/vm/dirty_expire_centisecs 100",
+         ])
+diff --git a/iso/build_iso.py b/iso/build_iso.py
+index 06f5619..a03af86 100644
+--- a/iso/build_iso.py
++++ b/iso/build_iso.py
+@@ -3,11 +3,11 @@
+ 
+   build_iso.py OUT.iso [--kernel BZIMAGE] [--system SYSTEM_IMG]
+ 
+-The ISO holds the install folder /lineage (kernel, initrd.img with pc-init, system.img, install-live.id,
++The ISO holds the install folder /barq (kernel, initrd.img with pc-init, system.img, install-live.id,
+ grubx64.efi: the GRUB the installer puts on the ESP, shimx64.efi and mmx64.efi for the installer too,
+ ENROLL_THIS_KEY_IN_MOKMANAGER.der and SECURE_BOOT.txt, and grub-pc/: boot.img, core.img and the i386-pc
+ modules it writes to a BIOS disk) and a GRUB menu that boots it live: user data stays in RAM (pc.live=1), or
+-with the persistent entry in LineageOS/userdata.img on the stick (pc.persist=1).
++with the persistent entry in BarqOS/userdata.img on the stick (pc.persist=1).
+ 
+ UEFI boots shim (signed by Microsoft) from the EFI system partition image efi.img; shim starts our GRUB,
+ which, like the kernel, is signed with the builder's key ($PC_SECUREBOOT_KEYS, secureboot/make_keys.sh).
+@@ -40,16 +40,16 @@ from secureboot import (HELP_NAME, HELP_TEXT, ISO_ESP_FILES, LIVE_FOLDER_FILES,
+                         esp_image_bytes, find_revoked, parse_sbat_level, require_keys, require_shim, sbat_csv,
+                         sbsign_args, sbverify_args)
+ 
+-FOLDER = 'lineage'
++FOLDER = 'barq'
+ LIVE_ID = 'live'
+ VOLUME_ID = 'BARQ_OS'
+ 
+-# The installed system's GRUB: loaded by shim from EFI/LineageOS on the ESP, it reads grub.cfg there
++# The installed system's GRUB: loaded by shim from EFI/BarqOS on the ESP, it reads grub.cfg there
+ # (written by pc-installd) and must read every file system an install folder may live on. Under Secure
+ # Boot GRUB loads no module from disk, so every command its menus use is built in. sleep: the start check's message
+ # (an update that did not start, pc-installd's grubcfg.h) stays on screen; pc-installd only writes it for a GRUB
+ # that has it.
+-INSTALL_GRUB_PREFIX = '/EFI/LineageOS'
++INSTALL_GRUB_PREFIX = '/EFI/BarqOS'
+ BASE_GRUB_MODULES = ('part_gpt', 'part_msdos', 'fat', 'ext2', 'f2fs', 'btrfs', 'ntfs', 'exfat', 'iso9660',
+                         'search', 'search_fs_file', 'search_fs_uuid', 'normal', 'linux', 'configfile', 'echo',
+                         'test', 'all_video', 'efi_gop', 'gfxterm', 'font', 'gzio', 'xzio', 'zstd', 'reboot',
+@@ -96,7 +96,7 @@ BASE_CMDLINE = ('androidboot.hardware=pc androidboot.selinux=permissive firmware
+ # computer (same folder name) is never booted as the live one.
+ BOOT_ENTRIES = (
+     ('Barq OS', f'pc.live=1 pc.id={LIVE_ID} quiet'),
+-    # Apps, settings and files kept on the stick in LineageOS/userdata.img; the first boot asks its size.
++    # Apps, settings and files kept on the stick in BarqOS/userdata.img; the first boot asks its size.
+     ('Barq OS (persistent: keep data on the USB stick)', f'pc.live=1 pc.id={LIVE_ID} pc.persist=1 quiet'),
+     ('Barq OS (safe graphics)', f'pc.live=1 pc.id={LIVE_ID} nomodeset'),
+     # Laptops with an NVIDIA card next to the integrated GPU: NVIDIA is not supported yet, and with
+diff --git a/iso/remaster_iso.py b/iso/remaster_iso.py
+index 4085da1..c566c36 100755
+--- a/iso/remaster_iso.py
++++ b/iso/remaster_iso.py
+@@ -13,7 +13,7 @@ modules change: a change on the Android side (rootdir/, sepolicy/) still needs t
+ 
+ With Secure Boot on, the official GRUB (signed with upstream's key) starts this kernel only if the key that
+ signed it is enrolled too: --key puts that key's .der (pc-secureboot.der) beside upstream's, on the EFI
+-image where MokManager finds it and in /lineage, and SECURE_BOOT.txt says to enroll both.
++image where MokManager finds it and in /barq, and SECURE_BOOT.txt says to enroll both.
+ 
+ Everything else stays as it was: the boot records (BIOS El Torito, efi.img, the hybrid MBR and GPT), the
+ volume id and the date, which is also the ISO's UUID that the UEFI GRUB searches for. system.img is edited
+@@ -31,7 +31,7 @@ import tempfile
+ from pathlib import Path
+ 
+ HERE = Path(__file__).resolve().parent
+-FOLDER = 'lineage'
++FOLDER = 'barq'
+ MODULES = '/system/vendor/lib/modules'
+ ANDROID_MODULES = '/vendor/lib/modules'
+ INDEXES = ('modules.dep', 'modules.alias', 'modules.softdep', 'modules.load')
+@@ -207,7 +207,7 @@ def boot_options(iso):
+ 
+ 
+ def add_kernel_key(tree, der):
+-    """der beside upstream's key, on efi.img (FAT, where MokManager looks) and in /lineage; the note in both
++    """der beside upstream's key, on efi.img (FAT, where MokManager looks) and in /barq; the note in both
+     SECURE_BOOT.txt."""
+     efi = tree / 'efi.img'
+     note = tree / FOLDER / 'SECURE_BOOT.txt'
+diff --git a/iso/test_build_iso.py b/iso/test_build_iso.py
+index e016d1d..0c70eb3 100644
+--- a/iso/test_build_iso.py
++++ b/iso/test_build_iso.py
+@@ -17,50 +17,50 @@ def boot_entries(cfg):
+ 
+ class KernelCmdlineTest(unittest.TestCase):
+     def test_android_needs_these_to_boot_from_the_folder(self):
+-        cmdline = kernel_cmdline("lineage", "pc.live=1")
+-        for arg in ("androidboot.hardware=pc", "firmware_class.path=/vendor/firmware", "pc.src=lineage",
++        cmdline = kernel_cmdline("barq", "pc.live=1")
++        for arg in ("androidboot.hardware=pc", "firmware_class.path=/vendor/firmware", "pc.src=barq",
+                     "pc.live=1"):
+             self.assertIn(arg, cmdline.split())
+ 
+     def test_selinux_is_permissive_while_the_policy_is_brought_up(self):
+-        self.assertIn("androidboot.selinux=permissive", kernel_cmdline("lineage", "").split())
++        self.assertIn("androidboot.selinux=permissive", kernel_cmdline("barq", "").split())
+ 
+ 
+ class GrubCfgTest(unittest.TestCase):
+     def test_every_entry_boots_the_kernel_and_initrd_from_the_folder(self):
+-        cfg = grub_cfg("lineage")
++        cfg = grub_cfg("barq")
+         self.assertEqual(cfg.count("menuentry "), len(BOOT_ENTRIES) + 1)  # + the Secure Boot help
+-        self.assertEqual(cfg.count("linux /lineage/kernel "), len(BOOT_ENTRIES))
+-        self.assertEqual(cfg.count("initrd /lineage/initrd.img"), len(BOOT_ENTRIES))
++        self.assertEqual(cfg.count("linux /barq/kernel "), len(BOOT_ENTRIES))
++        self.assertEqual(cfg.count("initrd /barq/initrd.img"), len(BOOT_ENTRIES))
+ 
+     def test_live_entries_keep_data_in_ram_and_safe_graphics_skips_the_gpu_driver(self):
+-        cfg = grub_cfg("lineage")
++        cfg = grub_cfg("barq")
+         entries = boot_entries(cfg)
+         self.assertTrue(all("pc.live=1" in e for e in entries))
+         self.assertTrue(any("nomodeset" in e for e in entries))
+         self.assertIn("console=ttyS0", cfg)
+ 
+     def test_a_help_entry_shows_how_to_enroll_the_key(self):
+-        cfg = grub_cfg("lineage")
+-        self.assertIn("cat /lineage/SECURE_BOOT.txt", cfg)
+-        self.assertEqual(cfg.count("linux /lineage/kernel "), len(BOOT_ENTRIES))
++        cfg = grub_cfg("barq")
++        self.assertIn("cat /barq/SECURE_BOOT.txt", cfg)
++        self.assertEqual(cfg.count("linux /barq/kernel "), len(BOOT_ENTRIES))
+ 
+     def test_live_entries_only_boot_the_iso_folder(self):
+         # An installed system on the same computer uses the same folder name; pc.id=live makes pc-init
+         # skip it, because only the ISO holds install-live.id.
+-        entries = boot_entries(grub_cfg("lineage"))
++        entries = boot_entries(grub_cfg("barq"))
+         self.assertTrue(all(f"pc.id={LIVE_ID}" in e for e in entries))
+-        self.assertEqual(live_id_file("lineage"), "lineage/install-live.id")
++        self.assertEqual(live_id_file("barq"), "barq/install-live.id")
+ 
+ 
+ class InstallGrubTest(unittest.TestCase):
+-    # The installer copies this GRUB to EFI/LineageOS on the ESP; it reads grub.cfg next to itself and
++    # The installer copies this GRUB to EFI/BarqOS on the ESP; it reads grub.cfg next to itself and
+     # must read every file system an install folder can live on.
+     def test_reads_its_config_from_the_esp_folder(self):
+         args = grub_mkimage_args(Path("grubx64.efi"), Path("sbat.csv"))
+         self.assertEqual(args[args.index("-O") + 1], "x86_64-efi")
+         self.assertEqual(args[args.index("-p") + 1], INSTALL_GRUB_PREFIX)
+-        self.assertEqual(INSTALL_GRUB_PREFIX, "/EFI/LineageOS")
++        self.assertEqual(INSTALL_GRUB_PREFIX, "/EFI/BarqOS")
+ 
+     def test_carries_the_file_systems_and_commands_it_needs(self):
+         args = grub_mkimage_args(Path("grubx64.efi"), Path("sbat.csv"))
+@@ -210,13 +210,13 @@ class LoopbackCfgTest(unittest.TestCase):
+     # Multiboot loaders (Ventoy's GRUB2 mode, Super GRUB2, grub's own loopback) boot an ISO file through
+     # boot/grub/loopback.cfg with ${iso_path} set; pc-init then finds the file by iso-scan/filename=.
+     def test_same_entries_with_the_iso_path(self):
+-        cfg = loopback_cfg("lineage")
++        cfg = loopback_cfg("barq")
+         entries = [e for e in cfg.split("menuentry ")[1:] if "linux " in e]
+         self.assertEqual(len(entries), len(BOOT_ENTRIES))
+         self.assertTrue(all("iso-scan/filename=${iso_path}" in e for e in entries))
+ 
+     def test_the_plain_menu_has_no_iso_path(self):
+-        self.assertNotIn("iso-scan/filename", grub_cfg("lineage"))
++        self.assertNotIn("iso-scan/filename", grub_cfg("barq"))
+ 
+ 
+ class AdbDebugEntryTest(unittest.TestCase):
+diff --git a/iso/test_grub_menu.py b/iso/test_grub_menu.py
+index 4190cd5..929a004 100755
+--- a/iso/test_grub_menu.py
++++ b/iso/test_grub_menu.py
+@@ -35,7 +35,7 @@ from build_iso import INSTALL_GRUB_MODULES, INSTALL_GRUB_PREFIX, build_font_memd
+ 
+ INSTALLD = TOP / 'packages/apps/PcInstaller/installd'
+ OVMF_DIRS = (Path('/usr/share/edk2/ovmf'), Path('/usr/share/OVMF'), Path('/usr/share/edk2-ovmf/x64'))
+-MENU_DIR = 'EFI/LineageOS'
++MENU_DIR = 'EFI/BarqOS'
+ ENTRY_ID = 'a1b2c3d4e5f60718'
+ # Two installs (the second one stands for another system: its class has an icon too) and Windows.
+ WINDOWS_ENTRY = ('menuentry "Windows Boot Manager" --class windows --id lineage-win {\n'
+@@ -60,7 +60,7 @@ def run_text(args):
+ 
+ 
+ def write_menu(esp, installd, short_side, text_size):
+-    """EFI/LineageOS/{entries, boot-menu.conf, grub.cfg} as pc-installd writes them."""
++    """EFI/BarqOS/{entries, boot-menu.conf, grub.cfg} as pc-installd writes them."""
+     menu = esp / MENU_DIR
+     (menu / 'entries').mkdir(parents=True)
+     (menu / 'entries' / f'{ENTRY_ID}.cfg').write_text(
+diff --git a/rootdir/fstab.pc b/rootdir/fstab.pc
+index d838afd..cd8f1dc 100644
+--- a/rootdir/fstab.pc
++++ b/rootdir/fstab.pc
+@@ -16,6 +16,6 @@
+ 
+ # The bootloader message (BCB) that Settings > System > Reset options > Erase all data, `adb reboot recovery` and the
+ # other reboots into recovery write through uncrypt and init. There is no misc partition: pc-init attaches misc.img
+-# from the install folder (LineageOS/misc.img on a persistent live stick, a file in RAM on the live ISO) to a loop
++# from the install folder (BarqOS/misc.img on a persistent live stick, a file in RAM on the live ISO) to a loop
+ # device, makes this node for it, and on the next boot does the wipe the message asks for (initrd/pc_init.c, #531).
+ /dev/block/pc-misc   /misc   emmc   defaults   defaults

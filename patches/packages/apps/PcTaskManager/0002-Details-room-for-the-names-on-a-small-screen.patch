@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 13:32:05 +0200
+Subject: [PATCH] Details: room for the names on a small screen
+
+The six other columns took all of the page's width in a window on a screen of
+1366 pixels, and the names were gone.
+---
+ src/org/lineageos/pctaskmanager/ui/DetailsPage.kt | 13 +++++++------
+ 1 file changed, 7 insertions(+), 6 deletions(-)
+
+diff --git a/src/org/lineageos/pctaskmanager/ui/DetailsPage.kt b/src/org/lineageos/pctaskmanager/ui/DetailsPage.kt
+index 08ef249..8358ea5 100644
+--- a/src/org/lineageos/pctaskmanager/ui/DetailsPage.kt
++++ b/src/org/lineageos/pctaskmanager/ui/DetailsPage.kt
+@@ -31,14 +31,15 @@ fun DetailsPage(ui: TaskManagerUi, viewModel: TaskManagerViewModel) {
+     val formats = rememberFormats()
+     val order = ui.controls.detailsOrder
+     val unknown = stringResource(R.string.state_unknown)
++    // The names take what is left: on a screen of 1366 pixels the page is 660 wide.
+     val columns = listOf(
+         detailColumn(order, viewModel, DetailField.NAME, R.string.column_name, null),
+-        detailColumn(order, viewModel, DetailField.PID, R.string.column_pid, 90.dp),
+-        detailColumn(order, viewModel, DetailField.STATE, R.string.column_status, 110.dp),
+-        detailColumn(order, viewModel, DetailField.USER, R.string.column_user, 110.dp),
+-        detailColumn(order, viewModel, DetailField.CPU, R.string.column_cpu, 100.dp),
+-        detailColumn(order, viewModel, DetailField.MEMORY, R.string.column_memory, 110.dp),
+-        detailColumn(order, viewModel, DetailField.THREADS, R.string.column_threads, 100.dp),
++        detailColumn(order, viewModel, DetailField.PID, R.string.column_pid, 60.dp),
++        detailColumn(order, viewModel, DetailField.STATE, R.string.column_status, 84.dp),
++        detailColumn(order, viewModel, DetailField.USER, R.string.column_user, 84.dp),
++        detailColumn(order, viewModel, DetailField.CPU, R.string.column_cpu, 72.dp),
++        detailColumn(order, viewModel, DetailField.MEMORY, R.string.column_memory, 84.dp),
++        detailColumn(order, viewModel, DetailField.THREADS, R.string.column_threads, 72.dp),
+     )
+     val processes = ui.sortedDetails
+     val states = STATE_TEXTS.mapValues { stringResource(it.value) }

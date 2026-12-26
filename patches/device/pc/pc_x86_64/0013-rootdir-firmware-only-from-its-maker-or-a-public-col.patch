@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:52:14 +0200
+Subject: [PATCH] rootdir: firmware only from its maker or a public collection
+
+One laptop's file came from the server of a private person. The computer does not ask there any more; who has the
+file can put it into its place.
+---
+ rootdir/init.pc.rc         |  2 +-
+ rootdir/pc-ish-firmware.sh | 10 ++++++----
+ 2 files changed, 7 insertions(+), 5 deletions(-)
+
+diff --git a/rootdir/init.pc.rc b/rootdir/init.pc.rc
+index 9da9718..ab5d13a 100644
+--- a/rootdir/init.pc.rc
++++ b/rootdir/init.pc.rc
+@@ -1,4 +1,4 @@
+-# LineageOS for PCs (androidboot.hardware=pc).
++# Barq OS (androidboot.hardware=pc).
+ 
+ on early-init
+     # init.rc clears the kernel's module loader; drivers that load helpers by name need it back
+diff --git a/rootdir/pc-ish-firmware.sh b/rootdir/pc-ish-firmware.sh
+index 9a3e56f..6da2d0d 100755
+--- a/rootdir/pc-ish-firmware.sh
++++ b/rootdir/pc-ish-firmware.sh
+@@ -5,7 +5,9 @@
+ # Latitude 7410 Chromebook Enterprise, drallion, asks for intel/drallion_ish.bin, #448). Without it the ISH stays
+ # silent and the accelerometers, gyroscope, magnetometer and lid angle of the ChromeOS EC never show up.
+ # The PC downloads the file itself, as pc-touch-firmware.sh and pc-bt-firmware.sh do for theirs, and keeps it in
+-# /metadata/pc-firmware/ish (the install folder, kept by updates). The kernel only looks in /vendor/firmware, which is
++# /metadata/pc-firmware/ish (the install folder, kept by updates). Only from its maker, or a public collection: a file that
++# somebody else hands out has no address in the table ("-"), and is used when it was put into that folder by hand.
++# The kernel only looks in /vendor/firmware, which is
+ # read-only, so each file in the table has an empty placeholder there (device.mk, PRODUCT_COPY_FILES) and the stored
+ # file is bound over it.
+ #
+@@ -28,9 +30,9 @@ TAG=pc-ish-firmware
+ mode=${1:-apply}
+ 
+ # board file URL zip-sha256 file-sha256 (the file is the only one in the zip; board is /sys/class/dmi/id/board_name).
+-# The reporter's package on issue #448, kept on our download server.
++# The Latitude's is only in ChromeOS' own recovery images.
+ TABLE='
+-Drallion drallion_ish.bin https://download.capivapp.com.br/firmware/ish/drallion_ish.zip d25046dad26e6ff37aa7614c24c7a7639740326118c75703856dfafbf9cc607b 2a70cb304fd0abe6f217675858be17edffef2ca24b8912ea299b2eab0a66b98d
++Drallion drallion_ish.bin - - 2a70cb304fd0abe6f217675858be17edffef2ca24b8912ea299b2eab0a66b98d
+ '
+ 
+ note() { log -t "$TAG" "$*" 2> /dev/null; echo "$TAG: $*" > /dev/kmsg 2> /dev/null; }
+@@ -133,7 +135,7 @@ printf '%s\n' "$TABLE" | {
+         is_board "$board" || continue
+         is_valid "$store/$name" "$file_sha" || rm -f "$store/$name"
+         if [ ! -f "$store/$name" ]; then
+-            [ "$mode" = download ] && has_ish || continue
++            [ "$url" != - ] && [ "$mode" = download ] && has_ish || continue
+             for tool in curl sha256sum mktemp cut unzip; do
+                 command -v "$tool" > /dev/null 2>&1 || { note "$tool is missing from this system"; exit 1; }
+             done

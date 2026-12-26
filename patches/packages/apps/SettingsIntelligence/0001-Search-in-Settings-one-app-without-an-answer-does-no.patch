@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:18:57 +0200
+Subject: [PATCH] Search in Settings: one app without an answer does not empty
+ the index
+
+Each app with settings of its own is asked for them. When one of them stopped, or did not let the search in,
+the whole index was given up, and Settings found nothing at all until the next update.
+---
+ .../search/indexing/PreIndexDataCollector.java     | 14 +++++++++-----
+ 1 file changed, 9 insertions(+), 5 deletions(-)
+
+diff --git a/src/com/android/settings/intelligence/search/indexing/PreIndexDataCollector.java b/src/com/android/settings/intelligence/search/indexing/PreIndexDataCollector.java
+index a859113..0950189 100644
+--- a/src/com/android/settings/intelligence/search/indexing/PreIndexDataCollector.java
++++ b/src/com/android/settings/intelligence/search/indexing/PreIndexDataCollector.java
+@@ -90,12 +90,16 @@ public class PreIndexDataCollector {
+             final String authority = info.providerInfo.authority;
+             final String packageName = info.providerInfo.packageName;
+ 
+-            if (isFullIndex) {
+-                addIndexablesFromRemoteProvider(packageName, authority);
+-            }
+-
+             final long nonIndexableStartTime = System.currentTimeMillis();
+-            addNonIndexablesKeysFromRemoteProvider(packageName, authority);
++            try {
++                if (isFullIndex) {
++                    addIndexablesFromRemoteProvider(packageName, authority);
++                }
++                addNonIndexablesKeysFromRemoteProvider(packageName, authority);
++            } catch (RuntimeException e) {
++                // One app that stopped or keeps its list to itself must not leave the search without all others.
++                Log.w(TAG, authority + " is not in the index", e);
++            }
+             if (SearchFeatureProvider.DEBUG) {
+                 final long nonIndexableTime = System.currentTimeMillis() - nonIndexableStartTime;
+                 Log.d(TAG, "performIndexing update non-indexable for package " + packageName

@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:45:47 +0200
+Subject: [PATCH] Taskbar: the switch of Barq Connect under its own name
+
+---
+ quickstep/src/com/android/launcher3/dagger/Modules.kt           | 2 +-
+ .../com/android/launcher3/taskbar/TaskbarActivityContext.java   | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/quickstep/src/com/android/launcher3/dagger/Modules.kt b/quickstep/src/com/android/launcher3/dagger/Modules.kt
+index b7396a0..3527c38 100644
+--- a/quickstep/src/com/android/launcher3/dagger/Modules.kt
++++ b/quickstep/src/com/android/launcher3/dagger/Modules.kt
+@@ -244,7 +244,7 @@ object StaticObjectModule {
+     @ElementsIntoSet
+     @Named("SETTINGS_ENABLED_BY_DEFAULT")
+     fun provideCapivaConnectDefault(): Set<Uri> =
+-        setOf(Settings.Secure.getUriFor("capiva_connect_enabled"))
++        setOf(Settings.Secure.getUriFor("barq_connect_enabled"))
+ 
+     @Provides
+     @JvmStatic
+diff --git a/quickstep/src/com/android/launcher3/taskbar/TaskbarActivityContext.java b/quickstep/src/com/android/launcher3/taskbar/TaskbarActivityContext.java
+index 7911bc9..47bf9c9 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/TaskbarActivityContext.java
++++ b/quickstep/src/com/android/launcher3/taskbar/TaskbarActivityContext.java
+@@ -258,7 +258,7 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
+     /** The two bars: Back, Home and Overview at the taskbar's start instead of its end (#249). */
+     static final Uri URI_PC_NAV_BUTTONS_START = Secure.getUriFor("pc_nav_buttons_start");
+     /** CapivaConnect's main switch, on when unset: its taskbar button opens the phone panel. */
+-    static final Uri URI_CAPIVA_CONNECT = Secure.getUriFor("capiva_connect_enabled");
++    static final Uri URI_CAPIVA_CONNECT = Secure.getUriFor("barq_connect_enabled");
+     /** The hide button, next to Back, Home and Overview: it toggles pc_taskbar_autohide. */
+     static final Uri URI_PC_HIDE_BUTTON = Secure.getUriFor("pc_bar_hide_button");
+     private static final Uri URI_USER_SETUP_COMPLETE = Secure.getUriFor(Secure.USER_SETUP_COMPLETE);

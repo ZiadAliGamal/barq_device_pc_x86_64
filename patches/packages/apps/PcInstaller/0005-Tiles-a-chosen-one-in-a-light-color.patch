@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 08:36:14 +0200
+Subject: [PATCH] Tiles: a chosen one in a light color
+
+Its second line is gray, which could not be read on a strong system color.
+---
+ src/org/lineageos/pcinstaller/ui/Components.kt | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/org/lineageos/pcinstaller/ui/Components.kt b/src/org/lineageos/pcinstaller/ui/Components.kt
+index 195bfcd..61e14c6 100644
+--- a/src/org/lineageos/pcinstaller/ui/Components.kt
++++ b/src/org/lineageos/pcinstaller/ui/Components.kt
+@@ -71,7 +71,8 @@ fun ActionTile(
+     val isHovered by interaction.collectIsHoveredAsState()
+     val isFocused by interaction.collectIsFocusedAsState()
+     val colors = MaterialTheme.colorScheme
+-    val target = listOf(isSelected to colors.primaryContainer, (isHovered && onClick != null && enabled) to colors.surfaceContainerHigh)
++    // Not primaryContainer: with a strong system color the gray second line of a chosen tile could not be read on it.
++    val target = listOf(isSelected to colors.secondaryContainer, (isHovered && onClick != null && enabled) to colors.surfaceContainerHigh)
+         .firstOrNull { it.first }?.second ?: colors.surfaceContainer
+     val background by animateColorAsState(target, animationSpec = motionSpec(), label = "tile")
+     // The keyboard focus is a thick primary outline, so it shows on every tile and every theme.

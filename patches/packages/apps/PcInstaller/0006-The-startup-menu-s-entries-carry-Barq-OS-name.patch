@@ -1,0 +1,1304 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 11:19:05 +0200
+Subject: [PATCH] The startup menu's entries carry Barq OS' name
+
+They had the base's name, and so did their picture and their class. Someone
+who edits an entry in GRUB, or looks at the disk, now finds barq-<id>. An install of another system with the same base keeps its own names
+and is listed like any other system.
+---
+ .../pcinstaller/core/InstallerClient.kt       |   2 +-
+ .../org/lineageos/pcinstaller/core/Model.kt   |   4 +-
+ .../pcinstaller/core/InstallRulesTest.kt      |   2 +-
+ .../pcinstaller/core/InstallerClientTest.kt   |  32 ++---
+ .../pcinstaller/core/InstallerFlowTest.kt     |  10 +-
+ installd/src/bootfiles.c                      |   2 +-
+ installd/src/bootmenu.h                       |   2 +-
+ installd/src/grubcfg.c                        |  26 ++--
+ installd/src/grubcfg.h                        |  16 +--
+ installd/src/menus.c                          |   8 +-
+ installd/src/server.c                         |   2 +-
+ installd/tests/test_bootfiles.c               |   2 +-
+ installd/tests/test_daemon.py                 |  10 +-
+ installd/tests/test_grubcfg.c                 |  40 +++---
+ installd/tests/test_install.c                 | 130 +++++++++---------
+ installd/tests/test_menus.c                   |  24 ++--
+ installd/tests/test_plan.c                    |   6 +-
+ installd/tests/test_proto.c                   |   2 +-
+ installd/tests/test_server.c                  |  50 +++----
+ installd/tests/test_source.c                  |  24 ++--
+ 20 files changed, 197 insertions(+), 197 deletions(-)
+
+diff --git a/core/src/org/lineageos/pcinstaller/core/InstallerClient.kt b/core/src/org/lineageos/pcinstaller/core/InstallerClient.kt
+index e114c04..9e64777 100644
+--- a/core/src/org/lineageos/pcinstaller/core/InstallerClient.kt
++++ b/core/src/org/lineageos/pcinstaller/core/InstallerClient.kt
+@@ -254,7 +254,7 @@ private fun List<Message>.toBootMenu(): BootMenu {
+ }
+ 
+ private fun Message.toBootEntry() = BootEntry(
+-    key = this["key"].orEmpty(), isInstall = this["kind"] == "lineage", title = this["title"].orEmpty(),
++    key = this["key"].orEmpty(), isInstall = this["kind"] == "barq", title = this["title"].orEmpty(),
+     id = this["id"].orEmpty(), partition = this["part"].orEmpty(), folder = this["folder"].orEmpty(),
+     isFound = flag("found"), isRunning = flag("running"), isHidden = flag("hidden"), isDefault = flag("default"),
+     isInMenu = flag("in_menu"), isCopy = this["kind"] == "copy", base = this["base"].orEmpty(),
+diff --git a/core/src/org/lineageos/pcinstaller/core/Model.kt b/core/src/org/lineageos/pcinstaller/core/Model.kt
+index e6d37b0..bad2172 100644
+--- a/core/src/org/lineageos/pcinstaller/core/Model.kt
++++ b/core/src/org/lineageos/pcinstaller/core/Model.kt
+@@ -188,9 +188,9 @@ data class Addon(
+     val version: String = "",
+ )
+ 
+-/** One entry of the startup menu (BOOT_MENU): a LineageOS install, or another system the menu starts. */
++/** One entry of the startup menu (BOOT_MENU): a Barq OS install, or another system the menu starts. */
+ data class BootEntry(
+-    /** The entry's GRUB id: lineage-<install id> or other-<hash>. */
++    /** The entry's GRUB id: barq-<install id> or other-<hash>. */
+     val key: String,
+     val isInstall: Boolean,
+     val title: String,
+diff --git a/core/tests/org/lineageos/pcinstaller/core/InstallRulesTest.kt b/core/tests/org/lineageos/pcinstaller/core/InstallRulesTest.kt
+index becc46e..93337c9 100644
+--- a/core/tests/org/lineageos/pcinstaller/core/InstallRulesTest.kt
++++ b/core/tests/org/lineageos/pcinstaller/core/InstallRulesTest.kt
+@@ -6,7 +6,7 @@ import org.junit.Test
+ 
+ class InstallRulesTest {
+     private val gib = 1L shl 30
+-    private val source = SourceInfo(uefi = true, live = true, folder = "lineage", kernel = 0, initrd = 0, system = 3 * gib)
++    private val source = SourceInfo(uefi = true, live = true, folder = "barq", kernel = 0, initrd = 0, system = 3 * gib)
+ 
+     private fun part(fs: String, free: Long, folders: Boolean = true, maxFile: Long = 0) =
+         Partition("sda3", "sda", fs, "", free * 2, free, isEsp = false, isSource = false, blockedBy = null,
+diff --git a/core/tests/org/lineageos/pcinstaller/core/InstallerClientTest.kt b/core/tests/org/lineageos/pcinstaller/core/InstallerClientTest.kt
+index c01c520..e65de95 100644
+--- a/core/tests/org/lineageos/pcinstaller/core/InstallerClientTest.kt
++++ b/core/tests/org/lineageos/pcinstaller/core/InstallerClientTest.kt
+@@ -31,10 +31,10 @@ class InstallerClientTest {
+     @Test
+     fun readsTheLiveSource() {
+         val t = ScriptedTransport(mapOf("INFO" to listOf(
+-            "INFO version=2 uefi=1 live=1 source=sdb1 folder=lineage kernel=10 initrd=2 system=3221225472 installed=0 " +
++            "INFO version=2 uefi=1 live=1 source=sdb1 folder=barq kernel=10 initrd=2 system=3221225472 installed=0 " +
+                 "install_part= install_folder= install_system= install_version= install_build_utc=0", "OK")))
+         val info = (InstallerClient(t).info() as DaemonResult.Ok).value
+-        assertEquals(SourceInfo(uefi = true, live = true, folder = "lineage", kernel = 10, initrd = 2,
++        assertEquals(SourceInfo(uefi = true, live = true, folder = "barq", kernel = 10, initrd = 2,
+             system = 3 * gib), info)
+         assertEquals(null, info.installed)
+     }
+@@ -43,22 +43,22 @@ class InstallerClientTest {
+     fun readsWhichInstallIsRunning() {
+         val t = ScriptedTransport(mapOf("INFO" to listOf(
+             "INFO version=2 uefi=0 live=0 source= folder= kernel=0 initrd=0 system=0 installed=1 install_part=sda3 " +
+-                "install_folder=lineage install_system=folder install_version=24.0-old install_build_utc=100", "OK")))
++                "install_folder=barq install_system=folder install_version=24.0-old install_build_utc=100", "OK")))
+         val info = (InstallerClient(t).info() as DaemonResult.Ok).value
+-        assertEquals(RunningInstall("sda3", "lineage", SystemForm.FOLDER, "24.0-old"), info.installed)
++        assertEquals(RunningInstall("sda3", "barq", SystemForm.FOLDER, "24.0-old"), info.installed)
+         assertEquals(false, info.secureBoot)
+     }
+ 
+     @Test
+     fun readsWhetherSecureBootIsOn() {
+-        val t = ScriptedTransport(mapOf("INFO" to listOf("INFO version=2 uefi=1 secure_boot=1 live=1 folder=lineage", "OK")))
++        val t = ScriptedTransport(mapOf("INFO" to listOf("INFO version=2 uefi=1 secure_boot=1 live=1 folder=barq", "OK")))
+         assertEquals(true, (InstallerClient(t).info() as DaemonResult.Ok).value.secureBoot)
+     }
+ 
+     @Test
+     fun readsWhetherShimTrustsTheKey() {
+         val t = ScriptedTransport(mapOf("INFO" to listOf(
+-            "INFO version=3 uefi=1 secure_boot=1 mok_enrolled=0 mok_queued=1 live=1 folder=lineage", "OK")))
++            "INFO version=3 uefi=1 secure_boot=1 mok_enrolled=0 mok_queued=1 live=1 folder=barq", "OK")))
+         val info = (InstallerClient(t).info() as DaemonResult.Ok).value
+         assertEquals(false, info.mokEnrolled)
+         assertEquals(true, info.mokQueued)
+@@ -97,9 +97,9 @@ class InstallerClientTest {
+     fun uninstallsWithProgress() {
+         val t = ScriptedTransport(mapOf("UNINSTALL" to listOf("PROGRESS step=remove percent=50", "OK")))
+         val seen = mutableListOf<Pair<InstallStep, Int>>()
+-        assertEquals(DaemonResult.Ok(Unit), InstallerClient(t).uninstall("sda3", "lineage") { s, p -> seen += s to p })
++        assertEquals(DaemonResult.Ok(Unit), InstallerClient(t).uninstall("sda3", "barq") { s, p -> seen += s to p })
+         assertEquals(listOf(InstallStep.REMOVE to 50), seen)
+-        assertEquals("UNINSTALL part=sda3 folder=lineage\n", t.sent.single())
++        assertEquals("UNINSTALL part=sda3 folder=barq\n", t.sent.single())
+     }
+ 
+     @Test
+@@ -121,10 +121,10 @@ class InstallerClientTest {
+     @Test
+     fun sendsThePlanAndReadsTheCheck() {
+         val t = ScriptedTransport(mapOf("CHECK" to listOf("PLAN mode=update need=5 free=9 boot=uefi esp=sda1", "OK")))
+-        val plan = InstallPlan("sda3", "lineage", SystemForm.FOLDER, DataForm.KEEP, 0)
++        val plan = InstallPlan("sda3", "barq", SystemForm.FOLDER, DataForm.KEEP, 0)
+         val check = (InstallerClient(t).check(plan) as DaemonResult.Ok).value
+         assertEquals(PlanCheck(isUpdate = true, need = 5, free = 9, isUefi = true), check)
+-        assertEquals("CHECK part=sda3 folder=lineage system=folder data=keep data_size=0\n", t.sent.single())
++        assertEquals("CHECK part=sda3 folder=barq system=folder data=keep data_size=0\n", t.sent.single())
+     }
+ 
+     @Test
+@@ -133,7 +133,7 @@ class InstallerClientTest {
+             "PROGRESS step=prepare percent=0", "PROGRESS step=system percent=40", "PROGRESS step=finish percent=100",
+             "OK")))
+         val seen = mutableListOf<Pair<InstallStep, Int>>()
+-        val plan = InstallPlan("sda3", "lineage", SystemForm.IMAGE, DataForm.IMAGE, 8 * gib)
++        val plan = InstallPlan("sda3", "barq", SystemForm.IMAGE, DataForm.IMAGE, 8 * gib)
+         val result = InstallerClient(t).install(plan) { step, percent -> seen += step to percent }
+         assertEquals(DaemonResult.Ok(Unit), result)
+         assertEquals(listOf(InstallStep.PREPARE to 0, InstallStep.SYSTEM to 40, InstallStep.FINISH to 100), seen)
+@@ -142,7 +142,7 @@ class InstallerClientTest {
+     @Test
+     fun turnsErrorCodesIntoErrors() {
+         val t = ScriptedTransport(mapOf("INSPECT" to listOf("ERR code=mount_failed")))
+-        assertEquals(DaemonResult.Failed(InstallError.MOUNT_FAILED), InstallerClient(t).inspect("sda3", "lineage"))
++        assertEquals(DaemonResult.Failed(InstallError.MOUNT_FAILED), InstallerClient(t).inspect("sda3", "barq"))
+         assertEquals(InstallError.UNKNOWN, InstallError.fromCode("something_new"))
+         assertEquals(InstallError.NO_BOOT_ROOM, InstallError.fromCode("no_boot_room"))
+         assertEquals(InstallError.RAID, InstallError.fromCode("raid"))
+@@ -151,14 +151,14 @@ class InstallerClientTest {
+     @Test
+     fun restartToSendsTheEntryForTheNextStart() {
+         val t = ScriptedTransport(mapOf("SET_NEXT_BOOT" to listOf("OK")))
+-        assertEquals(DaemonResult.Ok(Unit), InstallerClient(t).setNextBoot("lineage-aa"))
+-        assertEquals("SET_NEXT_BOOT key=lineage-aa\n", t.sent.single())
++        assertEquals(DaemonResult.Ok(Unit), InstallerClient(t).setNextBoot("barq-aa"))
++        assertEquals("SET_NEXT_BOOT key=barq-aa\n", t.sent.single())
+         assertEquals(InstallError.NO_ENV, InstallError.fromCode("no_env"))
+     }
+ 
+     @Test
+     fun onlyAnotherShownEntryCanBeStartedNext() {
+-        val entry = BootEntry(key = "lineage-aa", isInstall = true, title = "LineageOS")
++        val entry = BootEntry(key = "barq-aa", isInstall = true, title = "Barq OS")
+         assertEquals(true, entry.canBeStartedNext)
+         assertEquals(false, entry.copy(isRunning = true).canBeStartedNext)
+         assertEquals(false, entry.copy(isHidden = true).canBeStartedNext)
+@@ -169,7 +169,7 @@ class InstallerClientTest {
+     fun readsAnExistingInstall() {
+         val t = ScriptedTransport(mapOf("INSPECT" to listOf("STATE system=1 data=1 old=7", "OK")))
+         assertEquals(DaemonResult.Ok(InstallState(hasSystem = true, hasData = true, oldSystemBytes = 7)),
+-            InstallerClient(t).inspect("sda3", "lineage"))
++            InstallerClient(t).inspect("sda3", "barq"))
+     }
+ 
+     @Test
+diff --git a/core/tests/org/lineageos/pcinstaller/core/InstallerFlowTest.kt b/core/tests/org/lineageos/pcinstaller/core/InstallerFlowTest.kt
+index 46f4ad5..a5d0519 100644
+--- a/core/tests/org/lineageos/pcinstaller/core/InstallerFlowTest.kt
++++ b/core/tests/org/lineageos/pcinstaller/core/InstallerFlowTest.kt
+@@ -6,7 +6,7 @@ import org.junit.Test
+ 
+ class InstallerFlowTest {
+     private val gib = 1L shl 30
+-    private val source = SourceInfo(uefi = true, live = true, folder = "lineage", kernel = 1, initrd = 1, system = 3 * gib)
++    private val source = SourceInfo(uefi = true, live = true, folder = "barq", kernel = 1, initrd = 1, system = 3 * gib)
+     private val ext4 = Partition("sda3", "sda", "ext4", "Linux", 200 * gib, 100 * gib, isEsp = false,
+         isSource = false, blockedBy = null, allowsFolders = true, maxFile = 0)
+     private val ntfs = ext4.copy(name = "sda2", fs = "ntfs", allowsFolders = false)
+@@ -33,7 +33,7 @@ class InstallerFlowTest {
+ 
+     @Test
+     fun anInstalledSystemOffersAnUpdateFromAUsbDrive() {
+-        val running = RunningInstall("sda3", "lineage", SystemForm.FOLDER, "24.0-old")
++        val running = RunningInstall("sda3", "barq", SystemForm.FOLDER, "24.0-old")
+         val installed = InstallerFlow.reduce(FlowState(),
+             FlowEvent.Loaded(source.copy(live = false, installed = running), emptyList()))
+         assertEquals(Screen.UPDATE_HOME, installed.screen)
+@@ -42,7 +42,7 @@ class InstallerFlowTest {
+         assertEquals(InstallError.NO_UPDATE_SOURCE, notFound.error)
+         val found = InstallerFlow.reduce(notFound, FlowEvent.UpdateFound(UpdateInfo("sdb1", "24.0-new", "24.0-old", true)))
+         assertEquals(Screen.UPDATE_FOUND, found.screen)
+-        assertEquals(InstallPlan("sda3", "lineage", SystemForm.FOLDER, DataForm.KEEP, 0), found.plan())
++        assertEquals(InstallPlan("sda3", "barq", SystemForm.FOLDER, DataForm.KEEP, 0), found.plan())
+         assertEquals(Screen.UPDATE_HOME, InstallerFlow.reduce(found, FlowEvent.Back).screen)
+         val updating = InstallerFlow.reduce(found, FlowEvent.InstallStarted)
+         assertEquals(Screen.INSTALLING, updating.screen)
+@@ -161,7 +161,7 @@ class InstallerFlowTest {
+ 
+     @Test
+     fun anUpdateUsesTheKeyOfItsUsbDrive() {
+-        val running = RunningInstall("sda3", "lineage", SystemForm.FOLDER, "24.0-old")
++        val running = RunningInstall("sda3", "barq", SystemForm.FOLDER, "24.0-old")
+         val installed = InstallerFlow.reduce(FlowState(),
+             FlowEvent.Loaded(source.copy(live = false, installed = running), emptyList()))
+         val update = UpdateInfo("sdb1", "24.0-new", "24.0-old", true)
+@@ -190,7 +190,7 @@ class InstallerFlowTest {
+     fun thePlanCarriesTheChoices() {
+         var s = InstallerFlow.reduce(loaded(), FlowEvent.PartitionChosen(ntfs, fresh))
+         s = InstallerFlow.reduce(s, FlowEvent.DataSizeChosen(12 * gib))
+-        assertEquals(InstallPlan("sda2", "lineage", SystemForm.IMAGE, DataForm.IMAGE, 12 * gib), s.plan())
++        assertEquals(InstallPlan("sda2", "barq", SystemForm.IMAGE, DataForm.IMAGE, 12 * gib), s.plan())
+     }
+ 
+     @Test
+diff --git a/installd/src/bootfiles.c b/installd/src/bootfiles.c
+index e3b558b..7208fe5 100644
+--- a/installd/src/bootfiles.c
++++ b/installd/src/bootfiles.c
+@@ -276,7 +276,7 @@ void build_font_path(char *out, unsigned long cap, int px) { snprintf(out, cap,
+ void build_theme_path(char *out, unsigned long cap, int px) { snprintf(out, cap, "theme/pc-%d.txt", px); }
+ 
+ /* A file of the theme that every size shares: when it is in the memdisk, the themes are. */
+-#define THEME_MARK "theme/icons/lineage.png"
++#define THEME_MARK "theme/icons/barq.png"
+ /* The argument name of sleep's help, only in the sleep module. */
+ #define SLEEP_MARK "NUMBER_OF_SECONDS"
+ 
+diff --git a/installd/src/bootmenu.h b/installd/src/bootmenu.h
+index e215e02..a9e41d6 100644
+--- a/installd/src/bootmenu.h
++++ b/installd/src/bootmenu.h
+@@ -55,7 +55,7 @@ int apply_install_entry(const struct sys_env *env, const struct sys_ops *ops, co
+ 			const struct partition *place, const char *folder, const char *dir, const char *id);
+ int apply_menu_entry(const struct sys_env *env, const struct sys_ops *ops, const struct machine_scan *s,
+ 		     const char *id, const char *entry);
+-/* The start check (grubcfg.h): sets lineage_<id>_tries to value (NULL removes it) in the grubenv of every menu of the
++/* The start check (grubcfg.h): sets barq_<id>_tries to value (NULL removes it) in the grubenv of every menu of the
+  * scan that keeps one; a menu without grubenv is left as it is. TRIES_ARMED after an update, NULL after a start that
+  * completed, TRIES_KEEP when the person keeps the previous system. -1 when a menu could not be mounted or written. */
+ int apply_install_tries(const struct sys_env *env, const struct sys_ops *ops, const struct machine_scan *s,
+diff --git a/installd/src/grubcfg.c b/installd/src/grubcfg.c
+index ef2b754..e09fe6e 100644
+--- a/installd/src/grubcfg.c
++++ b/installd/src/grubcfg.c
+@@ -18,7 +18,7 @@ void build_kernel_cmdline(char *out, size_t cap, const char *folder, const char
+ 	snprintf(out, cap, "%s pc.src=%s%s%s", BASE_CMDLINE, folder, *extra ? " " : "", extra);
+ }
+ 
+-void build_install_key(char *out, size_t cap, const char *id) { snprintf(out, cap, "lineage-%s", id); }
++void build_install_key(char *out, size_t cap, const char *id) { snprintf(out, cap, "barq-%s", id); }
+ 
+ /* FNV-1a over the file system and the loader: the same system gets the same key on every scan. */
+ void build_other_key(char *out, size_t cap, const struct other_system *o)
+@@ -101,18 +101,18 @@ static const struct {
+ 	const char *(*kernel)(const struct entry_params *);
+ 	const char *(*initrd)(const struct entry_params *);
+ } VARIANTS[] = {
+-	{ "Barq OS (%s)", " --class lineage --id lineage-%s", "quiet", is_always, find_kernel, find_initrd },
++	{ "Barq OS (%s)", " --class barq --id barq-%s", "quiet", is_always, find_kernel, find_initrd },
+ 	{ "Barq OS (%s), safe graphics", "", "nomodeset", is_always, find_kernel, find_initrd },
+ 	/* Laptops with an NVIDIA card next to the integrated GPU: NVIDIA is not supported yet, and with nouveau
+ 	 * on it the system could start on that card and keep restarting its graphics. */
+ 	{ "Barq OS (%s), NVIDIA", "", "nouveau.modeset=0 quiet", is_always, find_kernel, find_initrd },
+-	{ "Barq OS (%s), previous system", " --id lineage-%s" PREVIOUS_KEY_SUFFIX,
+-	  "pc.previous=1 androidboot.pc.fallback=${lineage_%s_tries} quiet", has_previous, find_old_kernel,
++	{ "Barq OS (%s), previous system", " --id barq-%s" PREVIOUS_KEY_SUFFIX,
++	  "pc.previous=1 androidboot.pc.fallback=${barq_%s_tries} quiet", has_previous, find_old_kernel,
+ 	  find_old_initrd },
+ 	/* KernelSU's root (external/kernelsu): pc-init loads its module on every start, unless Settings turned it off. This
+ 	 * entry starts without it (pc.ksu=0), the way back when a KernelSU module stops the start. Its id gives it the
+ 	 * person's kernel options, as the main entry has them. */
+-	{ "Barq OS (%s), without KernelSU", " --id lineage-%s" KSU_KEY_SUFFIX, "pc.ksu=0 quiet", is_always, find_kernel,
++	{ "Barq OS (%s), without KernelSU", " --id barq-%s" KSU_KEY_SUFFIX, "pc.ksu=0 quiet", is_always, find_kernel,
+ 	  find_initrd },
+ 	/* adb on TCP 5555 from boot, as the live ISO's debug entry: with it an app on the PC itself reaches
+ 	 * a root shell (adb connect 127.0.0.1:5555, adb root), without Wi-Fi or a second computer. */
+@@ -144,7 +144,7 @@ int build_install_entry(char *out, size_t cap, const struct entry_params *p)
+ 	char title[160], text[256];
+ 	put_variant(&w, p, 0, "");
+ 	build_title(title, sizeof title, "Barq OS (%s): more options", p->title);
+-	snprintf(text, sizeof text, "submenu \"%s\" --class settings --id lineage-%s-more {\n", title, p->id);
++	snprintf(text, sizeof text, "submenu \"%s\" --class settings --id barq-%s-more {\n", title, p->id);
+ 	put(&w, text);
+ 	for (size_t i = 1; i < sizeof VARIANTS / sizeof *VARIANTS; i++)
+ 		if (VARIANTS[i].is_wanted(p))
+@@ -192,12 +192,12 @@ int build_menu(char *out, size_t cap, const struct menu_params *m)
+ 	return build_chosen_menu(out, cap, m, &c);
+ }
+ 
+-void build_tries_name(char *out, size_t cap, const char *id) { snprintf(out, cap, "lineage_%s_tries", id); }
++void build_tries_name(char *out, size_t cap, const char *id) { snprintf(out, cap, "barq_%s_tries", id); }
+ 
+ int has_previous_entry(const char *text, const char *id)
+ {
+ 	char needle[MENU_KEY_MAX + 48];
+-	snprintf(needle, sizeof needle, " --id lineage-%s" PREVIOUS_KEY_SUFFIX " {", id);
++	snprintf(needle, sizeof needle, " --id barq-%s" PREVIOUS_KEY_SUFFIX " {", id);
+ 	return strstr(text, needle) != NULL;
+ }
+ 
+@@ -241,9 +241,9 @@ static void put_start_check(struct writer *w, const struct menu_choice *c, const
+ {
+ 	char name[MENU_KEY_MAX + 16], key[MENU_KEY_MAX + 64], text[1024];
+ 	build_tries_name(name, sizeof name, id);
+-	snprintf(key, sizeof key, "lineage-%1$s-more>lineage-%1$s" PREVIOUS_KEY_SUFFIX, id);
++	snprintf(key, sizeof key, "barq-%1$s-more>barq-%1$s" PREVIOUS_KEY_SUFFIX, id);
+ 	snprintf(text, sizeof text,
+-		 "if [ \"${default}\" = lineage-%1$s ]; then\n"
++		 "if [ \"${default}\" = barq-%1$s ]; then\n"
+ 		 "    if [ \"${%2$s}\" = " TRIES_FAILED " ]; then\n"
+ 		 "        set default=\"%3$s\"\n"
+ 		 "        echo \"The last start didn't finish. Starting the previous system.\"\n"
+@@ -345,7 +345,7 @@ static int is_optioned_header(const char *line, size_t n)
+ {
+ 	char head[512];
+ 	snprintf(head, sizeof head, "%.*s", (int)n, line);
+-	return is_line_start(head, "menuentry ") && strstr(head, " --id lineage-") != NULL;
++	return is_line_start(head, "menuentry ") && strstr(head, " --id barq-") != NULL;
+ }
+ 
+ /* Whether a word with the same key (the text before '=') is on the line already. */
+@@ -506,8 +506,8 @@ int build_tweaked_entry(char *out, size_t cap, const char *text, const struct en
+ 		 as_key ? as_key : key);
+ 	if ((lines & TWEAK_REMEMBER) && (as_key || *key))
+ 		put(&w, saving);
+-	if ((lines & TWEAK_TRIES) && !as_key && !strncmp(key, "lineage-", 8)) {
+-		build_tries_name(tries, sizeof tries, key + 8);
++	if ((lines & TWEAK_TRIES) && !as_key && !strncmp(key, "barq-", 5)) {
++		build_tries_name(tries, sizeof tries, key + 5);
+ 		snprintf(tries_arg, sizeof tries_arg, " androidboot.pc.tries=${%s}", tries);
+ 		put_tries_lines(&w, tries);
+ 	}
+diff --git a/installd/src/grubcfg.h b/installd/src/grubcfg.h
+index 468f37c..a7dc5b0 100644
+--- a/installd/src/grubcfg.h
++++ b/installd/src/grubcfg.h
+@@ -20,7 +20,7 @@ struct entry_params {
+ 
+ /*
+  * The start check, like ChromeOS's slot tries: after an update GRUB counts the starts of the new system in grubenv
+- * (lineage_<id>_tries) and Android ends the count once a start completes (pc-installd --boot-done, run by init on
++ * (barq_<id>_tries) and Android ends the count once a start completes (pc-installd --boot-done, run by init on
+  * sys.boot_completed). Two starts that never completed make the menu start the previous system by itself. Only menus
+  * whose GRUB can write grubenv count (menu_target.can_remember); elsewhere nothing changes.
+  *   unset   nothing to check (no update since the last good start)
+@@ -32,8 +32,8 @@ struct entry_params {
+ #define TRIES_ARMED "0"
+ #define TRIES_FAILED "2"
+ #define TRIES_KEEP "keep"
+-#define PREVIOUS_KEY_SUFFIX "-previous" /* lineage-<id>-previous, in the submenu lineage-<id>-more */
+-#define KSU_KEY_SUFFIX "-noksu"         /* lineage-<id>-noksu, the entry without KernelSU in the same submenu */
++#define PREVIOUS_KEY_SUFFIX "-previous" /* barq-<id>-previous, in the submenu barq-<id>-more */
++#define KSU_KEY_SUFFIX "-noksu"         /* barq-<id>-noksu, the entry without KernelSU in the same submenu */
+ 
+ enum other_kind {
+ 	OTHER_EFI,         /* chainload an EFI loader on an ESP */
+@@ -56,7 +56,7 @@ struct menu_params {
+ 	int is_efi;
+ };
+ 
+-/* Every entry the boot menu screen can choose or hide has a GRUB id: lineage-<install id>, or other-<16 hex>
++/* Every entry the boot menu screen can choose or hide has a GRUB id: barq-<install id>, or other-<16 hex>
+  * for another system (from its file system and loader, so it stays the same across rebuilds). */
+ #define MENU_KEY_MAX 32
+ #define DEFAULT_TIMEOUT 5
+@@ -70,7 +70,7 @@ struct entry_tweak {
+ 	char key[MENU_KEY_MAX];
+ 	char title[TWEAK_TITLE_MAX];
+ 	char params[TWEAK_PARAMS_MAX];
+-	char base[MENU_KEY_MAX]; /* lineage-<id> of the install a copy starts from; empty on a plain tweak */
++	char base[MENU_KEY_MAX]; /* barq-<id> of the install a copy starts from; empty on a plain tweak */
+ };
+ 
+ /* What the person chose for the menu (boot-menu.conf, menus.h). */
+@@ -96,7 +96,7 @@ int is_valid_entry_params(const char *text);
+  * NVIDIA and debug start as they are. An entry's own params= come after them. */
+ #define BOOT_OPTIONS_MAX 256
+ int is_valid_boot_options(const char *text);
+-/* text (an install's entry blocks) with options after the kernel arguments of each block whose id is lineage-*.
++/* text (an install's entry blocks) with options after the kernel arguments of each block whose id is barq-*.
+  * 0, or -1 when cap is too small. */
+ int build_optioned_entry(char *out, size_t cap, const char *text, const char *options);
+ /* Options typed into grub.cfg by hand (pc-installd rewrites it on every update): the arguments on the kernel line of
+@@ -113,7 +113,7 @@ void find_hand_options(const char *menu, const char *entry, const char *key, con
+  * as it is, else it is left out. Each returns 0, or -1 when cap is too small. */
+ int build_tweaked_entry(char *out, size_t cap, const char *text, const struct entry_tweak *t, const char *as_key,
+ 			unsigned lines, int keep_rest);
+-/* lineage_<id>_tries: the grubenv variable of the start check. */
++/* barq_<id>_tries: the grubenv variable of the start check. */
+ void build_tries_name(char *out, size_t cap, const char *id);
+ /* An install's entry block that offers the previous system with its own id (entries written since the start check). */
+ int has_previous_entry(const char *text, const char *id);
+@@ -127,6 +127,6 @@ int build_install_entry(char *out, size_t cap, const struct entry_params *p);
+ int build_other_entry(char *out, size_t cap, const struct other_system *o);
+ /* The same entry with --id <key>, so the menu can start it by default. */
+ int build_keyed_other_entry(char *out, size_t cap, const struct other_system *o, const char *key);
+-/* default lineage-<default_id>, timeout DEFAULT_TIMEOUT */
++/* default barq-<default_id>, timeout DEFAULT_TIMEOUT */
+ int build_menu(char *out, size_t cap, const struct menu_params *m);
+ int build_chosen_menu(char *out, size_t cap, const struct menu_params *m, const struct menu_choice *c);
+diff --git a/installd/src/menus.c b/installd/src/menus.c
+index fb17270..8436975 100644
+--- a/installd/src/menus.c
++++ b/installd/src/menus.c
+@@ -152,7 +152,7 @@ static void find_default_key(const char *dir, char ids[][64], int count, const c
+ 		return;
+ 	}
+ 	read_menu_default(dir, current, sizeof current);
+-	const char *kept = !strncmp(current, "lineage-", 8) ? current + 8 : NULL;
++	const char *kept = !strncmp(current, "barq-", 5) ? current + 5 : NULL;
+ 	build_install_key(out, cap, find_default(ids, count, default_id ? default_id : kept));
+ }
+ 
+@@ -257,7 +257,7 @@ static int build_tweaked_entries(const char *texts, char ids[][64], int count, c
+ 
+ static int read_copy_base(const char *dir, const struct entry_tweak *t, char *out, size_t cap)
+ {
+-	return strncmp(t->base, "lineage-", 8) ? -1 : read_entry(dir, t->base + 8, out, cap);
++	return strncmp(t->base, "barq-", 5) ? -1 : read_entry(dir, t->base + 5, out, cap);
+ }
+ 
+ /* The copies come before the other systems; a copy whose install is gone is left out. */
+@@ -426,7 +426,7 @@ int is_valid_menu_key(const char *key)
+ {
+ 	size_t n = strspn(key, "abcdefghijklmnopqrstuvwxyz0123456789-");
+ 	return !key[n] && n > 0 && n < MENU_KEY_MAX &&
+-	       (!strncmp(key, "lineage-", 8) || !strncmp(key, "other-", 6) || !strncmp(key, "copy-", 5));
++	       (!strncmp(key, "barq-", 5) || !strncmp(key, "other-", 6) || !strncmp(key, "copy-", 5));
+ }
+ 
+ int is_hidden_entry(const struct menu_settings *s, const char *key)
+@@ -633,7 +633,7 @@ static void read_copy(struct menu_settings *s, const char *value)
+ {
+ 	const char *base;
+ 	struct entry_tweak *t = read_tweak_target(s, value, &base);
+-	if (t && !strncmp(base, "lineage-", 8) && is_valid_menu_key(base))
++	if (t && !strncmp(base, "barq-", 5) && is_valid_menu_key(base))
+ 		snprintf(t->base, sizeof t->base, "%s", base);
+ }
+ 
+diff --git a/installd/src/server.c b/installd/src/server.c
+index 7708ed5..46fca7f 100644
+--- a/installd/src/server.c
++++ b/installd/src/server.c
+@@ -881,7 +881,7 @@ static struct boot_menu *read_request_menu(const struct request *q, int *has_men
+ 
+ static void send_boot_entry(const struct request *q, const struct boot_entry *e)
+ {
+-	static const char *const KINDS[] = { "other", "lineage" };
++	static const char *const KINDS[] = { "other", "barq" };
+ 	struct line l;
+ 	line_begin(&l, "ENTRY");
+ 	line_add(&l, "key", e->key);
+diff --git a/installd/tests/test_bootfiles.c b/installd/tests/test_bootfiles.c
+index b4bf09c..53ea282 100644
+--- a/installd/tests/test_bootfiles.c
++++ b/installd/tests/test_bootfiles.c
+@@ -230,7 +230,7 @@ static void the_grub_tells_what_it_was_built_with(void)
+ 	memcpy(b + 0x500, "save_env", 9);
+ 	memcpy(b + 0x600, "fonts/pc-16.pf2", 16);
+ 	memcpy(b + 0x700, "fonts/pc-32.pf2", 16);
+-	memcpy(b + 0x800, "theme/icons/lineage.png", 24);
++	memcpy(b + 0x800, "theme/icons/barq.png", 21);
+ 	put(dir, "grubx64.efi", b, sizeof b);
+ 	unsigned caps = read_grub_caps(dir);
+ 	CHECK(caps == (GRUB_CAP_ENV | GRUB_CAP_FONT_BASE | GRUB_CAP_FONT_BASE << 2 | GRUB_CAP_THEME));
+diff --git a/installd/tests/test_daemon.py b/installd/tests/test_daemon.py
+index 6e6f730..225cb61 100644
+--- a/installd/tests/test_daemon.py
++++ b/installd/tests/test_daemon.py
+@@ -62,7 +62,7 @@ class SocketTest(unittest.TestCase):
+ 
+     def test_a_new_connection_after_the_first_one_closes(self):
+         self.talk("INFO")
+-        self.assertEqual(self.talk("CHECK part=sda1 folder=lineage system=image data=image")[-1],
++        self.assertEqual(self.talk("CHECK part=sda1 folder=barq system=image data=image")[-1],
+                          "ERR code=source_missing")
+ 
+ 
+@@ -107,14 +107,14 @@ class CmdlineTest(unittest.TestCase):
+     def test_matches_the_live_iso(self):
+         sys.path.insert(0, str(ISO_DIR))
+         from build_iso import kernel_cmdline
+-        self.assertEqual(run("--cmdline", "lineage", "quiet").strip(), kernel_cmdline("lineage", "quiet"))
++        self.assertEqual(run("--cmdline", "barq", "quiet").strip(), kernel_cmdline("barq", "quiet"))
+         self.assertEqual(run("--cmdline", "os/lin", "").strip(), kernel_cmdline("os/lin", ""))
+ 
+     def test_prints_the_grub_entry(self):
+-        entry = run("--grub-entry", "lineage", "00ff", "Dados", "previous")
+-        self.assertIn('menuentry "Barq OS (Dados)" --class lineage --id lineage-00ff', entry)
++        entry = run("--grub-entry", "barq", "00ff", "Dados", "previous")
++        self.assertIn('menuentry "Barq OS (Dados)" --class barq --id barq-00ff', entry)
+         self.assertIn("pc.previous=1", entry)
+-        self.assertIn("--file /lineage/install-00ff.id", entry)
++        self.assertIn("--file /barq/install-00ff.id", entry)
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/installd/tests/test_grubcfg.c b/installd/tests/test_grubcfg.c
+index 4ffe2f6..45e429e 100644
+--- a/installd/tests/test_grubcfg.c
++++ b/installd/tests/test_grubcfg.c
+@@ -12,31 +12,31 @@ static int count(const char *haystack, const char *needle)
+ static void cmdline_boots_android_from_the_folder(void)
+ {
+ 	char out[1024];
+-	build_kernel_cmdline(out, sizeof out, "lineage", "quiet");
++	build_kernel_cmdline(out, sizeof out, "barq", "quiet");
+ 	CHECK_STR(out, "androidboot.hardware=pc androidboot.selinux=permissive firmware_class.path=/vendor/firmware "
+-		       "console=tty0 loglevel=4 printk.devkmsg=on pc.src=lineage quiet");
+-	build_kernel_cmdline(out, sizeof out, "os/lineage", "");
++		       "console=tty0 loglevel=4 printk.devkmsg=on pc.src=barq quiet");
++	build_kernel_cmdline(out, sizeof out, "os/barq", "");
+ 	CHECK_STR(out, "androidboot.hardware=pc androidboot.selinux=permissive firmware_class.path=/vendor/firmware "
+-		       "console=tty0 loglevel=4 printk.devkmsg=on pc.src=os/lineage");
++		       "console=tty0 loglevel=4 printk.devkmsg=on pc.src=os/barq");
+ }
+ 
+ static void the_id_file_name_is_shared(void)
+ {
+ 	char name[128];
+-	build_id_file(name, sizeof name, "lineage", "0123abcd");
+-	CHECK_STR(name, "lineage/install-0123abcd.id");
++	build_id_file(name, sizeof name, "barq", "0123abcd");
++	CHECK_STR(name, "barq/install-0123abcd.id");
+ }
+ 
+ static void an_install_entry_finds_its_own_folder(void)
+ {
+ 	char e[4096];
+-	struct entry_params p = { "lineage", "0123abcd", "Dados", 0 };
++	struct entry_params p = { "barq", "0123abcd", "Dados", 0 };
+ 	CHECK(!build_install_entry(e, sizeof e, &p));
+-	CHECK(strstr(e, "menuentry \"Barq OS (Dados)\" --class lineage --id lineage-0123abcd {\n") == e);
+-	CHECK(count(e, "search --no-floppy --set=root --file /lineage/install-0123abcd.id\n") == 5);
+-	CHECK(count(e, "linux /lineage/kernel ") == 5);
+-	CHECK(count(e, "initrd /lineage/initrd.img") == 5);
+-	CHECK(count(e, "pc.src=lineage pc.id=0123abcd") == 5);
++	CHECK(strstr(e, "menuentry \"Barq OS (Dados)\" --class barq --id barq-0123abcd {\n") == e);
++	CHECK(count(e, "search --no-floppy --set=root --file /barq/install-0123abcd.id\n") == 5);
++	CHECK(count(e, "linux /barq/kernel ") == 5);
++	CHECK(count(e, "initrd /barq/initrd.img") == 5);
++	CHECK(count(e, "pc.src=barq pc.id=0123abcd") == 5);
+ 	CHECK(count(e, " nomodeset") == 1);
+ 	CHECK(count(e, " androidboot.pc.adb=1") == 1);
+ 	CHECK(strstr(e, "submenu \"Barq OS (Dados): more options\"") != NULL);
+@@ -49,7 +49,7 @@ static void the_installers_own_label_is_left_out(void)
+ 	char e[4096];
+ 	struct entry_params p = { "barq", "0123abcd", "BarqOS", 0 };
+ 	CHECK(!build_install_entry(e, sizeof e, &p));
+-	CHECK(strstr(e, "menuentry \"Barq OS\" --class lineage --id lineage-0123abcd {\n") == e);
++	CHECK(strstr(e, "menuentry \"Barq OS\" --class barq --id barq-0123abcd {\n") == e);
+ 	CHECK(strstr(e, "submenu \"Barq OS: more options\"") != NULL);
+ 	CHECK(strstr(e, "menuentry \"Barq OS, safe graphics\"") != NULL);
+ 	CHECK(!strstr(e, "(BarqOS)"));
+@@ -58,7 +58,7 @@ static void the_installers_own_label_is_left_out(void)
+ static void offers_the_previous_system_after_an_update(void)
+ {
+ 	char e[4096];
+-	struct entry_params p = { "lineage", "0123abcd", "Dados", 1 };
++	struct entry_params p = { "barq", "0123abcd", "Dados", 1 };
+ 	build_install_entry(e, sizeof e, &p);
+ 	CHECK(count(e, "menuentry ") == 6);
+ 	CHECK(count(e, "pc.previous=1") == 1);
+@@ -67,7 +67,7 @@ static void offers_the_previous_system_after_an_update(void)
+ static void titles_cannot_break_the_menu(void)
+ {
+ 	char e[4096];
+-	struct entry_params p = { "lineage", "0123abcd", "My \"disk\" $x \\", 0 };
++	struct entry_params p = { "barq", "0123abcd", "My \"disk\" $x \\", 0 };
+ 	build_install_entry(e, sizeof e, &p);
+ 	CHECK(strstr(e, "menuentry \"Barq OS (My _disk_ _x _)\"") != NULL);
+ }
+@@ -92,11 +92,11 @@ static void other_systems_boot_through_their_own_loaders(void)
+ static void the_menu_lists_every_install_and_the_other_systems(void)
+ {
+ 	char menu[8192];
+-	const char *entries[] = { "menuentry \"Barq OS (A)\" --id lineage-aa {\n}\n",
+-				  "menuentry \"Barq OS (B)\" --id lineage-bb {\n}\n" };
++	const char *entries[] = { "menuentry \"Barq OS (A)\" --id barq-aa {\n}\n",
++				  "menuentry \"Barq OS (B)\" --id barq-bb {\n}\n" };
+ 	struct menu_params m = { entries, 2, "menuentry \"Windows Boot Manager\" {\n}\n", "bb", 1 };
+ 	CHECK(!build_menu(menu, sizeof menu, &m));
+-	CHECK(strstr(menu, "set default=lineage-bb\n") != NULL);
++	CHECK(strstr(menu, "set default=barq-bb\n") != NULL);
+ 	CHECK(strstr(menu, "set timeout=5\n") != NULL);
+ 	const char *a = strstr(menu, "Barq OS (A)"), *b = strstr(menu, "Barq OS (B)"), *w = strstr(menu, "Windows");
+ 	CHECK(a && b && w && a < b && b < w);
+@@ -109,9 +109,9 @@ static void the_menu_lists_every_install_and_the_other_systems(void)
+ static void a_small_buffer_fails_instead_of_truncating(void)
+ {
+ 	char e[64];
+-	struct entry_params p = { "lineage", "0123abcd", "Dados", 0 };
++	struct entry_params p = { "barq", "0123abcd", "Dados", 0 };
+ 	CHECK(build_install_entry(e, sizeof e, &p));
+-	const char *entries[] = { "menuentry \"Barq OS (A)\" --id lineage-aa {\n}\n" };
++	const char *entries[] = { "menuentry \"Barq OS (A)\" --id barq-aa {\n}\n" };
+ 	struct menu_params m = { entries, 1, "", "aa", 0 };
+ 	CHECK(build_menu(e, sizeof e, &m));
+ }
+diff --git a/installd/tests/test_install.c b/installd/tests/test_install.c
+index fb228f6..f071298 100644
+--- a/installd/tests/test_install.c
++++ b/installd/tests/test_install.c
+@@ -29,17 +29,17 @@ static void setup_machine(void)
+ 		" && printf GRUB > mnt-sdb1/%1$s/grubx64.efi && printf SHIM > mnt-sdb1/%1$s/shimx64.efi"
+ 		" && printf MM > mnt-sdb1/%1$s/mmx64.efi && printf DER > mnt-sdb1/%1$s/ENROLL_THIS_KEY_IN_MOKMANAGER.der"
+ 		" && truncate -s 32M mnt-sdb1/%1$s/system.img"
+-		" && printf NEW | dd conv=notrunc of=mnt-sdb1/%1$s/system.img 2>/dev/null", "lineage");
++		" && printf NEW | dd conv=notrunc of=mnt-sdb1/%1$s/system.img 2>/dev/null", "barq");
+ 	/* GRUB for BIOS: boot.img (one sector of 0xbb), core.img (three of 0xcd), a module. */
+ 	fake_sh("mkdir -p mnt-sdb1/%1$s/grub-pc/i386-pc && printf normal > mnt-sdb1/%1$s/grub-pc/i386-pc/normal.mod"
+ 		" && head -c 512 /dev/zero | tr '\\0' '\\273' > mnt-sdb1/%1$s/grub-pc/boot.img"
+-		" && head -c 1536 /dev/zero | tr '\\0' '\\315' > mnt-sdb1/%1$s/grub-pc/core.img", "lineage");
++		" && head -c 1536 /dev/zero | tr '\\0' '\\315' > mnt-sdb1/%1$s/grub-pc/core.img", "barq");
+ 	/* What the loop-mounted system image holds. */
+ 	fake_sh("mkdir -p mnt-loop9/system/bin && printf init > mnt-loop9/system/bin/init && ln -s /system/bin/init %s",
+ 		"mnt-loop9/init");
+-	source = (struct live_source){ .name = "sdb1", .disk = "sdb", .folder = "lineage",
++	source = (struct live_source){ .name = "sdb1", .disk = "sdb", .folder = "barq",
+ 				       .sizes = { 6, 6, 32 << 20, 4 } };
+-	snprintf(source.dir, sizeof source.dir, "%s/mnt-sdb1/lineage", fake_root);
++	snprintf(source.dir, sizeof source.dir, "%s/mnt-sdb1/barq", fake_root);
+ 	target = (struct partition){ .name = "sda3", .disk = "sda", .fs = "ext4", .number = 3, .free = 1ULL << 40,
+ 				     .uuid = "0f5a7f3c-1111-2222-3333-444455556666" };
+ 	esp = (struct partition){ .name = "sda1", .disk = "sda", .fs = "vfat", .number = 1, .is_esp = 1,
+@@ -85,7 +85,7 @@ static const char *install_as(const char *folder, const char *id, const char *sy
+ 
+ static const char *install(const char *system, const char *data, unsigned long long data_size)
+ {
+-	struct install_job job = make_job("lineage", "0011223344556677", system, data, data_size, 1);
++	struct install_job job = make_job("barq", "0011223344556677", system, data, data_size, 1);
+ 	const char *error = NULL;
+ 	return run_install(&job, on_progress, NULL, &error) ? error : "ok";
+ }
+@@ -147,24 +147,24 @@ static void installs_images_and_the_boot_entry(void)
+ 	setup_machine();
+ 	CHECK_STR(install("image", "image", 2ULL << 30), "ok");
+ 	char text[4096];
+-	read_rel("mnt-sda3/lineage/kernel", text, sizeof text);
++	read_rel("mnt-sda3/barq/kernel", text, sizeof text);
+ 	CHECK_STR(text, "KERNEL");
+-	read_rel("mnt-sda3/lineage/initrd.img", text, sizeof text);
++	read_rel("mnt-sda3/barq/initrd.img", text, sizeof text);
+ 	CHECK_STR(text, "INITRD");
+-	read_rel("mnt-sda3/lineage/system.img", text, sizeof text);
++	read_rel("mnt-sda3/barq/system.img", text, sizeof text);
+ 	CHECK_STR(text, "NEW");
+ 	struct stat st;
+-	CHECK(!stat(fake_path("mnt-sda3/lineage/data.img"), &st) && st.st_size == 2LL << 30);
+-	CHECK(exists("mnt-sda3/lineage/install-0011223344556677.id"));
+-	CHECK(!exists("mnt-sda3/lineage/system.img.tmp"));
++	CHECK(!stat(fake_path("mnt-sda3/barq/data.img"), &st) && st.st_size == 2LL << 30);
++	CHECK(exists("mnt-sda3/barq/install-0011223344556677.id"));
++	CHECK(!exists("mnt-sda3/barq/system.img.tmp"));
+ 
+ 	CHECK_STR(read_file("mnt-sda1/EFI/BarqOS/grubx64.efi"), "GRUB");
+ 	CHECK_STR(read_file("mnt-sda1/EFI/BarqOS/shimx64.efi"), "SHIM");
+ 	CHECK_STR(read_file("mnt-sda1/EFI/BarqOS/mmx64.efi"), "MM");
+ 	CHECK_STR(read_file("mnt-sda1/EFI/BarqOS/ENROLL_THIS_KEY_IN_MOKMANAGER.der"), "DER");
+ 	read_rel("mnt-sda1/EFI/BarqOS/grub.cfg", text, sizeof text);
+-	CHECK(strstr(text, "--file /lineage/install-0011223344556677.id") != NULL);
+-	CHECK(strstr(text, "menuentry \"Barq OS (sda3)\" --class lineage --id lineage-0011223344556677") != NULL);
++	CHECK(strstr(text, "--file /barq/install-0011223344556677.id") != NULL);
++	CHECK(strstr(text, "menuentry \"Barq OS (sda3)\" --class barq --id barq-0011223344556677") != NULL);
+ 	CHECK(!strstr(text, "pc.previous=1"));
+ 	CHECK(exists("mnt-sda1/EFI/BarqOS/entries/0011223344556677.cfg"));
+ 	/* shim looks for GRUB and MokManager next to itself */
+@@ -186,14 +186,14 @@ static void extracts_the_system_and_makes_a_data_folder(void)
+ 	setup_machine();
+ 	CHECK_STR(install("folder", "folder", 0), "ok");
+ 	char text[64];
+-	read_rel("mnt-sda3/lineage/system/system/bin/init", text, sizeof text);
++	read_rel("mnt-sda3/barq/system/system/bin/init", text, sizeof text);
+ 	CHECK_STR(text, "init");
+ 	char link[64] = { 0 };
+-	CHECK(readlink(fake_path("mnt-sda3/lineage/system/init"), link, sizeof link - 1) > 0);
++	CHECK(readlink(fake_path("mnt-sda3/barq/system/init"), link, sizeof link - 1) > 0);
+ 	CHECK_STR(link, "/system/bin/init");
+ 	struct stat st;
+-	CHECK(!stat(fake_path("mnt-sda3/lineage/userdata"), &st) && (st.st_mode & 07777) == 0771);
+-	CHECK(!exists("mnt-sda3/lineage/system.img"));
++	CHECK(!stat(fake_path("mnt-sda3/barq/userdata"), &st) && (st.st_mode & 07777) == 0771);
++	CHECK(!exists("mnt-sda3/barq/system.img"));
+ 	CHECK(is_dir(fake_path("work/image")));
+ 	fake_teardown();
+ }
+@@ -258,7 +258,7 @@ static void another_systems_shim_at_the_fallback_path_stays(void)
+ 		"mnt-sda1/EFI/BOOT/BOOTX64.EFI");
+ 	CHECK_STR(install("image", "folder", 0), "ok");
+ 	CHECK(!exists("mnt-sda1/EFI/BOOT/grubx64.efi") && !exists("mnt-sda1/EFI/BOOT/mmx64.efi"));
+-	CHECK_STR(uninstall("lineage", 1), "ok");
++	CHECK_STR(uninstall("barq", 1), "ok");
+ 	CHECK_STR(read_file("mnt-sda1/EFI/BOOT/BOOTX64.EFI"), "SHIM");
+ 	CHECK_STR(read_file("mnt-sda1/EFI/BOOT/fbx64.efi"), "FALLBACK");
+ 	fake_teardown();
+@@ -267,18 +267,18 @@ static void another_systems_shim_at_the_fallback_path_stays(void)
+ static void an_update_keeps_the_previous_system_and_the_data(void)
+ {
+ 	setup_machine();
+-	fake_sh("mkdir -p mnt-sda3/lineage/userdata && printf OLD > mnt-sda3/lineage/system.img && printf V > %s",
+-		"mnt-sda3/lineage/userdata/f");
+-	fake_sh("printf OLDER > mnt-sda3/lineage/system.old.img && touch %s", "mnt-sda3/lineage/install-aaaa.id");
++	fake_sh("mkdir -p mnt-sda3/barq/userdata && printf OLD > mnt-sda3/barq/system.img && printf V > %s",
++		"mnt-sda3/barq/userdata/f");
++	fake_sh("printf OLDER > mnt-sda3/barq/system.old.img && touch %s", "mnt-sda3/barq/install-aaaa.id");
+ 	CHECK_STR(install("image", "keep", 0), "ok");
+ 	char text[4096];
+-	read_rel("mnt-sda3/lineage/system.old.img", text, sizeof text);
++	read_rel("mnt-sda3/barq/system.old.img", text, sizeof text);
+ 	CHECK_STR(text, "OLD");
+-	read_rel("mnt-sda3/lineage/system.img", text, sizeof text);
++	read_rel("mnt-sda3/barq/system.img", text, sizeof text);
+ 	CHECK_STR(text, "NEW");
+-	read_rel("mnt-sda3/lineage/userdata/f", text, sizeof text);
++	read_rel("mnt-sda3/barq/userdata/f", text, sizeof text);
+ 	CHECK_STR(text, "V");
+-	CHECK(!exists("mnt-sda3/lineage/install-aaaa.id"));
++	CHECK(!exists("mnt-sda3/barq/install-aaaa.id"));
+ 	read_rel("mnt-sda1/EFI/BarqOS/grub.cfg", text, sizeof text);
+ 	CHECK(strstr(text, "pc.previous=1") != NULL);
+ 	fake_teardown();
+@@ -287,25 +287,25 @@ static void an_update_keeps_the_previous_system_and_the_data(void)
+ static void an_update_can_change_the_system_form(void)
+ {
+ 	setup_machine();
+-	fake_sh("mkdir -p mnt-sda3/lineage/system mnt-sda3/lineage/userdata && touch %s", "mnt-sda3/lineage/system/init");
++	fake_sh("mkdir -p mnt-sda3/barq/system mnt-sda3/barq/userdata && touch %s", "mnt-sda3/barq/system/init");
+ 	CHECK_STR(install("image", "keep", 0), "ok");
+-	CHECK(exists("mnt-sda3/lineage/system.old/init"));
+-	CHECK(exists("mnt-sda3/lineage/system.img"));
+-	CHECK(!exists("mnt-sda3/lineage/system"));
++	CHECK(exists("mnt-sda3/barq/system.old/init"));
++	CHECK(exists("mnt-sda3/barq/system.img"));
++	CHECK(!exists("mnt-sda3/barq/system"));
+ 	fake_teardown();
+ }
+ 
+ static void a_failed_copy_puts_the_old_system_back(void)
+ {
+ 	setup_machine();
+-	fake_sh("mkdir -p mnt-sda3/lineage/userdata && printf OLD > %s", "mnt-sda3/lineage/system.img");
+-	fake_sh("printf OLDER > %s", "mnt-sda3/lineage/system.old.img");
+-	fake_sh("rm %s", "mnt-sdb1/lineage/system.img");
++	fake_sh("mkdir -p mnt-sda3/barq/userdata && printf OLD > %s", "mnt-sda3/barq/system.img");
++	fake_sh("printf OLDER > %s", "mnt-sda3/barq/system.old.img");
++	fake_sh("rm %s", "mnt-sdb1/barq/system.img");
+ 	CHECK_STR(install("image", "keep", 0), "copy_failed");
+ 	char text[64];
+-	read_rel("mnt-sda3/lineage/system.img", text, sizeof text);
++	read_rel("mnt-sda3/barq/system.img", text, sizeof text);
+ 	CHECK_STR(text, "OLD");
+-	CHECK(!exists("mnt-sda3/lineage/system.img.tmp"));
++	CHECK(!exists("mnt-sda3/barq/system.img.tmp"));
+ 	CHECK(is_dir(fake_path("work/target")));
+ 	fake_teardown();
+ }
+@@ -314,13 +314,13 @@ static void reads_what_an_install_folder_holds(void)
+ {
+ 	setup_machine();
+ 	struct install_state s;
+-	read_install_state(fake_path("mnt-sda3/lineage"), &s);
++	read_install_state(fake_path("mnt-sda3/barq"), &s);
+ 	CHECK(!s.has_system && !s.has_data);
+-	fake_sh("mkdir -p mnt-sda3/lineage/system.old/bin && truncate -s 1M %s && touch mnt-sda3/lineage/data.img",
+-		"mnt-sda3/lineage/system.old/bin/x");
+-	fake_sh("mkdir -p %s", "mnt-sda3/lineage/system");
+-	fake_sh("touch %s", "mnt-sda3/lineage/install-00ff.id");
+-	read_install_state(fake_path("mnt-sda3/lineage"), &s);
++	fake_sh("mkdir -p mnt-sda3/barq/system.old/bin && truncate -s 1M %s && touch mnt-sda3/barq/data.img",
++		"mnt-sda3/barq/system.old/bin/x");
++	fake_sh("mkdir -p %s", "mnt-sda3/barq/system");
++	fake_sh("touch %s", "mnt-sda3/barq/install-00ff.id");
++	read_install_state(fake_path("mnt-sda3/barq"), &s);
+ 	CHECK(s.has_system && s.has_data && s.old_system_bytes == 1 << 20);
+ 	CHECK_STR(s.id, "00ff");
+ 	fake_teardown();
+@@ -337,13 +337,13 @@ static int is_valid_grub_script(const char *rel)
+ static void every_install_is_in_the_one_menu(void)
+ {
+ 	setup_machine();
+-	CHECK_STR(install_as("lineage", "aaaa", "image", "folder", 1), "ok");
+-	CHECK_STR(install_as("lineage2", "bbbb", "image", "folder", 1), "ok");
++	CHECK_STR(install_as("barq", "aaaa", "image", "folder", 1), "ok");
++	CHECK_STR(install_as("barq2", "bbbb", "image", "folder", 1), "ok");
+ 	char text[16384];
+ 	read_rel("mnt-sda1/EFI/BarqOS/grub.cfg", text, sizeof text);
+-	CHECK(strstr(text, "--file /lineage/install-aaaa.id") != NULL);
+-	CHECK(strstr(text, "--file /lineage2/install-bbbb.id") != NULL);
+-	CHECK(strstr(text, "set default=lineage-bbbb\n") != NULL);
++	CHECK(strstr(text, "--file /barq/install-aaaa.id") != NULL);
++	CHECK(strstr(text, "--file /barq2/install-bbbb.id") != NULL);
++	CHECK(strstr(text, "set default=barq-bbbb\n") != NULL);
+ 	CHECK(is_valid_grub_script("mnt-sda1/EFI/BarqOS/grub.cfg"));
+ 	fake_teardown();
+ }
+@@ -352,8 +352,8 @@ static void every_install_is_in_the_one_menu(void)
+ static void the_next_start_can_be_chosen_once(void)
+ {
+ 	setup_machine();
+-	fake_sh("printf 'GRUB save_env' > %s", "mnt-sdb1/lineage/grubx64.efi");
+-	CHECK_STR(install_as("lineage", "aaaa", "image", "folder", 1), "ok");
++	fake_sh("printf 'GRUB save_env' > %s", "mnt-sdb1/barq/grubx64.efi");
++	CHECK_STR(install_as("barq", "aaaa", "image", "folder", 1), "ok");
+ 	CHECK(exists("mnt-sda1/EFI/BarqOS/grubenv"));
+ 	char text[16384], value[64] = "";
+ 	read_rel("mnt-sda1/EFI/BarqOS/grub.cfg", text, sizeof text);
+@@ -363,9 +363,9 @@ static void the_next_start_can_be_chosen_once(void)
+ 	CHECK(is_valid_grub_script("mnt-sda1/EFI/BarqOS/grub.cfg"));
+ 	struct machine_scan *s = malloc(sizeof *s);
+ 	scan_machine(&fake_env, &FAKE_OPS, parts, 4, s);
+-	CHECK(!apply_next_entry(&fake_env, &FAKE_OPS, s, "lineage-aaaa"));
++	CHECK(!apply_next_entry(&fake_env, &FAKE_OPS, s, "barq-aaaa"));
+ 	CHECK(!read_grubenv_var(fake_path("mnt-sda1/EFI/BarqOS/grubenv"), "next_entry", value, sizeof value));
+-	CHECK_STR(value, "lineage-aaaa");
++	CHECK_STR(value, "barq-aaaa");
+ 	free(s);
+ 	fake_teardown();
+ }
+@@ -374,7 +374,7 @@ static void the_next_start_can_be_chosen_once(void)
+ static void a_grub_without_save_env_offers_no_next_start(void)
+ {
+ 	setup_machine();
+-	CHECK_STR(install_as("lineage", "aaaa", "image", "folder", 1), "ok");
++	CHECK_STR(install_as("barq", "aaaa", "image", "folder", 1), "ok");
+ 	CHECK(!exists("mnt-sda1/EFI/BarqOS/grubenv"));
+ 	char text[16384];
+ 	read_rel("mnt-sda1/EFI/BarqOS/grub.cfg", text, sizeof text);
+@@ -405,7 +405,7 @@ static void a_bios_computer_gets_grub_in_the_disk_gap(void)
+ 	unsigned char before[512], sector[512];
+ 	read_sector(0, before);
+ 	fake_sh("touch %s", "mnt-sda2/bootmgr");
+-	CHECK_STR(install_as("lineage", "aaaa", "image", "folder", 0), "ok");
++	CHECK_STR(install_as("barq", "aaaa", "image", "folder", 0), "ok");
+ 	read_sector(0, sector);
+ 	CHECK(sector[0] == 0xbb && sector[0x5c] == 34 && !memcmp(sector + 0x1b8, before + 0x1b8, 512 - 0x1b8));
+ 	read_sector(34, sector);
+@@ -414,7 +414,7 @@ static void a_bios_computer_gets_grub_in_the_disk_gap(void)
+ 	CHECK(exists("mnt-sda3/pc-grub/mbr-sda.bak"));
+ 	char text[16384];
+ 	read_rel("mnt-sda3/pc-grub/grub.cfg", text, sizeof text);
+-	CHECK(strstr(text, "--file /lineage/install-aaaa.id") != NULL);
++	CHECK(strstr(text, "--file /barq/install-aaaa.id") != NULL);
+ 	CHECK(strstr(text, "menuentry \"Windows (sda2)\"") != NULL);
+ 	CHECK(strstr(text, "chainloader +1") != NULL);
+ 	CHECK(!strstr(text, "fwsetup") && !strstr(text, "aaaa-bbbb"));
+@@ -427,8 +427,8 @@ static void uninstalling_removes_the_install_its_entry_and_our_boot_loader(void)
+ {
+ 	setup_machine();
+ 	CHECK_STR(install("image", "image", 2ULL << 30), "ok");
+-	CHECK_STR(uninstall("lineage", 1), "ok");
+-	CHECK(!exists("mnt-sda3/lineage"));
++	CHECK_STR(uninstall("barq", 1), "ok");
++	CHECK(!exists("mnt-sda3/barq"));
+ 	CHECK(!exists("mnt-sda1/EFI/BarqOS"));
+ 	CHECK(!exists("mnt-sda1/EFI/BOOT/BOOTX64.EFI") && !exists("mnt-sda1/EFI/BOOT/grubx64.efi"));
+ 	CHECK(!exists("mnt-sda1/EFI/BOOT/mmx64.efi"));
+@@ -441,13 +441,13 @@ static void uninstalling_one_install_keeps_the_others(void)
+ {
+ 	setup_machine();
+ 	fake_sh("mkdir -p mnt-sda1/EFI/BOOT && printf WINDOWS > %s", "mnt-sda1/EFI/BOOT/BOOTX64.EFI");
+-	CHECK_STR(install_as("lineage", "aaaa", "image", "folder", 1), "ok");
+-	CHECK_STR(install_as("lineage2", "bbbb", "image", "folder", 1), "ok");
+-	CHECK_STR(uninstall("lineage", 1), "ok");
++	CHECK_STR(install_as("barq", "aaaa", "image", "folder", 1), "ok");
++	CHECK_STR(install_as("barq2", "bbbb", "image", "folder", 1), "ok");
++	CHECK_STR(uninstall("barq", 1), "ok");
+ 	char text[16384];
+ 	read_rel("mnt-sda1/EFI/BarqOS/grub.cfg", text, sizeof text);
+ 	CHECK(!strstr(text, "install-aaaa.id") && strstr(text, "install-bbbb.id"));
+-	CHECK(exists("mnt-sda3/lineage2/system.img") && exists("efivars/Boot0000-" EFI_GLOBAL_GUID));
++	CHECK(exists("mnt-sda3/barq2/system.img") && exists("efivars/Boot0000-" EFI_GLOBAL_GUID));
+ 	read_rel("mnt-sda1/EFI/BOOT/BOOTX64.EFI", text, sizeof text);
+ 	CHECK_STR(text, "WINDOWS");
+ 	fake_teardown();
+@@ -457,10 +457,10 @@ static void uninstalling_keeps_the_users_own_files(void)
+ {
+ 	setup_machine();
+ 	CHECK_STR(install("image", "folder", 0), "ok");
+-	fake_sh("printf mine > %s", "mnt-sda3/lineage/notes.txt");
+-	CHECK_STR(uninstall("lineage", 1), "ok");
+-	CHECK(exists("mnt-sda3/lineage/notes.txt") && !exists("mnt-sda3/lineage/system.img"));
+-	CHECK(!exists("mnt-sda3/lineage/userdata") && !exists("mnt-sda3/lineage/kernel"));
++	fake_sh("printf mine > %s", "mnt-sda3/barq/notes.txt");
++	CHECK_STR(uninstall("barq", 1), "ok");
++	CHECK(exists("mnt-sda3/barq/notes.txt") && !exists("mnt-sda3/barq/system.img"));
++	CHECK(!exists("mnt-sda3/barq/userdata") && !exists("mnt-sda3/barq/kernel"));
+ 	fake_teardown();
+ }
+ 
+@@ -469,8 +469,8 @@ static void uninstalling_the_last_bios_install_puts_the_old_boot_code_back(void)
+ 	setup_machine();
+ 	unsigned char before[512], after[512];
+ 	read_sector(0, before);
+-	CHECK_STR(install_as("lineage", "aaaa", "image", "folder", 0), "ok");
+-	CHECK_STR(uninstall("lineage", 0), "ok");
++	CHECK_STR(install_as("barq", "aaaa", "image", "folder", 0), "ok");
++	CHECK_STR(uninstall("barq", 0), "ok");
+ 	read_sector(0, after);
+ 	CHECK(!memcmp(before, after, 512));
+ 	CHECK(!exists("mnt-sda3/pc-grub"));
+@@ -480,7 +480,7 @@ static void uninstalling_the_last_bios_install_puts_the_old_boot_code_back(void)
+ static void uninstalling_nothing_says_so(void)
+ {
+ 	setup_machine();
+-	CHECK_STR(uninstall("lineage", 1), "not_installed");
++	CHECK_STR(uninstall("barq", 1), "not_installed");
+ 	fake_teardown();
+ }
+ 
+diff --git a/installd/tests/test_menus.c b/installd/tests/test_menus.c
+index fc78d6e..60d1e8a 100644
+--- a/installd/tests/test_menus.c
++++ b/installd/tests/test_menus.c
+@@ -33,14 +33,14 @@ static const char *read_menu(void)
+ static void the_menu_holds_every_saved_entry(void)
+ {
+ 	setup();
+-	CHECK(!save_menu_entry(dir, "bb", "menuentry \"Barq OS (B)\" --id lineage-bb {\n}\n"));
+-	CHECK(!save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id lineage-aa {\n}\n"));
++	CHECK(!save_menu_entry(dir, "bb", "menuentry \"Barq OS (B)\" --id barq-bb {\n}\n"));
++	CHECK(!save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id barq-aa {\n}\n"));
+ 	CHECK(count_menu_entries(dir) == 2);
+ 	CHECK(!rebuild_menu(dir, "menuentry \"Windows Boot Manager\" {\n}\n", "bb", 1));
+ 	const char *m = read_menu();
+ 	const char *a = strstr(m, "Barq OS (A)"), *b = strstr(m, "Barq OS (B)");
+ 	CHECK(a && b && a < b);
+-	CHECK(strstr(m, "set default=lineage-bb\n") != NULL);
++	CHECK(strstr(m, "set default=barq-bb\n") != NULL);
+ 	CHECK(strstr(m, "Windows Boot Manager") != NULL);
+ 	teardown();
+ }
+@@ -48,9 +48,9 @@ static void the_menu_holds_every_saved_entry(void)
+ static void saving_again_replaces_only_that_install(void)
+ {
+ 	setup();
+-	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id lineage-aa {\n}\n");
+-	save_menu_entry(dir, "bb", "menuentry \"Barq OS (B)\" --id lineage-bb {\n}\n");
+-	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A2)\" --id lineage-aa {\n}\n");
++	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id barq-aa {\n}\n");
++	save_menu_entry(dir, "bb", "menuentry \"Barq OS (B)\" --id barq-bb {\n}\n");
++	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A2)\" --id barq-aa {\n}\n");
+ 	rebuild_menu(dir, "", "aa", 0);
+ 	const char *m = read_menu();
+ 	CHECK(strstr(m, "Barq OS (A2)") && strstr(m, "Barq OS (B)") && !strstr(m, "Barq OS (A)"));
+@@ -60,14 +60,14 @@ static void saving_again_replaces_only_that_install(void)
+ static void removing_an_install_drops_its_entry(void)
+ {
+ 	setup();
+-	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id lineage-aa {\n}\n");
+-	save_menu_entry(dir, "bb", "menuentry \"Barq OS (B)\" --id lineage-bb {\n}\n");
++	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id barq-aa {\n}\n");
++	save_menu_entry(dir, "bb", "menuentry \"Barq OS (B)\" --id barq-bb {\n}\n");
+ 	CHECK(!remove_menu_entry(dir, "aa"));
+ 	CHECK(count_menu_entries(dir) == 1);
+ 	CHECK(!rebuild_menu(dir, "", "aa", 0));
+ 	const char *m = read_menu();
+ 	CHECK(!strstr(m, "Barq OS (A)") && strstr(m, "Barq OS (B)"));
+-	CHECK(strstr(m, "set default=lineage-bb\n") != NULL);
++	CHECK(strstr(m, "set default=barq-bb\n") != NULL);
+ 	CHECK(!remove_menu_entry(dir, "deadbeef"));
+ 	teardown();
+ }
+@@ -100,7 +100,7 @@ static void set_menu_conf(const char *text)
+ static void a_grub_without_save_env_gets_no_remembering(void)
+ {
+ 	setup();
+-	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id lineage-aa {\n    linux /lineage/kernel x\n}\n");
++	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id barq-aa {\n    linux /barq/kernel x\n}\n");
+ 	set_menu_conf("timeout=5\nremember=1\n");
+ 	struct menu_settings s;
+ 	CHECK(!read_menu_settings(dir, &s) && s.is_remembered == 1);
+@@ -117,7 +117,7 @@ static void a_grub_without_save_env_gets_no_remembering(void)
+ static void the_menu_gets_a_font_only_for_a_grub_that_has_it(void)
+ {
+ 	setup();
+-	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id lineage-aa {\n}\n");
++	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id barq-aa {\n}\n");
+ 	struct menu_target no_font = { 1, 0, GRUB_CAP_ENV, 1920 };
+ 	CHECK(!rebuild_menu_with(dir, "", "aa", &no_font));
+ 	CHECK(!strstr(read_menu(), "loadfont"));
+@@ -143,7 +143,7 @@ static void the_menu_gets_a_font_only_for_a_grub_that_has_it(void)
+ static void the_theme_can_be_turned_off(void)
+ {
+ 	setup();
+-	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id lineage-aa {\n}\n");
++	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id barq-aa {\n}\n");
+ 	struct menu_target t = { 1, 0, (GRUB_CAP_FONT_BASE << 2) | GRUB_CAP_THEME, 1920 };
+ 	set_menu_conf("timeout=5\ntheme=0\n");
+ 	CHECK(!rebuild_menu_with(dir, "", "aa", &t));
+diff --git a/installd/tests/test_plan.c b/installd/tests/test_plan.c
+index f61f382..a86784e 100644
+--- a/installd/tests/test_plan.c
++++ b/installd/tests/test_plan.c
+@@ -15,7 +15,7 @@ static struct partition part(const char *fs, unsigned long long free_bytes)
+ 
+ static struct plan_request request(const char *system, const char *data, unsigned long long data_size)
+ {
+-	return (struct plan_request){ .folder = "lineage", .system_form = system, .data_form = data, .data_size = data_size };
++	return (struct plan_request){ .folder = "barq", .system_form = system, .data_form = data, .data_size = data_size };
+ }
+ 
+ static const struct install_state FRESH;
+@@ -107,8 +107,8 @@ static void a_fresh_install_says_install(void)
+ 
+ static void folder_names_stay_inside_the_partition(void)
+ {
+-	static const char *const GOOD[] = { "lineage", "android/lineage-24", "LineageOS_PC" };
+-	static const char *const BAD[] = { "", "/lineage", "../x", "a/../b", "a//b", "a/", "com espaco",
++	static const char *const GOOD[] = { "barq", "android/barq-24", "LineageOS_PC" };
++	static const char *const BAD[] = { "", "/barq", "../x", "a/../b", "a//b", "a/", "com espaco",
+ 					   "acentuação", "a\\b" };
+ 	for (size_t i = 0; i < sizeof GOOD / sizeof *GOOD; i++)
+ 		CHECK(is_valid_folder(GOOD[i]));
+diff --git a/installd/tests/test_proto.c b/installd/tests/test_proto.c
+index 19cf8b1..17cce43 100644
+--- a/installd/tests/test_proto.c
++++ b/installd/tests/test_proto.c
+@@ -4,7 +4,7 @@
+ static void parses_word_and_fields(void)
+ {
+ 	struct msg m;
+-	CHECK(!parse_msg("CHECK part=sda3 folder=lineage system=image\n", &m));
++	CHECK(!parse_msg("CHECK part=sda3 folder=barq system=image\n", &m));
+ 	CHECK_STR(m.word, "CHECK");
+ 	CHECK(m.count == 3);
+ 	CHECK_STR(find_field(&m, "part"), "sda3");
+diff --git a/installd/tests/test_server.c b/installd/tests/test_server.c
+index 6f73328..e4c7d4e 100644
+--- a/installd/tests/test_server.c
++++ b/installd/tests/test_server.c
+@@ -169,20 +169,20 @@ static void a_partition_that_cannot_be_opened_says_so(void)
+ static void check_validates_a_plan(void)
+ {
+ 	setup_machine();
+-	CHECK_STR(send("CHECK part=sda3 folder=lineage system=folder data=image data_size=2147483648\n"), "OK\n");
++	CHECK_STR(send("CHECK part=sda3 folder=barq system=folder data=image data_size=2147483648\n"), "OK\n");
+ 	CHECK_STR(field(0, "mode"), "install");
+ 	CHECK_STR(field(0, "esp"), "sda1");
+-	CHECK_STR(send("CHECK part=sdb1 folder=lineage system=image data=image data_size=2147483648\n"),
++	CHECK_STR(send("CHECK part=sdb1 folder=barq system=image data=image data_size=2147483648\n"),
+ 		  "ERR code=source_partition\n");
+-	CHECK_STR(send("CHECK part=nope folder=lineage system=image data=image\n"), "ERR code=unknown_partition\n");
++	CHECK_STR(send("CHECK part=nope folder=barq system=image data=image\n"), "ERR code=unknown_partition\n");
+ 	fake_teardown();
+ }
+ 
+ static void inspect_reports_an_existing_install(void)
+ {
+ 	setup_machine();
+-	fake_sh("mkdir -p mnt-sda3/lineage/userdata && touch %s", "mnt-sda3/lineage/system.img");
+-	CHECK_STR(send("INSPECT part=sda3 folder=lineage\n"), "OK\n");
++	fake_sh("mkdir -p mnt-sda3/barq/userdata && touch %s", "mnt-sda3/barq/system.img");
++	CHECK_STR(send("INSPECT part=sda3 folder=barq\n"), "OK\n");
+ 	CHECK_STR(field(0, "system"), "1");
+ 	CHECK_STR(field(0, "data"), "1");
+ 	CHECK_STR(send("INSPECT part=sda3 folder=../x\n"), "ERR code=bad_folder\n");
+@@ -192,11 +192,11 @@ static void inspect_reports_an_existing_install(void)
+ static void install_streams_progress_and_finishes(void)
+ {
+ 	setup_machine();
+-	CHECK_STR(send("INSTALL part=sda3 folder=lineage system=image data=folder\n"), "OK\n");
++	CHECK_STR(send("INSTALL part=sda3 folder=barq system=image data=folder\n"), "OK\n");
+ 	CHECK(find_reply("PROGRESS", "percent", "100") >= 0);
+ 	CHECK(find_reply("PROGRESS", "step", "system") >= 0);
+ 	struct stat st;
+-	CHECK(!stat(fake_path("mnt-sda3/lineage/system.img"), &st));
++	CHECK(!stat(fake_path("mnt-sda3/barq/system.img"), &st));
+ 	CHECK(!stat(fake_path("mnt-sda1/EFI/BarqOS/grub.cfg"), &st));
+ 	fake_teardown();
+ }
+@@ -204,7 +204,7 @@ static void install_streams_progress_and_finishes(void)
+ static void install_refuses_an_invalid_plan(void)
+ {
+ 	setup_machine();
+-	CHECK_STR(send("INSTALL part=sda3 folder=lineage system=image data=image data_size=1\n"),
++	CHECK_STR(send("INSTALL part=sda3 folder=barq system=image data=image data_size=1\n"),
+ 		  "ERR code=data_too_small\n");
+ 	CHECK(reply_count == 1);
+ 	fake_teardown();
+@@ -223,7 +223,7 @@ static void without_a_live_source_nothing_installs(void)
+ 	setup_machine();
+ 	fake_write("cmdline", "pc.src=barq\n");
+ 	server_init(&server, &fake_env, &FAKE_OPS);
+-	CHECK_STR(send("CHECK part=sda3 folder=lineage system=image data=folder\n"), "ERR code=source_missing\n");
++	CHECK_STR(send("CHECK part=sda3 folder=barq system=image data=folder\n"), "ERR code=source_missing\n");
+ 	send("INFO\n");
+ 	CHECK_STR(field(0, "live"), "0");
+ 	fake_teardown();
+@@ -233,7 +233,7 @@ static void a_bios_computer_installs_when_the_disk_has_room(void)
+ {
+ 	setup_machine();
+ 	fake_sh("rmdir %s", "efivars");
+-	CHECK_STR(send("CHECK part=sda3 folder=lineage system=image data=folder\n"), "OK\n");
++	CHECK_STR(send("CHECK part=sda3 folder=barq system=image data=folder\n"), "OK\n");
+ 	CHECK_STR(field(0, "boot"), "bios");
+ 	send("INFO\n");
+ 	CHECK_STR(field(0, "uefi"), "0");
+@@ -243,12 +243,12 @@ static void a_bios_computer_installs_when_the_disk_has_room(void)
+ static void uninstall_removes_an_install(void)
+ {
+ 	setup_machine();
+-	CHECK_STR(send("INSTALL part=sda3 folder=lineage system=image data=folder\n"), "OK\n");
+-	CHECK_STR(send("UNINSTALL part=sda3 folder=lineage\n"), "OK\n");
++	CHECK_STR(send("INSTALL part=sda3 folder=barq system=image data=folder\n"), "OK\n");
++	CHECK_STR(send("UNINSTALL part=sda3 folder=barq\n"), "OK\n");
+ 	CHECK(find_reply("PROGRESS", "percent", "100") >= 0);
+ 	struct stat st;
+-	CHECK(stat(fake_path("mnt-sda3/lineage"), &st));
+-	CHECK_STR(send("UNINSTALL part=sda3 folder=lineage\n"), "ERR code=not_installed\n");
++	CHECK(stat(fake_path("mnt-sda3/barq"), &st));
++	CHECK_STR(send("UNINSTALL part=sda3 folder=barq\n"), "ERR code=not_installed\n");
+ 	CHECK_STR(send("UNINSTALL part=sda3 folder=../x\n"), "ERR code=bad_folder\n");
+ 	fake_teardown();
+ }
+@@ -258,7 +258,7 @@ static void uninstall_removes_an_install(void)
+ static void read_install_key(char *out, size_t cap)
+ {
+ 	CHECK_STR(send("BOOT_MENU\n"), "OK\n");
+-	int i = find_reply("ENTRY", "kind", "lineage");
++	int i = find_reply("ENTRY", "kind", "barq");
+ 	CHECK(i >= 0);
+ 	snprintf(out, cap, "%s", i >= 0 ? field(i, "key") : "");
+ }
+@@ -267,7 +267,7 @@ static void restart_to_sets_the_next_start_once(void)
+ {
+ 	setup_machine();
+ 	fake_sh("printf 'G save_env' > %s", "mnt-sdb1/barq/grubx64.efi");
+-	CHECK_STR(send("INSTALL part=sda3 folder=lineage system=image data=folder\n"), "OK\n");
++	CHECK_STR(send("INSTALL part=sda3 folder=barq system=image data=folder\n"), "OK\n");
+ 	char key[96], line[160], value[96] = "";
+ 	read_install_key(key, sizeof key);
+ 	CHECK_STR(send("SET_NEXT_BOOT key=other-0000\n"), "ERR code=bad_request\n");
+@@ -282,7 +282,7 @@ static void restart_to_sets_the_next_start_once(void)
+ static void restart_to_needs_a_grub_that_can_write_grubenv(void)
+ {
+ 	setup_machine();
+-	CHECK_STR(send("INSTALL part=sda3 folder=lineage system=image data=folder\n"), "OK\n");
++	CHECK_STR(send("INSTALL part=sda3 folder=barq system=image data=folder\n"), "OK\n");
+ 	char key[96], line[160];
+ 	read_install_key(key, sizeof key);
+ 	snprintf(line, sizeof line, "SET_NEXT_BOOT key=%s\n", key);
+@@ -293,11 +293,11 @@ static void restart_to_needs_a_grub_that_can_write_grubenv(void)
+ static void setup_installed(void)
+ {
+ 	setup_machine();
+-	fake_sh("mkdir -p mnt-sda3/lineage/userdata && touch mnt-sda3/lineage/install-aaaa.id %s",
+-		"mnt-sda3/lineage/system.img");
++	fake_sh("mkdir -p mnt-sda3/barq/userdata && touch mnt-sda3/barq/install-aaaa.id %s",
++		"mnt-sda3/barq/system.img");
+ 	fake_sh("ln -s ../../devices/pci/block/sda/sda3 sys/dev/block/%s", "8:3");
+ 	fake_backing_minor = 3;
+-	fake_write("cmdline", "pc.src=lineage pc.id=aaaa quiet\n");
++	fake_write("cmdline", "pc.src=barq pc.id=aaaa quiet\n");
+ 	fake_write("build.prop", "ro.build.date.utc=100\nro.lineage.display.version=24.0-old\n");
+ 	fake_partition("sdb", "loop9", 0, 0);
+ 	fake_sh("mkdir -p mnt-loop9/system && printf 'ro.build.date.utc=200\nro.lineage.display.version=24.0-new\n' > %s",
+@@ -312,7 +312,7 @@ static void an_installed_system_says_which_install_it_is(void)
+ 	CHECK_STR(field(0, "live"), "0");
+ 	CHECK_STR(field(0, "installed"), "1");
+ 	CHECK_STR(field(0, "install_part"), "sda3");
+-	CHECK_STR(field(0, "install_folder"), "lineage");
++	CHECK_STR(field(0, "install_folder"), "barq");
+ 	CHECK_STR(field(0, "install_system"), "image");
+ 	CHECK_STR(field(0, "install_version"), "24.0-old");
+ 	fake_teardown();
+@@ -327,10 +327,10 @@ static void an_installed_system_updates_from_a_usb_drive(void)
+ 	CHECK_STR(field(0, "newer"), "1");
+ 	CHECK_STR(field(0, "mok_enrolled"), "0");
+ 	CHECK_STR(field(0, "mok_queued"), "0");
+-	CHECK_STR(send("INSTALL part=sda3 folder=lineage system=image data=keep\n"), "OK\n");
++	CHECK_STR(send("INSTALL part=sda3 folder=barq system=image data=keep\n"), "OK\n");
+ 	struct stat st;
+-	CHECK(!stat(fake_path("mnt-sda3/lineage/system.old.img"), &st));
+-	CHECK(!stat(fake_path("mnt-sda3/lineage/install-aaaa.id"), &st)); /* the same menu entry */
++	CHECK(!stat(fake_path("mnt-sda3/barq/system.old.img"), &st));
++	CHECK(!stat(fake_path("mnt-sda3/barq/install-aaaa.id"), &st)); /* the same menu entry */
+ 	fake_teardown();
+ }
+ 
+@@ -344,7 +344,7 @@ static void dropping_the_previous_system_needs_a_running_install(void)
+ static void the_running_install_cannot_be_removed(void)
+ {
+ 	setup_installed();
+-	CHECK_STR(send("UNINSTALL part=sda3 folder=lineage\n"), "ERR code=running_system\n");
++	CHECK_STR(send("UNINSTALL part=sda3 folder=barq\n"), "ERR code=running_system\n");
+ 	fake_teardown();
+ }
+ 
+diff --git a/installd/tests/test_source.c b/installd/tests/test_source.c
+index 9caee13..8064668 100644
+--- a/installd/tests/test_source.c
++++ b/installd/tests/test_source.c
+@@ -16,12 +16,12 @@ static void setup_live(void)
+ 	fake_partition("sdb", "sdb1", 1, 8192);
+ 	fake_sh("mkdir -p sys/dev/block && ln -s ../../devices/pci/block/sdb/sdb1 sys/dev/block/%s", "8:17");
+ 	fake_write("mountinfo", MOUNTINFO);
+-	fake_write("cmdline", "BOOT_IMAGE=/lineage/kernel pc.src=lineage pc.live=1 quiet\n");
++	fake_write("cmdline", "BOOT_IMAGE=/barq/kernel pc.src=barq pc.live=1 quiet\n");
+ 	fake_sh("mkdir -p mnt-sdb1/%1$s && printf 12345678 > mnt-sdb1/%1$s/kernel && printf 1234 > mnt-sdb1/%1$s/initrd.img"
+ 		" && truncate -s 3G mnt-sdb1/%1$s/system.img && printf 12 > mnt-sdb1/%1$s/grubx64.efi"
+ 		" && touch mnt-sdb1/%1$s/shimx64.efi mnt-sdb1/%1$s/mmx64.efi mnt-sdb1/%1$s/ENROLL_THIS_KEY_IN_MOKMANAGER.der"
+ 		" && mkdir -p mnt-sdb1/%1$s/grub-pc/i386-pc && printf 1 > mnt-sdb1/%1$s/grub-pc/boot.img"
+-		" && printf 123 > mnt-sdb1/%1$s/grub-pc/core.img && touch mnt-sdb1/%1$s/install-live.id", "lineage");
++		" && printf 123 > mnt-sdb1/%1$s/grub-pc/core.img && touch mnt-sdb1/%1$s/install-live.id", "barq");
+ 	fake_sh("printf 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' > %s", "dev/block/sdb1");
+ }
+ 
+@@ -36,8 +36,8 @@ static void finds_the_root_device_in_mountinfo(void)
+ static void reads_the_folder_and_live_mode_from_the_cmdline(void)
+ {
+ 	char folder[64];
+-	CHECK(parse_live_cmdline("pc.src=os/lineage pc.live=1", folder, sizeof folder));
+-	CHECK_STR(folder, "os/lineage");
++	CHECK(parse_live_cmdline("pc.src=os/barq pc.live=1", folder, sizeof folder));
++	CHECK_STR(folder, "os/barq");
+ 	CHECK(!parse_live_cmdline("quiet", folder, sizeof folder));
+ 	CHECK_STR(folder, "barq");
+ }
+@@ -49,12 +49,12 @@ static void finds_and_mounts_the_live_source(void)
+ 	CHECK(!find_live_source(&fake_env, &FAKE_OPS, &s));
+ 	CHECK_STR(s.name, "sdb1");
+ 	CHECK_STR(s.disk, "sdb");
+-	CHECK_STR(s.folder, "lineage");
++	CHECK_STR(s.folder, "barq");
+ 	CHECK(!mount_live_source(&fake_env, &FAKE_OPS, &s));
+ 	CHECK(s.sizes.kernel == 8 && s.sizes.initrd == 4 && s.sizes.system == 3ULL << 30 && s.sizes.grub == 2);
+ 	CHECK(s.sizes.core == 3);
+ 	char want[256];
+-	snprintf(want, sizeof want, "%s/src/lineage", fake_env.work);
++	snprintf(want, sizeof want, "%s/src/barq", fake_env.work);
+ 	CHECK_STR(s.dir, want);
+ 	fake_teardown();
+ }
+@@ -62,7 +62,7 @@ static void finds_and_mounts_the_live_source(void)
+ static void an_installed_system_is_not_a_live_source(void)
+ {
+ 	setup_live();
+-	fake_write("cmdline", "pc.src=lineage quiet\n");
++	fake_write("cmdline", "pc.src=barq quiet\n");
+ 	struct live_source s;
+ 	CHECK(find_live_source(&fake_env, &FAKE_OPS, &s));
+ 	fake_teardown();
+@@ -71,7 +71,7 @@ static void an_installed_system_is_not_a_live_source(void)
+ static void a_source_without_the_files_cannot_be_used(void)
+ {
+ 	setup_live();
+-	fake_sh("rm %s", "mnt-sdb1/lineage/system.img");
++	fake_sh("rm %s", "mnt-sdb1/barq/system.img");
+ 	struct live_source s;
+ 	CHECK(!find_live_source(&fake_env, &FAKE_OPS, &s));
+ 	CHECK(mount_live_source(&fake_env, &FAKE_OPS, &s));
+@@ -84,7 +84,7 @@ static void a_source_needs_shim_mokmanager_and_the_key(void)
+ 	static const char *const FILES[] = { "shimx64.efi", "mmx64.efi", "ENROLL_THIS_KEY_IN_MOKMANAGER.der" };
+ 	for (size_t i = 0; i < sizeof FILES / sizeof *FILES; i++) {
+ 		setup_live();
+-		fake_sh("rm mnt-sdb1/lineage/%s", FILES[i]);
++		fake_sh("rm mnt-sdb1/barq/%s", FILES[i]);
+ 		struct live_source s;
+ 		CHECK(!find_live_source(&fake_env, &FAKE_OPS, &s));
+ 		CHECK(mount_live_source(&fake_env, &FAKE_OPS, &s));
+@@ -117,9 +117,9 @@ static void setup_installed(void)
+ 	fake_backing_major = 8;
+ 	fake_backing_minor = 3;
+ 	fake_write("mountinfo", MOUNTINFO);
+-	fake_write("cmdline", "pc.src=os/lineage pc.id=aaaa quiet\n");
++	fake_write("cmdline", "pc.src=os/barq pc.id=aaaa quiet\n");
+ 	fake_write("build.prop", "ro.build.date.utc=100\nro.lineage.display.version=old\n");
+-	fake_sh("mkdir -p mnt-sda3/os/lineage && touch mnt-sda3/os/lineage/install-aaaa.id mnt-sda3/%s", "os/lineage/system.img");
++	fake_sh("mkdir -p mnt-sda3/os/barq && touch mnt-sda3/os/barq/install-aaaa.id mnt-sda3/%s", "os/barq/system.img");
+ 	fake_sh("mkdir -p mnt-sdb1/%1$s/grub-pc/i386-pc && touch mnt-sdb1/%1$s/kernel mnt-sdb1/%1$s/initrd.img"
+ 		" mnt-sdb1/%1$s/system.img mnt-sdb1/%1$s/grubx64.efi mnt-sdb1/%1$s/grub-pc/boot.img"
+ 		" mnt-sdb1/%1$s/shimx64.efi mnt-sdb1/%1$s/mmx64.efi mnt-sdb1/%1$s/ENROLL_THIS_KEY_IN_MOKMANAGER.der"
+@@ -134,7 +134,7 @@ static void an_installed_system_knows_where_it_runs_from(void)
+ 	struct running_install run;
+ 	CHECK(!find_running_install(&fake_env, &FAKE_OPS, &run));
+ 	CHECK_STR(run.part, "sda3");
+-	CHECK_STR(run.folder, "os/lineage");
++	CHECK_STR(run.folder, "os/barq");
+ 	CHECK_STR(run.id, "aaaa");
+ 	CHECK(run.build.utc == 100 && !strcmp(run.build.version, "old"));
+ 	fake_teardown();

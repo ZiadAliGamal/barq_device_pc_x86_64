@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:21:14 +0200
+Subject: [PATCH] Personal, work and private tabs: open the right one, and do
+ not stop
+
+The number of a profile was taken for its place. Without a work profile the private one is second, not
+third: a page that was opened for it closed at once.
+---
+ .../profileselector/ProfileSelectFragment.java         | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/src/com/android/settings/dashboard/profileselector/ProfileSelectFragment.java b/src/com/android/settings/dashboard/profileselector/ProfileSelectFragment.java
+index 14a5536..fc38080 100644
+--- a/src/com/android/settings/dashboard/profileselector/ProfileSelectFragment.java
++++ b/src/com/android/settings/dashboard/profileselector/ProfileSelectFragment.java
+@@ -226,11 +226,17 @@ public abstract class ProfileSelectFragment extends DashboardFragment {
+ 
+     @VisibleForTesting
+     int getTabId(Activity activity, Bundle bundle) {
++        final int tab = getProfileTab(activity, bundle);
++        return tab == PERSONAL_TAB ? tab
++                : ((ViewPagerAdapter) mViewPager.getAdapter()).getPositionForProfileTab(tab);
++    }
++
++    /** What to show, which is not where it is: with two of the three, the last one is second. */
++    private static int getProfileTab(Activity activity, Bundle bundle) {
+         if (bundle != null) {
+             final int extraTab = bundle.getInt(SettingsActivity.EXTRA_SHOW_FRAGMENT_TAB, -1);
+             if (extraTab != -1) {
+-                return ((ViewPagerAdapter) mViewPager.getAdapter())
+-                        .getPositionForProfileTab(extraTab);
++                return extraTab;
+             }
+             final int userId = bundle.getInt(EXTRA_USER_ID, activity.getUserId());
+             final boolean isWorkProfile = UserManager.get(activity).isManagedProfile(userId);

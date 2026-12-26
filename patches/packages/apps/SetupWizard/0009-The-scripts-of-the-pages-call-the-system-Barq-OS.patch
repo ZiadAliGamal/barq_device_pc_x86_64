@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 11:51:36 +0200
+Subject: [PATCH] The scripts of the pages call the system Barq OS
+
+---
+ app/src/main/res/raw/pc_wizard_script.xml      | 4 ++--
+ app/src/main/res/raw/pc_wizard_script_user.xml | 4 ++--
+ app/src/main/res/raw/wizard_script.xml         | 2 +-
+ app/src/main/res/raw/wizard_script_user.xml    | 2 +-
+ 4 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/app/src/main/res/raw/pc_wizard_script.xml b/app/src/main/res/raw/pc_wizard_script.xml
+index 0ce4884..0996f1d 100644
+--- a/app/src/main/res/raw/pc_wizard_script.xml
++++ b/app/src/main/res/raw/pc_wizard_script.xml
+@@ -5,10 +5,10 @@
+ -->
+ 
+ <!--
+-    LineageOS for PCs: the first-run setup of the owner on the non-Google editions.
++    Barq OS: the first-run setup of the owner on the non-Google editions.
+ 
+     pc_setup_pre and pc_setup_post are the two pieces of the PC setup (pc.PcSetupActivity, the
+-    pc_phase extra says which pages). The LineageOS pages that still matter on a PC sit between
++    pc_phase extra says which pages). The pages of the base that still matter on a PC sit between
+     them: device specific pages and biometrics. Restore from a backup and the screen lock are pages
+     of the PC setup, in its window. SIM, recovery update,
+     navigation and the Location and Features pages are not here: a PC has no SIM, the Privacy page
+diff --git a/app/src/main/res/raw/pc_wizard_script_user.xml b/app/src/main/res/raw/pc_wizard_script_user.xml
+index 6e8b22d..7c7d0ab 100644
+--- a/app/src/main/res/raw/pc_wizard_script_user.xml
++++ b/app/src/main/res/raw/pc_wizard_script_user.xml
+@@ -5,7 +5,7 @@
+ -->
+ 
+ <!--
+-    LineageOS for PCs: the first-run setup of a person added after the first one, from the login
++    Barq OS: the first-run setup of a person added after the first one, from the login
+     screen or Settings > Users, on the non-Google editions.
+ 
+     The same PC setup as raw/pc_wizard_script.xml, with only the pages that belong to the person:
+@@ -13,7 +13,7 @@
+     lock, taskbar, appearance, privacy, ready). Network, the Google apps add-on, time zone, hardware
+     clock and the device specific pages are settings of the whole device that the first person
+     already chose, so they are not here. Before this script, added people got
+-    lineage_wizard_script_user.xml, the LineageOS pages the PC setup replaced.
++    the pages that the PC setup replaced.
+ -->
+ <WizardScript xmlns:wizard="http://schemas.android.com/apk/res/com.google.android.setupwizard"
+     wizard:firstAction="pc_setup_user_pre">
+diff --git a/app/src/main/res/raw/wizard_script.xml b/app/src/main/res/raw/wizard_script.xml
+index ecee932..c5ba0e1 100644
+--- a/app/src/main/res/raw/wizard_script.xml
++++ b/app/src/main/res/raw/wizard_script.xml
+@@ -301,7 +301,7 @@
+         wizard:uri="intent:#Intent;package=org.lineageos.setupwizard;action=org.lineageos.setupwizard.LINEAGE_RECOVERY_UPDATE;end">
+         <result wizard:action="pc_setup_gms" />
+     </WizardAction>
+-    <!-- LineageOS for PCs: the PC setup's pages after Google's welcome, network and account pages.
++    <!-- Barq OS: the PC setup's pages after Google's welcome, network and account pages.
+          Its Ready page sets the device up (completeProvisioning, what finish used to do) and the
+          script goes on to Google's exit. -->
+     <WizardAction
+diff --git a/app/src/main/res/raw/wizard_script_user.xml b/app/src/main/res/raw/wizard_script_user.xml
+index d4680e6..784a0f0 100644
+--- a/app/src/main/res/raw/wizard_script_user.xml
++++ b/app/src/main/res/raw/wizard_script_user.xml
+@@ -133,7 +133,7 @@
+         wizard:script="android.resource://com.google.android.setupwizard/xml/wizard_script_user_account_flow">
+         <result wizard:action="oem_post_setup" />
+     </WizardAction>
+-    <!-- LineageOS for PCs: an added person gets the PC setup's own pages after Google's network and
++    <!-- Barq OS: an added person gets the PC setup's own pages after Google's network and
+          account pages, as the first person does in wizard_script.xml. Its Ready page sets the user up
+          (completeProvisioning, what LINEAGE_SETUP_COMPLETE did here) and the script goes on to
+          Google's exit. -->

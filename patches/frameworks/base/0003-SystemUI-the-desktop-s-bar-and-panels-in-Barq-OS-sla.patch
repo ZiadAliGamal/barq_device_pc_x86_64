@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 23:31:48 +0200
+Subject: [PATCH] SystemUI: the desktop's bar and panels in Barq OS' slate and
+ sky
+
+---
+ .../android/systemui/desktop/PcBarColors.kt   | 32 +++++++++----------
+ 1 file changed, 16 insertions(+), 16 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/desktop/PcBarColors.kt b/packages/SystemUI/src/com/android/systemui/desktop/PcBarColors.kt
+index 7d64d10a..2420cd82 100644
+--- a/packages/SystemUI/src/com/android/systemui/desktop/PcBarColors.kt
++++ b/packages/SystemUI/src/com/android/systemui/desktop/PcBarColors.kt
+@@ -59,26 +59,26 @@ data class PcBarColors(
+     companion object {
+         private val Light =
+             PcBarColors(
+-                surface = Color(0xFFFBFAFD),
+-                line = Color(0xFFE3E0EA),
+-                chip = Color(0xFFEEEBF4),
+-                chipHover = Color(0xFFE5E1EE),
+-                text = Color(0xFF1C1A22),
+-                muted = Color(0xFF625E6C),
+-                badge = Color(0xFFF59E42),
+-                badgeText = Color(0xFF1C1A22),
++                surface = Color(0xFFF8FAFC),
++                line = Color(0xFFDDE6F1),
++                chip = Color(0xFFEDF3FA),
++                chipHover = Color(0xFFDFE8F3),
++                text = Color(0xFF0F172A),
++                muted = Color(0xFF55647A),
++                badge = Color(0xFF38BDF8),
++                badgeText = Color(0xFF0F172A),
+             )
+ 
+         private val Dark =
+             PcBarColors(
+-                surface = Color(0xFF1C1A23),
+-                line = Color(0xFF2D2A36),
+-                chip = Color(0xFF2A2733),
+-                chipHover = Color(0xFF34303F),
+-                text = Color(0xFFF2F0F7),
+-                muted = Color(0xFFAAA5B6),
+-                badge = Color(0xFFF59E42),
+-                badgeText = Color(0xFF1C1A22),
++                surface = Color(0xFF0F172A),
++                line = Color(0xFF25324A),
++                chip = Color(0xFF1E293B),
++                chipHover = Color(0xFF2C3A52),
++                text = Color(0xFFF1F5F9),
++                muted = Color(0xFF9FB0C6),
++                badge = Color(0xFF38BDF8),
++                badgeText = Color(0xFF0F172A),
+             )
+ 
+         /** The colors of the system's theme. */

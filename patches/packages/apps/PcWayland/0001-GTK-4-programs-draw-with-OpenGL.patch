@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:15:09 +0200
+Subject: [PATCH] GTK 4 programs draw with OpenGL
+
+With Vulkan, their default, Flatseal, Dialect and others start on some
+graphics chips and never show a window (#549).
+---
+ core/src/org/lineageos/pcwayland/core/Launch.kt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/core/src/org/lineageos/pcwayland/core/Launch.kt b/core/src/org/lineageos/pcwayland/core/Launch.kt
+index 9038c28..7aa58ce 100644
+--- a/core/src/org/lineageos/pcwayland/core/Launch.kt
++++ b/core/src/org/lineageos/pcwayland/core/Launch.kt
+@@ -5,6 +5,7 @@ object Launch {
+     /**
+      * Added over pc-containerd's defaults: toolkits pick Wayland first; X11-only apps (and toolkits
+      * without their Wayland plugin) use the X server xwayland-satellite runs in every container (:0).
++     * GTK 4 draws with OpenGL: with Vulkan, its default, some programs start and never show a window (#549).
+      */
+     fun environment(): Map<String, String> = mapOf(
+         "WAYLAND_DISPLAY" to "/run/pc-wayland/wayland-0",
+@@ -14,6 +15,7 @@ object Launch {
+         "QT_QPA_PLATFORM" to "wayland;xcb",
+         "SDL_VIDEODRIVER" to "wayland",
+         "CLUTTER_BACKEND" to "wayland",
++        "GSK_RENDERER" to "gl",
+         "MOZ_ENABLE_WAYLAND" to "1",
+         "ELECTRON_OZONE_PLATFORM_HINT" to "wayland",
+     )

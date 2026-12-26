@@ -1,0 +1,141 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 14:27:27 +0200
+Subject: [PATCH] Login screen: no empty panes when an account is chosen
+
+The system draws the blur behind a card, so the opacity of the layer that fades the cards out does not reach it. When a
+sign-in panel opened, the cards' blurred panes stayed on the screen, and those of the toolbar stayed while signing in.
+---
+ src/org/lineageos/pclogin/ui/Glass.kt        | 13 +++-
+ src/org/lineageos/pclogin/ui/LoginContent.kt | 65 +++++++++++---------
+ 2 files changed, 48 insertions(+), 30 deletions(-)
+
+diff --git a/src/org/lineageos/pclogin/ui/Glass.kt b/src/org/lineageos/pclogin/ui/Glass.kt
+index 8db989e..6e27f87 100644
+--- a/src/org/lineageos/pclogin/ui/Glass.kt
++++ b/src/org/lineageos/pclogin/ui/Glass.kt
+@@ -27,6 +27,12 @@ data class GlassLook(val isBlurred: Boolean = false, val isHighContrast: Boolean
+ 
+ val LocalGlassLook = compositionLocalOf { GlassLook() }
+ 
++/**
++ * How much of the glass its surroundings leave to see. The system draws the blur, so the alpha of a layer around the
++ * glass does not reach it: what fades a layer with glass in it says so here as well.
++ */
++val LocalGlassOpacity = compositionLocalOf<() -> Float> { { 1f } }
++
+ /**
+  * How dense a glass surface is: the taskbar's bar for cards and the toolbar, its app library for
+  * the panel and the menus (PcBar GLASS_ALPHA_DARK, GLASS_PANEL_ALPHA_DARK).
+@@ -56,7 +62,12 @@ private fun readLook(look: GlassLook, tone: GlassTone): Look = listOf(
+  * a thin light edge. [opacity] is the surface's own fade, which the blur follows.
+  */
+ @Composable
+-fun Modifier.glass(corner: Dp, tone: GlassTone, isDashed: Boolean = false, opacity: () -> Float = { 1f }): Modifier {
++fun Modifier.glass(
++    corner: Dp,
++    tone: GlassTone,
++    isDashed: Boolean = false,
++    opacity: () -> Float = LocalGlassOpacity.current,
++): Modifier {
+     val look = readLook(LocalGlassLook.current, tone)
+     val shape = RoundedCornerShape(corner)
+     val tint = colorResource(android.R.color.system_accent2_900)
+diff --git a/src/org/lineageos/pclogin/ui/LoginContent.kt b/src/org/lineageos/pclogin/ui/LoginContent.kt
+index 1410fb2..2f13bc1 100644
+--- a/src/org/lineageos/pclogin/ui/LoginContent.kt
++++ b/src/org/lineageos/pclogin/ui/LoginContent.kt
+@@ -35,6 +35,7 @@ import androidx.compose.material3.CircularProgressIndicator
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.Text
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.CompositionLocalProvider
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.mutableFloatStateOf
+ import androidx.compose.runtime.collectAsState
+@@ -154,6 +155,8 @@ fun LoginContent(states: LoginStates, avatars: UserAvatars, actions: LoginAction
+     val progress by animateFloatAsState(mapOf(true to 1f, false to 0f).getValue(isOpen), motionSpec(TRANSFORM_MS), label = "open")
+     val fade by animateFloatAsState(mapOf(true to 1f, false to 0f).getValue(isOpen), fadeSpec(), label = "fade")
+     val fill by animateFloatAsState(mapOf(true to 1f, false to 0f).getValue(isOpen && isSigningIn(screen)), motionSpec(TRANSFORM_MS), label = "fill")
++    val cardsOpacity = remember { { 1f - fade } }
++    val toolbarOpacity = remember { { 1f - fill } }
+     val isVisible = progress > 0f || fade > 0f
+     val source = shown?.let(::cardOf)
+     val hidden = source.takeIf { isVisible && !isReduced }
+@@ -186,30 +189,32 @@ fun LoginContent(states: LoginStates, avatars: UserAvatars, actions: LoginAction
+                 .onGloballyPositioned { clockBottom = it.boundsInParent().bottom }
+                 .graphicsLayer { alpha = mapOf(true to 1f - maxOf(progress, fade), false to 1f).getValue(isClockCovered) },
+         )
+-        Box(
+-            Modifier
+-                .fillMaxSize()
+-                .graphicsLayer {
+-                    alpha = 1f - fade
+-                    translationX = direction * CARDS_SHIFT.toPx() * mapOf(true to 0f, false to progress).getValue(isReduced)
+-                }
+-                .then(Modifier.clearAndSetSemantics { }.takeIf { isOpen } ?: Modifier)
+-                .verticalScroll(rememberScrollState()),
+-        ) {
+-            Column(
+-                Modifier.fillMaxWidth().heightIn(min = screenHeight).padding(top = 140.dp, bottom = TOOLBAR_ROOM, start = 24.dp, end = 24.dp),
+-                horizontalAlignment = Alignment.CenterHorizontally,
+-                verticalArrangement = Arrangement.Center,
++        CompositionLocalProvider(LocalGlassOpacity provides cardsOpacity) {
++            Box(
++                Modifier
++                    .fillMaxSize()
++                    .graphicsLayer {
++                        alpha = cardsOpacity()
++                        translationX = direction * CARDS_SHIFT.toPx() * mapOf(true to 0f, false to progress).getValue(isReduced)
++                    }
++                    .then(Modifier.clearAndSetSemantics { }.takeIf { isOpen } ?: Modifier)
++                    .verticalScroll(rememberScrollState()),
+             ) {
+-                Text(
+-                    stringResource(R.string.choose_account),
+-                    Modifier.padding(bottom = 32.dp).semantics { heading() },
+-                    style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp).onWallpaper(),
+-                    textAlign = TextAlign.Center,
+-                )
+-                AccountCards(screen, removal.isOffered, avatars, actions, places, hidden)
+-                screen.message?.takeIf { panel == null }?.let {
+-                    Text(messageText(it), Modifier.padding(top = 24.dp).liveNote(), style = MaterialTheme.typography.bodyLarge.onWallpaper())
++                Column(
++                    Modifier.fillMaxWidth().heightIn(min = screenHeight).padding(top = 140.dp, bottom = TOOLBAR_ROOM, start = 24.dp, end = 24.dp),
++                    horizontalAlignment = Alignment.CenterHorizontally,
++                    verticalArrangement = Arrangement.Center,
++                ) {
++                    Text(
++                        stringResource(R.string.choose_account),
++                        Modifier.padding(bottom = 32.dp).semantics { heading() },
++                        style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp).onWallpaper(),
++                        textAlign = TextAlign.Center,
++                    )
++                    AccountCards(screen, removal.isOffered, avatars, actions, places, hidden)
++                    screen.message?.takeIf { panel == null }?.let {
++                        Text(messageText(it), Modifier.padding(top = 24.dp).liveNote(), style = MaterialTheme.typography.bodyLarge.onWallpaper())
++                    }
+                 }
+             }
+         }
+@@ -231,12 +236,14 @@ fun LoginContent(states: LoginStates, avatars: UserAvatars, actions: LoginAction
+                 modifier = Modifier.align(AbsoluteAlignment.TopLeft),
+             )
+         }
+-        LoginToolbar(
+-            keyboard = keyboard,
+-            places = toolbarPlaces,
+-            onOpen = { openMenu = it },
+-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp).graphicsLayer { alpha = 1f - fill },
+-        )
++        CompositionLocalProvider(LocalGlassOpacity provides toolbarOpacity) {
++            LoginToolbar(
++                keyboard = keyboard,
++                places = toolbarPlaces,
++                onOpen = { openMenu = it },
++                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp).graphicsLayer { alpha = toolbarOpacity() },
++            )
++        }
+         openMenu?.let { kind ->
+             ToolbarMenu(kind, toolbarPlaces, screen, keyboard, toggles, actions.menus) { openMenu = null }
+         }

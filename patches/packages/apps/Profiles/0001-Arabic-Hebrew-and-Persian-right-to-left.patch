@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:14:55 +0200
+Subject: [PATCH] Arabic, Hebrew and Persian: right to left
+
+Without this mark the app's pages stay left to right in these languages, with only the letters turned.
+---
+ AndroidManifest.xml | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index af2c963..c5a76f0 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -20,7 +20,8 @@
+ 
+     <application android:allowBackup="false"
+                  android:label="@string/app_label"
+-                 android:requiredForAllUsers="true">
++                 android:requiredForAllUsers="true"
++                 android:supportsRtl="true">
+ 
+         <service android:exported="true"
+                  android:label="@string/app_label"

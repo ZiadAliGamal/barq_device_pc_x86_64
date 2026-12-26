@@ -1,0 +1,83 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 11:51:37 +0200
+Subject: [PATCH] The maker that programs name is Barq OS
+
+Apps can ask the graphics and position drivers who made them.
+---
+ editions/overlay-config.xml  | 2 +-
+ iso/run_vm.sh                | 4 ++--
+ keyboard/61-pc-keyboard.hwdb | 2 +-
+ modem/gnss/Gnss.cpp          | 2 +-
+ vulkan/vulkan_pc.c           | 2 +-
+ 5 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/editions/overlay-config.xml b/editions/overlay-config.xml
+index 5541fd7..46663c9 100644
+--- a/editions/overlay-config.xml
++++ b/editions/overlay-config.xml
+@@ -3,7 +3,7 @@
+      BackTalk is the accessibility shortcut's target.
+      The Google apps edition puts overlay-config-google.xml here instead (addons/make_addon.py).
+      This partition (system_ext) has a config, so an overlay in it is off unless listed here, static or not:
+-     list android.overlay.lineage (Lineage's static overlay) and the six of the editions, in both files.
++     list the static overlay and the six of the editions, in both files.
+      The editions' overlays are system_ext_specific, the partition of this file: a config only governs the
+      overlays of its own partition. -->
+ <config>
+diff --git a/iso/run_vm.sh b/iso/run_vm.sh
+index 329c666..18b51fa 100755
+--- a/iso/run_vm.sh
++++ b/iso/run_vm.sh
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# Boots the LineageOS for PCs ISO in a QEMU/KVM window, like a real PC: UEFI firmware, GRUB menu,
++# Boots the Barq OS ISO in a QEMU/KVM window, like a real PC: UEFI firmware, GRUB menu,
+ # live system. Click in the window to use the mouse; Ctrl+Alt+G gives it back.
+ #
+ #   run_vm.sh                 the final ISO (out/lineage-pc.iso), live, nothing kept
+@@ -48,7 +48,7 @@ VM_DISPLAY=sdl,gl=on
+ [ "$POINTER" = usb-mouse ] || VM_DISPLAY=sdl,gl=on,show-cursor=on
+ # No S3/S4: QEMU's virtio-gpu (virgl) does not come back from suspend and the screen would freeze
+ # when Android sleeps after the screen times out.
+-ARGS=(-enable-kvm -cpu host -smp 4 -m 6G -machine q35,vmport=off -name "LineageOS for PCs"
++ARGS=(-enable-kvm -cpu host -smp 4 -m 6G -machine q35,vmport=off -name "Barq OS"
+ 	-global ICH9-LPC.disable_s3=1 -global ICH9-LPC.disable_s4=1
+ 	-device "virtio-vga-gl,xres=${RES%x*},yres=${RES#*x}" -display "$VM_DISPLAY"
+ 	-device qemu-xhci -device "$POINTER" -device usb-kbd
+diff --git a/keyboard/61-pc-keyboard.hwdb b/keyboard/61-pc-keyboard.hwdb
+index 4d323df..0b9ae57 100644
+--- a/keyboard/61-pc-keyboard.hwdb
++++ b/keyboard/61-pc-keyboard.hwdb
+@@ -1,4 +1,4 @@
+-# LineageOS for PCs: keyboard hwdb records for machines systemd's 60-keyboard.hwdb does not list yet.
++# Barq OS: keyboard hwdb records for machines systemd's 60-keyboard.hwdb does not list yet.
+ # Same format as systemd's file (KEYBOARD_KEY_<scan code>=<key name>); pc-keymap reads this file after systemd's,
+ # and a record here wins for the same code. Records proven here are worth sending to systemd.
+ #
+diff --git a/modem/gnss/Gnss.cpp b/modem/gnss/Gnss.cpp
+index e8d2774..15d85f1 100644
+--- a/modem/gnss/Gnss.cpp
++++ b/modem/gnss/Gnss.cpp
+@@ -74,7 +74,7 @@ ndk::ScopedAStatus Gnss::setCallback(const std::shared_ptr<IGnssCallback>& callb
+     callback->gnssSetCapabilitiesCb(0);
+     IGnssCallback::GnssSystemInfo info;
+     info.yearOfHw = kYearOfHardware;
+-    info.name = "LineageOS for PCs WWAN modem GNSS";
++    info.name = "Barq OS, GNSS in the mobile modem";
+     callback->gnssSetSystemInfoCb(info);
+     return ndk::ScopedAStatus::ok();
+ }
+diff --git a/vulkan/vulkan_pc.c b/vulkan/vulkan_pc.c
+index 1e33b62..1c570d1 100644
+--- a/vulkan/vulkan_pc.c
++++ b/vulkan/vulkan_pc.c
+@@ -38,7 +38,7 @@ __attribute__((visibility("default"))) hwvulkan_module_t HAL_MODULE_INFO_SYM = {
+ 		.hal_api_version = HARDWARE_HAL_API_VERSION,
+ 		.id = HWVULKAN_HARDWARE_MODULE_ID,
+ 		.name = "PC Vulkan dispatcher",
+-		.author = "LineageOS for PCs",
++		.author = "Barq OS",
+ 		.methods = &dispatch_methods,
+ 	},
+ };

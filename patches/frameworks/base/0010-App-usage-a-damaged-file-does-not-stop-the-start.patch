@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:25:36 +0200
+Subject: [PATCH] App usage: a damaged file does not stop the start
+
+The size of a record in a damaged file can be any number. Making room for it ran out of memory, in the system's
+own process: the computer started again and again. The file goes, and with it the times of one period.
+---
+ .../java/com/android/server/usage/UsageStatsDatabase.java | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/services/usage/java/com/android/server/usage/UsageStatsDatabase.java b/services/usage/java/com/android/server/usage/UsageStatsDatabase.java
+index 55f315e6..8c4411c0 100644
+--- a/services/usage/java/com/android/server/usage/UsageStatsDatabase.java
++++ b/services/usage/java/com/android/server/usage/UsageStatsDatabase.java
+@@ -1105,7 +1105,13 @@ public class UsageStatsDatabase {
+             Slog.wtf(TAG, "Reading UsageStats as XML; current database version: "
+                     + mCurrentVersion);
+         }
+-        readLocked(file, statsOut, mCurrentVersion, mPackagesTokenData, skipEvents);
++        try {
++            readLocked(file, statsOut, mCurrentVersion, mPackagesTokenData, skipEvents);
++        } catch (OutOfMemoryError e) {
++            // A size in it that cannot be true: it was damaged, by a power cut for one.
++            Slog.e(TAG, "Deleting a file that cannot be read: " + file.getBaseFile(), e);
++            file.delete();
++        }
+     }
+ 
+     /**

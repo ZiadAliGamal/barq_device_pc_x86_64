@@ -1,0 +1,148 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 23:46:09 +0200
+Subject: [PATCH] iso, initrd: the drive is called BARQ_OS
+
+It is what file managers and MokManager show. pc-init looks for ISO files by this name, so on a stick with
+several systems (Ventoy) it does not take another one's ISO for its own.
+---
+ initrd/pc_init.c              | 6 +++---
+ initrd/test_pc_init.py        | 6 +++---
+ iso/build_iso.py              | 4 ++--
+ iso/test_build_iso.py         | 4 ++--
+ secureboot/secureboot.py      | 4 ++--
+ secureboot/test_secureboot.py | 2 +-
+ 6 files changed, 13 insertions(+), 13 deletions(-)
+
+diff --git a/initrd/pc_init.c b/initrd/pc_init.c
+index 29bebf6..7899fa5 100644
+--- a/initrd/pc_init.c
++++ b/initrd/pc_init.c
+@@ -16,7 +16,7 @@
+  *   pc.persist=1    with pc.live=1: keep user data in LineageOS/userdata.img on the stick instead of RAM;
+  *                   the first boot asks its size and creates it
+  *   iso-scan/filename=PATH  the live ISO is this file on some partition (multiboot sticks); without it,
+- *                   pc-init also looks for our ISO (volume label LINEAGE_PC) at the root and one
++ *                   pc-init also looks for our ISO (volume label BARQ_OS) at the root and one
+  *                   folder down of every partition, as Ventoy keeps them
+  *   pc.id=ID        only accept a folder holding install-ID.id (written by the installer; the live ISO
+  *                   uses pc.id=live), so an installed system and the live USB stick never get mixed up
+@@ -363,7 +363,7 @@ static int make_plan(const char *root, const struct options *o, struct plan *p)
+ 
+ /* ---- ISO files on a partition (Ventoy and other multiboot sticks) ---------------------- */
+ 
+-#define ISO_LABEL "LINEAGE_PC"
++#define ISO_LABEL "BARQ_OS"
+ #define ISO_PVD_OFFSET (16 * 2048)
+ #define MAX_ISOS 16
+ 
+@@ -372,7 +372,7 @@ struct iso_list {
+ 	size_t count;
+ };
+ 
+-/* Our ISO: an ISO 9660 primary volume descriptor (sector 16) with the volume label LINEAGE_PC. */
++/* Our ISO: an ISO 9660 primary volume descriptor (sector 16) with the volume label BARQ_OS. */
+ static int is_our_iso(const char *path)
+ {
+ 	unsigned char pvd[72];
+diff --git a/initrd/test_pc_init.py b/initrd/test_pc_init.py
+index b372112..e66eb14 100644
+--- a/initrd/test_pc_init.py
++++ b/initrd/test_pc_init.py
+@@ -177,15 +177,15 @@ class IsoFileTest(PcInitTest):
+ 
+     def test_our_iso_is_found_by_its_label_at_the_root_and_one_folder_down(self):
+         root = Path(tempfile.mkdtemp(dir=self.tmp))
+-        write_iso(root / "lineage-pc.iso", "LINEAGE_PC")
+-        write_iso(root / "ISO" / "LINEAGE.ISO", "LINEAGE_PC")
++        write_iso(root / "lineage-pc.iso", "BARQ_OS")
++        write_iso(root / "ISO" / "LINEAGE.ISO", "BARQ_OS")
+         write_iso(root / "ubuntu.iso", "Ubuntu 26.04 LTS amd64")
+         (root / "notes.iso").write_bytes(b"not an iso")
+         self.assertEqual(sorted(self.isos(root)), ["ISO/LINEAGE.ISO", "lineage-pc.iso"])
+ 
+     def test_iso_scan_names_the_file(self):
+         root = Path(tempfile.mkdtemp(dir=self.tmp))
+-        write_iso(root / "deep" / "er" / "x.iso", "LINEAGE_PC")
++        write_iso(root / "deep" / "er" / "x.iso", "BARQ_OS")
+         self.assertEqual(self.isos(root, "iso-scan/filename=/deep/er/x.iso"), ["deep/er/x.iso"])
+ 
+     def test_no_iso_no_candidates(self):
+diff --git a/iso/build_iso.py b/iso/build_iso.py
+index dcecc75..06f5619 100644
+--- a/iso/build_iso.py
++++ b/iso/build_iso.py
+@@ -42,7 +42,7 @@ from secureboot import (HELP_NAME, HELP_TEXT, ISO_ESP_FILES, LIVE_FOLDER_FILES,
+ 
+ FOLDER = 'lineage'
+ LIVE_ID = 'live'
+-VOLUME_ID = 'LINEAGE_PC'
++VOLUME_ID = 'BARQ_OS'
+ 
+ # The installed system's GRUB: loaded by shim from EFI/LineageOS on the ESP, it reads grub.cfg there
+ # (written by pc-installd) and must read every file system an install folder may live on. Under Secure
+@@ -113,7 +113,7 @@ BOOT_ENTRIES = (
+     # A PC without serial port: adb over the network (TCP 5555) from boot, without Settings.
+     ('Barq OS (debug: adb over network)', f'pc.live=1 pc.id={LIVE_ID} androidboot.pc.adb=1'),
+ )
+-HELP_ENTRY = 'Secure Boot: help (ajuda)'
++HELP_ENTRY = 'Secure Boot: help'
+ 
+ 
+ def kernel_cmdline(folder, extra):
+diff --git a/iso/test_build_iso.py b/iso/test_build_iso.py
+index 9aa0105..e016d1d 100644
+--- a/iso/test_build_iso.py
++++ b/iso/test_build_iso.py
+@@ -152,7 +152,7 @@ class IsoImageTest(unittest.TestCase):
+         self.assertEqual(args[args.index("--efi-boot") + 1], "efi.img")
+         for flag in ("-efi-boot-part", "--efi-boot-image", "--protective-msdos-label", "--grub2-boot-info"):
+             self.assertIn(flag, args)
+-        self.assertEqual(args[args.index("-volid") + 1], "LINEAGE_PC")
++        self.assertEqual(args[args.index("-volid") + 1], "BARQ_OS")
+         self.assertEqual(args[-1], "tree")
+ 
+     def test_system_images_of_4_gib_and_more_fit(self):
+@@ -170,7 +170,7 @@ class IsoImageTest(unittest.TestCase):
+     def test_esp_image_holds_each_file_at_its_place(self):
+         cmds = esp_image_commands(Path("efi.img"), 8 << 20, (("EFI/BOOT/BOOTX64.EFI", Path("shim")),
+                                                              ("KEY.der", Path("k"))))
+-        self.assertEqual(cmds[0], ["mkfs.vfat", "-C", "-n", "LINEAGE_PC", "efi.img", "8192"])
++        self.assertEqual(cmds[0], ["mkfs.vfat", "-C", "-n", "BARQ_OS", "efi.img", "8192"])
+         self.assertIn(["mmd", "-i", "efi.img", "::/EFI", "::/EFI/BOOT"], cmds)
+         self.assertIn(["mcopy", "-i", "efi.img", "shim", "::/EFI/BOOT/BOOTX64.EFI"], cmds)
+         self.assertIn(["mcopy", "-i", "efi.img", "k", "::/KEY.der"], cmds)
+diff --git a/secureboot/secureboot.py b/secureboot/secureboot.py
+index 200917a..5f8d912 100644
+--- a/secureboot/secureboot.py
++++ b/secureboot/secureboot.py
+@@ -62,14 +62,14 @@ HELP_TEXT = '''Barq OS: Secure Boot
+ English
+ With Secure Boot on, the first start from this drive shows a blue screen (MokManager).
+ 1. Press Enter, then any key within 10 seconds, and choose "Enroll key from disk".
+-2. Choose LINEAGE_PC and the file ENROLL_THIS_KEY_IN_MOKMANAGER.der.
++2. Choose BARQ_OS and the file ENROLL_THIS_KEY_IN_MOKMANAGER.der.
+ 3. Choose "Continue", "Yes" and "Reboot".
+ Barq OS starts after the restart. Each computer needs this once.
+ 
+ Português (Brasil)
+ Com a Inicialização Segura (Secure Boot) ativada, o primeiro início por este pendrive mostra uma tela azul (MokManager).
+ 1. Aperte Enter, depois qualquer tecla em até 10 segundos, e escolha "Enroll key from disk".
+-2. Escolha LINEAGE_PC e o arquivo ENROLL_THIS_KEY_IN_MOKMANAGER.der.
++2. Escolha BARQ_OS e o arquivo ENROLL_THIS_KEY_IN_MOKMANAGER.der.
+ 3. Escolha "Continue", "Yes" e "Reboot".
+ O Barq OS inicia depois de reiniciar. Cada computador precisa disso uma vez.
+ '''
+diff --git a/secureboot/test_secureboot.py b/secureboot/test_secureboot.py
+index a42467f..4d5da27 100644
+--- a/secureboot/test_secureboot.py
++++ b/secureboot/test_secureboot.py
+@@ -133,7 +133,7 @@ class HelpTextTest(unittest.TestCase):
+ 
+     def test_names_what_the_screens_show(self):
+         # MokManager lists the stick's EFI partition by its label (build_iso.py VOLUME_ID).
+-        self.assertEqual(HELP_TEXT.count('LINEAGE_PC'), 2)
++        self.assertEqual(HELP_TEXT.count('BARQ_OS'), 2)
+         self.assertEqual(HELP_TEXT.count('10'), 2)
+ 
+ 

@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 22:19:09 +0200
+Subject: [PATCH] PC setup: sharing diagnostic data is off until it is turned
+ on
+
+The data would go to the makers of the base, so the person decides; an overlay does the same for a setup that
+skips the page. 0004 and LineageParts 0001 then take out all of it.
+---
+ .../java/org/lineageos/setupwizard/pc/backend/PrivacyBackend.kt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/app/src/main/java/org/lineageos/setupwizard/pc/backend/PrivacyBackend.kt b/app/src/main/java/org/lineageos/setupwizard/pc/backend/PrivacyBackend.kt
+index 3d3bfe7..19fc2b5 100644
+--- a/app/src/main/java/org/lineageos/setupwizard/pc/backend/PrivacyBackend.kt
++++ b/app/src/main/java/org/lineageos/setupwizard/pc/backend/PrivacyBackend.kt
+@@ -30,7 +30,7 @@ class PrivacyBackend(private val context: Context) {
+ 
+     /** On unless the person turned it off on an earlier visit, as on the classic page. */
+     fun isMetricsOn(): Boolean =
+-        SetupWizardApp.settingsBundle.getBoolean(KEY_SEND_METRICS, true)
++        SetupWizardApp.settingsBundle.getBoolean(KEY_SEND_METRICS, false)
+ 
+     fun saveMetrics(isOn: Boolean) {
+         SetupWizardApp.settingsBundle.putBoolean(KEY_SEND_METRICS, isOn)

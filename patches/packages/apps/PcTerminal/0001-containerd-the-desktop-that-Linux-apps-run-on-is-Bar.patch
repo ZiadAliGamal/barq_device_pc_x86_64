@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 11:51:36 +0200
+Subject: [PATCH] containerd: the desktop that Linux apps run on is BarqDesk
+
+It is what XDG_CURRENT_DESKTOP says, and which menu entries and dialogs a
+container's apps get by it. packages/apps/PcWayland 0002 has the other half.
+---
+ containerd/PROTOCOL.md          | 2 +-
+ containerd/src/desktop.c        | 2 +-
+ containerd/src/runtime.c        | 2 +-
+ containerd/src/session.c        | 2 +-
+ containerd/tests/test_runtime.c | 2 +-
+ 5 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/containerd/PROTOCOL.md b/containerd/PROTOCOL.md
+index 39aa1a6..77d5b53 100644
+--- a/containerd/PROTOCOL.md
++++ b/containerd/PROTOCOL.md
+@@ -193,7 +193,7 @@ Default environment: `PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sb
+ `PULSE_SERVER=unix:/run/user/<uid>/pulse/native`, `container=pc-containerd`, `FLATPAK_USER_DIR=/var/lib/flatpak-user`,
+ `BROWSER=/run/pc-x11/bin/xdg-open` (links and files to Android, see the README's Session),
+ `PC_STORAGE=/home/<user>` (where Android's files are: `/mnt/android` in a container with an own home, see the README's Own home),
+-`XDG_CURRENT_DESKTOP=CapivaOS`,
++`XDG_CURRENT_DESKTOP=BarqDesk`,
+ `XDG_DATA_DIRS=/usr/local/share:/usr/share:/var/lib/flatpak-user/exports/share:/var/lib/flatpak/exports/share:/run/pc-x11/share`,
+ `XDG_DESKTOP_PORTAL_DIR=/run/pc-x11/share/xdg-desktop-portal/portals` (the bundle's portal backends, see the README's Session),
+ `XCURSOR_SIZE` (the stored `cursor_size`, else 24), `QT_QPA_PLATFORMTHEME=gtk3`. `TZ` is not set: the time zone is
+diff --git a/containerd/src/desktop.c b/containerd/src/desktop.c
+index 4e8d78f..67a62e9 100644
+--- a/containerd/src/desktop.c
++++ b/containerd/src/desktop.c
+@@ -350,7 +350,7 @@ static int has_item(const char *list, const char *item)
+ /* This desktop's names for OnlyShowIn/NotShowIn: the XDG_CURRENT_DESKTOP of the exec environment (runtime.c), so
+  * the menu and the autostart entries pick what GLib in the container picks: an entry only for other desktops
+  * (GNOME, KDE, XFCE) is left out. */
+-static const char *const DESKTOP_NAMES[] = { "CapivaOS", NULL };
++static const char *const DESKTOP_NAMES[] = { "BarqDesk", NULL };
+ 
+ static int is_for_this_desktop(const struct entry_keys *k)
+ {
+diff --git a/containerd/src/runtime.c b/containerd/src/runtime.c
+index 2873c24..634c653 100644
+--- a/containerd/src/runtime.c
++++ b/containerd/src/runtime.c
+@@ -100,7 +100,7 @@ int build_exec_env(struct exec_env *e, const struct env_input *in, const char *c
+ 		{ "BROWSER", "/run/pc-x11/bin/xdg-open" },
+ 		/* Android's settings (README, "Android's settings"): the desktop's name, the bundle's and Flatpak's data
+ 		 * after the distro's, X11 cursors as large as Android's pointer, Qt following GTK's dark mode. */
+-		{ "XDG_CURRENT_DESKTOP", "CapivaOS" },
++		{ "XDG_CURRENT_DESKTOP", "BarqDesk" },
+ 		{ "XDG_DATA_DIRS", "/usr/local/share:/usr/share:/var/lib/flatpak-user/exports/share:/var/lib/flatpak/exports/share:/run/pc-x11/share" },
+ 		/* The distro's xdg-desktop-portal takes its backends and portals.conf from the bundle only: PcWayland's
+ 		 * pc-portal, and gnome-keyring for secrets (README, "Session"). */
+diff --git a/containerd/src/session.c b/containerd/src/session.c
+index 30a38c1..fac831b 100644
+--- a/containerd/src/session.c
++++ b/containerd/src/session.c
+@@ -251,7 +251,7 @@ static void build_notifications(struct command *c, program_paths paths) { add_ar
+ 
+ /* ---- the portal (PcWayland's x11/pc-portal) ------------------------------------------------- */
+ 
+-/* The xdg-desktop-portal backend of the session (org.freedesktop.impl.portal.desktop.capivaos): file
++/* The xdg-desktop-portal backend of the session (org.freedesktop.impl.portal.desktop.barqdesk): file
+  * picker, screenshots, printing, inhibit and Android's look through the compositor's bridge. */
+ static void build_portal(struct command *c, program_paths paths) { add_arg(c, "%s", paths[0]); }
+ 
+diff --git a/containerd/tests/test_runtime.c b/containerd/tests/test_runtime.c
+index 57507b9..bceec42 100644
+--- a/containerd/tests/test_runtime.c
++++ b/containerd/tests/test_runtime.c
+@@ -26,7 +26,7 @@ static void builds_the_environment_with_overrides(void)
+ 	CHECK_STR(e.vars[6], "XDG_RUNTIME_DIR=/run/user/1000");
+ 	CHECK_STR(e.vars[14], "FLATPAK_USER_DIR=/var/lib/flatpak-user");
+ 	CHECK_STR(e.vars[15], "BROWSER=/run/pc-x11/bin/xdg-open");
+-	CHECK_STR(e.vars[16], "XDG_CURRENT_DESKTOP=CapivaOS");
++	CHECK_STR(e.vars[16], "XDG_CURRENT_DESKTOP=BarqDesk");
+ 	CHECK_STR(e.vars[17], "XDG_DATA_DIRS=/usr/local/share:/usr/share:/var/lib/flatpak-user/exports/share:"
+ 			      "/var/lib/flatpak/exports/share:/run/pc-x11/share");
+ 	CHECK_STR(e.vars[18], "XCURSOR_SIZE=24");

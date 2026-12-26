@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 23:31:48 +0200
+Subject: [PATCH] Input testers: cyan instead of purple
+
+---
+ src/org/lineageos/pcdiagnostics/ui/InputTesters.kt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/org/lineageos/pcdiagnostics/ui/InputTesters.kt b/src/org/lineageos/pcdiagnostics/ui/InputTesters.kt
+index feac43c..4f5e71f 100644
+--- a/src/org/lineageos/pcdiagnostics/ui/InputTesters.kt
++++ b/src/org/lineageos/pcdiagnostics/ui/InputTesters.kt
+@@ -73,7 +73,7 @@ import org.lineageos.pcdiagnostics.readTouchpadAspect
+ 
+ /** Finger colors, one per color slot of a [TouchSession]. */
+ private val TRACE_COLORS = listOf(
+-    Color(0xFF3B6FE0), Color(0xFFE0483B), Color(0xFF2E9E5B), Color(0xFFE5A50A), Color(0xFF9348D6),
++    Color(0xFF3B6FE0), Color(0xFFE0483B), Color(0xFF2E9E5B), Color(0xFFE5A50A), Color(0xFF00A3B4),
+     Color(0xFF1FA8BE), Color(0xFFE8771A), Color(0xFFD63A8C), Color(0xFF7A5C3E), Color(0xFF5A8F2B),
+ )
+ 

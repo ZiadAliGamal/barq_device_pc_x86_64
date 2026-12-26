@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 11:51:36 +0200
+Subject: [PATCH] The print service is by Barq OS
+
+Android shows who made a print service.
+---
+ res/xml/printservice.xml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/res/xml/printservice.xml b/res/xml/printservice.xml
+index a1677f4..6d1ed5f 100644
+--- a/res/xml/printservice.xml
++++ b/res/xml/printservice.xml
+@@ -5,4 +5,4 @@
+     android:settingsActivity="org.lineageos.pcprint.MainActivity"
+     android:addPrintersActivity="org.lineageos.pcprint.AddPrinterActivity"
+     android:advancedPrintOptionsActivity="org.lineageos.pcprint.print.AdvancedOptionsActivity"
+-    android:vendor="LineageOS" />
++    android:vendor="Barq OS" />

@@ -1,0 +1,583 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 18:58:24 +0200
+Subject: [PATCH] Control this computer from the phone
+
+KDE Connect's mousepad packets move a pointer, click, scroll and type here. Off
+by default, behind its own switch in the settings: a phone that may type can do
+anything the person can. The phone learns the switch's state when it connects.
+
+Injected events move no cursor, so an arrow is drawn over the screen while the
+phone drives. Letters the virtual keyboard has no key for, Arabic among them,
+go through the clipboard: Android's dispatcher only takes key presses.
+---
+ AndroidManifest.xml                           |   3 +
+ res/drawable/ic_remote_pointer.xml            |  14 ++
+ res/values/strings.xml                        |   2 +
+ .../capivaconnect/core/RemoteInputSettings.kt |  29 +++
+ .../capivaconnect/plugin/PluginHost.kt        |   2 +
+ .../plugin/remoteinput/RemoteInput.kt         | 201 ++++++++++++++++++
+ .../plugin/remoteinput/RemoteInputPlugin.kt   |  63 ++++++
+ .../plugin/remoteinput/SystemInputSink.kt     | 109 ++++++++++
+ .../capivaconnect/protocol/PacketTypes.kt     |   2 +
+ .../capivaconnect/ui/SettingsActivity.kt      |  22 ++
+ 10 files changed, 447 insertions(+)
+ create mode 100644 res/drawable/ic_remote_pointer.xml
+ create mode 100644 src/org/lineageos/capivaconnect/core/RemoteInputSettings.kt
+ create mode 100644 src/org/lineageos/capivaconnect/plugin/remoteinput/RemoteInput.kt
+ create mode 100644 src/org/lineageos/capivaconnect/plugin/remoteinput/RemoteInputPlugin.kt
+ create mode 100644 src/org/lineageos/capivaconnect/plugin/remoteinput/SystemInputSink.kt
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 65eb0ec..dcd2007 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -27,6 +27,9 @@
+ 
+     <!-- The phone controls what plays here: this computer's media sessions. -->
+     <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
++    <!-- The phone as touchpad and keyboard: the events, and the pointer drawn over every window. -->
++    <uses-permission android:name="android.permission.INJECT_EVENTS" />
++    <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
+     <!-- This computer's notifications on the phone: the listener grants itself its access. -->
+     <uses-permission android:name="android.permission.MANAGE_NOTIFICATION_LISTENERS" />
+ 
+diff --git a/res/drawable/ic_remote_pointer.xml b/res/drawable/ic_remote_pointer.xml
+new file mode 100644
+index 0000000..1cbb30b
+--- /dev/null
++++ b/res/drawable/ic_remote_pointer.xml
+@@ -0,0 +1,14 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- The phone's pointer: an arrow whose tip is the top left corner. It never mirrors. -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="22dp"
++    android:height="28dp"
++    android:viewportWidth="22"
++    android:viewportHeight="28">
++    <path
++        android:fillColor="#2563EB"
++        android:pathData="M1,1L1,22L6.5,17.2L10.2,25.8L14.2,24.1L10.5,15.6L18,15.2Z"
++        android:strokeColor="#FFFFFF"
++        android:strokeLineJoin="round"
++        android:strokeWidth="1.8" />
++</vector>
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index bdd5188..3d7ed49 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -19,6 +19,8 @@
+     <string name="settings_search_again">Search again</string>
+     <string name="settings_paired">Paired phones</string>
+     <string name="settings_nearby">Available on this network</string>
++    <string name="settings_remote_input_switch">Control this computer from the phone</string>
++    <string name="settings_remote_input_hint">Paired phones can move the pointer and type here, with your permissions. Turn it off when you lend your phone.</string>
+     <string name="settings_add_by_address">Add by address</string>
+     <string name="settings_address_hint">Phone IP address</string>
+     <string name="status_connected">Connected</string>
+diff --git a/src/org/lineageos/capivaconnect/core/RemoteInputSettings.kt b/src/org/lineageos/capivaconnect/core/RemoteInputSettings.kt
+new file mode 100644
+index 0000000..1b63dca
+--- /dev/null
++++ b/src/org/lineageos/capivaconnect/core/RemoteInputSettings.kt
+@@ -0,0 +1,29 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++package org.lineageos.capivaconnect.core
++
++import android.content.ContentResolver
++import android.database.ContentObserver
++import android.os.Handler
++import android.os.Looper
++import android.provider.Settings
++
++/** "Control this computer from the phone". Off by default: a phone that may type can do anything the person can. */
++object RemoteInputSettings {
++    private const val KEY = "capiva_connect_remote_input"
++
++    fun isEnabled(resolver: ContentResolver): Boolean = Settings.Secure.getInt(resolver, KEY, 0) == 1
++
++    fun setEnabled(resolver: ContentResolver, isOn: Boolean) {
++        Settings.Secure.putInt(resolver, KEY, if (isOn) 1 else 0)
++    }
++
++    /** Calls [onChange] on the main thread after every change; returns what stops it. */
++    fun observe(resolver: ContentResolver, onChange: (Boolean) -> Unit): () -> Unit {
++        val observer =
++            object : ContentObserver(Handler(Looper.getMainLooper())) {
++                override fun onChange(selfChange: Boolean) = onChange(isEnabled(resolver))
++            }
++        resolver.registerContentObserver(Settings.Secure.getUriFor(KEY), false, observer)
++        return { resolver.unregisterContentObserver(observer) }
++    }
++}
+diff --git a/src/org/lineageos/capivaconnect/plugin/PluginHost.kt b/src/org/lineageos/capivaconnect/plugin/PluginHost.kt
+index f43bf79..9f1b7f9 100644
+--- a/src/org/lineageos/capivaconnect/plugin/PluginHost.kt
++++ b/src/org/lineageos/capivaconnect/plugin/PluginHost.kt
+@@ -17,6 +17,7 @@ import org.lineageos.capivaconnect.plugin.media.MediaSourcePlugin
+ import org.lineageos.capivaconnect.plugin.notifications.NotificationSourcePlugin
+ import org.lineageos.capivaconnect.plugin.notifications.NotificationsPlugin
+ import org.lineageos.capivaconnect.plugin.ping.PingPlugin
++import org.lineageos.capivaconnect.plugin.remoteinput.RemoteInputPlugin
+ import org.lineageos.capivaconnect.plugin.share.SharePlugin
+ import org.lineageos.capivaconnect.plugin.sms.SmsPlugin
+ import org.lineageos.capivaconnect.plugin.telephony.TelephonyPlugin
+@@ -40,6 +41,7 @@ object PluginFactory {
+             FindMyPhonePlugin(context),
+             HandoffPlugin(context),
+             PingPlugin(context),
++            RemoteInputPlugin(context),
+         )
+ }
+ 
+diff --git a/src/org/lineageos/capivaconnect/plugin/remoteinput/RemoteInput.kt b/src/org/lineageos/capivaconnect/plugin/remoteinput/RemoteInput.kt
+new file mode 100644
+index 0000000..5939790
+--- /dev/null
++++ b/src/org/lineageos/capivaconnect/plugin/remoteinput/RemoteInput.kt
+@@ -0,0 +1,201 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++package org.lineageos.capivaconnect.plugin.remoteinput
++
++import android.content.Context
++import android.graphics.Point
++import android.os.SystemClock
++import android.view.InputDevice
++import android.view.InputEvent
++import android.view.KeyCharacterMap
++import android.view.KeyEvent
++import android.view.MotionEvent
++import org.lineageos.capivaconnect.protocol.Packet
++
++/** Where the events of [RemoteInput] go; tests have their own. */
++interface InputSink {
++    /** The size of the screen the pointer moves on. */
++    fun screenSize(): Point
++
++    fun inject(event: InputEvent)
++
++    /** Shows the pointer at this place: injected events move no cursor of their own. */
++    fun showPointer(x: Int, y: Int)
++
++    /** Puts [text] in the focused field through the clipboard, and the old clipboard back. */
++    fun paste(text: String)
++}
++
++/** Turns mousepad packets into mouse and key events. Main thread only. */
++class RemoteInput(@Suppress("unused") private val context: Context, private val sink: InputSink) {
++    private var x = -1f
++    private var y = -1f
++    private var buttons = 0
++    private var downTime = 0L
++
++    fun handle(packet: Packet) {
++        val dx = packet.number("dx")
++        val dy = packet.number("dy")
++        when {
++            packet.bool("scroll") == true -> scroll(dx, dy)
++            packet.bool("singleclick") == true -> click(MotionEvent.BUTTON_PRIMARY)
++            packet.bool("doubleclick") == true -> repeat(2) { click(MotionEvent.BUTTON_PRIMARY) }
++            packet.bool("middleclick") == true -> click(MotionEvent.BUTTON_TERTIARY)
++            packet.bool("rightclick") == true -> click(MotionEvent.BUTTON_SECONDARY)
++            packet.bool("singlehold") == true -> press(MotionEvent.BUTTON_PRIMARY)
++            packet.bool("singlerelease") == true -> releaseButton(MotionEvent.BUTTON_PRIMARY)
++            packet.has("specialKey") -> SPECIAL_KEYS[packet.int("specialKey")]?.let { type(it, metaOf(packet)) }
++            !packet.string("key").isNullOrEmpty() -> typeText(packet.string("key").orEmpty(), metaOf(packet))
++            dx != 0f || dy != 0f -> move(dx, dy)
++        }
++    }
++
++    /** Lets go of whatever is pressed. */
++    fun release() {
++        if (buttons and MotionEvent.BUTTON_PRIMARY != 0) releaseButton(MotionEvent.BUTTON_PRIMARY)
++    }
++
++    // ---- mouse ----
++
++    private fun move(dx: Float, dy: Float) {
++        place(dx, dy)
++        motion(if (buttons == 0) MotionEvent.ACTION_HOVER_MOVE else MotionEvent.ACTION_MOVE)
++    }
++
++    /** The first movement starts from the middle of the screen; the pointer never leaves it. */
++    private fun place(dx: Float = 0f, dy: Float = 0f) {
++        val size = sink.screenSize()
++        if (x < 0) {
++            x = size.x / 2f
++            y = size.y / 2f
++        }
++        x = (x + dx).coerceIn(0f, size.x - 1f)
++        y = (y + dy).coerceIn(0f, size.y - 1f)
++        sink.showPointer(x.toInt(), y.toInt())
++    }
++
++    private fun click(button: Int) {
++        press(button)
++        releaseButton(button)
++    }
++
++    private fun press(button: Int) {
++        if (buttons and button != 0) return
++        place()
++        val isFirst = buttons == 0
++        buttons = buttons or button
++        if (isFirst) {
++            downTime = SystemClock.uptimeMillis()
++            motion(MotionEvent.ACTION_DOWN)
++        }
++        motion(MotionEvent.ACTION_BUTTON_PRESS, actionButton = button)
++    }
++
++    private fun releaseButton(button: Int) {
++        if (buttons and button == 0) return
++        buttons = buttons and button.inv()
++        motion(MotionEvent.ACTION_BUTTON_RELEASE, actionButton = button)
++        if (buttons == 0) motion(MotionEvent.ACTION_UP)
++    }
++
++    /** The phone sends pixels of finger travel; a wheel counts in notches. */
++    private fun scroll(dx: Float, dy: Float) {
++        place()
++        motion(MotionEvent.ACTION_SCROLL, horizontal = -dx / NOTCH_PIXELS, vertical = dy / NOTCH_PIXELS)
++    }
++
++    private fun motion(action: Int, actionButton: Int = 0, horizontal: Float = 0f, vertical: Float = 0f) {
++        val now = SystemClock.uptimeMillis()
++        val properties = MotionEvent.PointerProperties().apply {
++            id = 0
++            toolType = MotionEvent.TOOL_TYPE_MOUSE
++        }
++        val coords = MotionEvent.PointerCoords().apply {
++            x = this@RemoteInput.x
++            y = this@RemoteInput.y
++            pressure = if (buttons != 0) 1f else 0f
++            size = 1f
++            setAxisValue(MotionEvent.AXIS_HSCROLL, horizontal)
++            setAxisValue(MotionEvent.AXIS_VSCROLL, vertical)
++        }
++        val event = MotionEvent.obtain(
++            if (buttons != 0) downTime else now, now, action, 1, arrayOf(properties), arrayOf(coords),
++            0, buttons, 1f, 1f, 0, 0, InputDevice.SOURCE_MOUSE, 0,
++        )
++        if (actionButton != 0) event.setActionButton(actionButton)
++        sink.inject(event)
++        event.recycle()
++    }
++
++    // ---- keyboard ----
++
++    private fun metaOf(packet: Packet): Int =
++        MODIFIERS.entries.fold(0) { meta, (field, bits) -> if (packet.bool(field) == true) meta or bits else meta }
++
++    /**
++     * Text the keyboard has keys for is typed, so shortcuts work. Arabic and every other script goes through the
++     * clipboard: Android's input dispatcher only takes key presses, and no key of the virtual keyboard has those letters.
++     */
++    private fun typeText(text: String, meta: Int) {
++        val events = KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD).getEvents(text.toCharArray())
++            ?.takeIf { typed -> typed.none { it.keyCode == KeyEvent.KEYCODE_UNKNOWN } }
++        when {
++            events == null -> sink.paste(text)
++            meta == 0 -> events.forEach { sink.inject(KeyEvent.changeTimeRepeat(it, SystemClock.uptimeMillis(), 0)) }
++            else -> events.filter { it.action == KeyEvent.ACTION_DOWN && !KeyEvent.isModifierKey(it.keyCode) }
++                .forEach { type(it.keyCode, meta) }
++        }
++    }
++
++    private fun type(keyCode: Int, meta: Int) {
++        val held = MODIFIER_KEYS.filter { (_, bits) -> meta and bits == bits }.map { it.first }
++        held.forEach { key(it, KeyEvent.ACTION_DOWN, meta) }
++        key(keyCode, KeyEvent.ACTION_DOWN, meta)
++        key(keyCode, KeyEvent.ACTION_UP, meta)
++        held.asReversed().forEach { key(it, KeyEvent.ACTION_UP, 0) }
++    }
++
++    private fun key(keyCode: Int, action: Int, meta: Int) {
++        val now = SystemClock.uptimeMillis()
++        sink.inject(
++            KeyEvent(now, now, action, keyCode, 0, meta, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD)
++        )
++    }
++
++    companion object {
++        private const val NOTCH_PIXELS = 60f
++
++        private val MODIFIERS = mapOf(
++            "ctrl" to (KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON),
++            "alt" to (KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON),
++            "shift" to (KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON),
++            "super" to (KeyEvent.META_META_ON or KeyEvent.META_META_LEFT_ON),
++        )
++        private val MODIFIER_KEYS = listOf(
++            KeyEvent.KEYCODE_CTRL_LEFT to KeyEvent.META_CTRL_ON,
++            KeyEvent.KEYCODE_ALT_LEFT to KeyEvent.META_ALT_ON,
++            KeyEvent.KEYCODE_SHIFT_LEFT to KeyEvent.META_SHIFT_ON,
++            KeyEvent.KEYCODE_META_LEFT to KeyEvent.META_META_ON,
++        )
++
++        /** KDE Connect's numbers for the keys that are not text. */
++        val SPECIAL_KEYS: Map<Int?, Int> = mapOf<Int?, Int>(
++            1 to KeyEvent.KEYCODE_DEL,
++            2 to KeyEvent.KEYCODE_TAB,
++            4 to KeyEvent.KEYCODE_DPAD_LEFT,
++            5 to KeyEvent.KEYCODE_DPAD_UP,
++            6 to KeyEvent.KEYCODE_DPAD_RIGHT,
++            7 to KeyEvent.KEYCODE_DPAD_DOWN,
++            8 to KeyEvent.KEYCODE_PAGE_UP,
++            9 to KeyEvent.KEYCODE_PAGE_DOWN,
++            10 to KeyEvent.KEYCODE_MOVE_HOME,
++            11 to KeyEvent.KEYCODE_MOVE_END,
++            12 to KeyEvent.KEYCODE_ENTER,
++            13 to KeyEvent.KEYCODE_FORWARD_DEL,
++            14 to KeyEvent.KEYCODE_ESCAPE,
++            15 to KeyEvent.KEYCODE_SYSRQ,
++        ) + (0 until 12).associate { 21 + it to KeyEvent.KEYCODE_F1 + it }
++
++        /** The packet's movements are plain JSON numbers, often with a fraction. */
++        private fun Packet.number(field: String): Float = (body.opt(field) as? Number)?.toFloat() ?: 0f
++    }
++}
+diff --git a/src/org/lineageos/capivaconnect/plugin/remoteinput/RemoteInputPlugin.kt b/src/org/lineageos/capivaconnect/plugin/remoteinput/RemoteInputPlugin.kt
+new file mode 100644
+index 0000000..ac1a9d4
+--- /dev/null
++++ b/src/org/lineageos/capivaconnect/plugin/remoteinput/RemoteInputPlugin.kt
+@@ -0,0 +1,63 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++package org.lineageos.capivaconnect.plugin.remoteinput
++
++import android.content.Context
++import android.os.Handler
++import android.os.Looper
++import org.lineageos.capivaconnect.core.RemoteInputSettings
++import org.lineageos.capivaconnect.device.Device
++import org.lineageos.capivaconnect.plugin.PacketHandler
++import org.lineageos.capivaconnect.plugin.Plugin
++import org.lineageos.capivaconnect.plugin.devicesAccepting
++import org.lineageos.capivaconnect.protocol.Packet
++import org.lineageos.capivaconnect.protocol.PacketTypes
++
++/**
++ * The phone as this computer's touchpad and keyboard: KDE Connect's mousepad packets become input events.
++ *
++ * Off until the person turns it on here, because a phone that may type can do anything the person can. The state goes
++ * to the phone when it connects and when the switch moves, so its remote control page can say what to do.
++ */
++class RemoteInputPlugin(private val context: Context) : Plugin() {
++    override val key = "remote_input"
++    override val outgoingTypes = setOf(PacketTypes.MOUSEPAD_KEYBOARD_STATE)
++    override val handlers = mapOf(PacketTypes.MOUSEPAD_REQUEST to PacketHandler { device, packet, _ -> onInput(device, packet) })
++
++    private val main = Handler(Looper.getMainLooper())
++    private val input by lazy { RemoteInput(context, SystemInputSink(context)) }
++    private var stopObserving: (() -> Unit)? = null
++
++    override fun onStart(context: Context) {
++        stopObserving = RemoteInputSettings.observe(context.contentResolver) { isOn ->
++            if (!isOn) input.release()
++            devicesAccepting(PacketTypes.MOUSEPAD_KEYBOARD_STATE).forEach { it.send(buildState(isOn)) }
++        }
++    }
++
++    override fun onStop(context: Context) {
++        stopObserving?.invoke()
++        stopObserving = null
++        main.post { input.release() }
++    }
++
++    override fun onConnected(device: Device) {
++        device.send(buildState(isAllowed()))
++    }
++
++    /** The phone left in the middle of a drag: no button stays pressed. */
++    override fun onDisconnected(device: Device) {
++        main.post { input.release() }
++    }
++
++    private fun isAllowed() = RemoteInputSettings.isEnabled(context.contentResolver)
++
++    private fun onInput(device: Device, packet: Packet) {
++        if (!isAllowed()) {
++            device.send(buildState(false))
++            return
++        }
++        main.post { input.handle(packet) }
++    }
++
++    private fun buildState(isOn: Boolean) = Packet.create(PacketTypes.MOUSEPAD_KEYBOARD_STATE) { put("state", isOn) }
++}
+diff --git a/src/org/lineageos/capivaconnect/plugin/remoteinput/SystemInputSink.kt b/src/org/lineageos/capivaconnect/plugin/remoteinput/SystemInputSink.kt
+new file mode 100644
+index 0000000..f3656a1
+--- /dev/null
++++ b/src/org/lineageos/capivaconnect/plugin/remoteinput/SystemInputSink.kt
+@@ -0,0 +1,109 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++package org.lineageos.capivaconnect.plugin.remoteinput
++
++import android.content.ClipData
++import android.content.ClipDescription
++import android.content.ClipboardManager
++import android.content.Context
++import android.graphics.PixelFormat
++import android.graphics.Point
++import android.hardware.display.DisplayManager
++import android.hardware.input.InputManager
++import android.os.Handler
++import android.os.Looper
++import android.os.PersistableBundle
++import android.os.SystemClock
++import android.util.Log
++import android.view.Display
++import android.view.Gravity
++import android.view.InputDevice
++import android.view.InputEvent
++import android.view.KeyCharacterMap
++import android.view.KeyEvent
++import android.view.WindowManager
++import android.widget.ImageView
++import org.lineageos.capivaconnect.R
++
++/** The real thing: events through InputManager (INJECT_EVENTS) and an arrow drawn over everything. */
++class SystemInputSink(private val context: Context) : InputSink {
++    private val input = context.getSystemService(InputManager::class.java)
++    private val clipboard = context.getSystemService(ClipboardManager::class.java)
++    private val display = context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
++    private val windows = context.createDisplayContext(display).getSystemService(WindowManager::class.java)
++    private val main = Handler(Looper.getMainLooper())
++    private val hide = Runnable(::hidePointer)
++    private var arrow: ImageView? = null
++    private var savedClip: ClipData? = null
++    private val restore = Runnable(::restoreClipboard)
++
++    // The arrow's place is a place on the screen, the same in every language: left on purpose.
++    private val place = WindowManager.LayoutParams(
++        WindowManager.LayoutParams.WRAP_CONTENT,
++        WindowManager.LayoutParams.WRAP_CONTENT,
++        WindowManager.LayoutParams.TYPE_SECURE_SYSTEM_OVERLAY,
++        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
++            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
++        PixelFormat.TRANSLUCENT,
++    ).apply {
++        gravity = Gravity.TOP or Gravity.LEFT
++        title = "Remote pointer"
++        fitInsetsTypes = 0
++        privateFlags = privateFlags or WindowManager.LayoutParams.PRIVATE_FLAG_NO_MOVE_ANIMATION
++    }
++
++    override fun screenSize() = Point().also(display::getRealSize)
++
++    override fun inject(event: InputEvent) {
++        val isDone = runCatching { input.injectInputEvent(event, InputManager.INJECT_INPUT_EVENT_MODE_ASYNC) }
++            .onFailure { Log.w(TAG, "input not injected: ${it.message}") }
++            .getOrDefault(false)
++        // Never the event itself: what the person types stays out of the log.
++        if (!isDone) Log.w(TAG, "input refused: ${event.javaClass.simpleName}")
++    }
++
++    override fun showPointer(x: Int, y: Int) {
++        place.x = x
++        place.y = y
++        val shown = arrow
++        if (shown != null) {
++            windows.updateViewLayout(shown, place)
++        } else {
++            arrow = ImageView(context).apply { setImageResource(R.drawable.ic_remote_pointer) }.also { windows.addView(it, place) }
++        }
++        main.removeCallbacks(hide)
++        main.postDelayed(hide, HIDE_AFTER_MS)
++    }
++
++    private fun hidePointer() {
++        arrow?.let(windows::removeViewImmediate)
++        arrow = null
++    }
++
++    override fun paste(text: String) {
++        val isPending = main.hasCallbacks(restore)
++        if (!isPending) savedClip = clipboard.primaryClip
++        // Sensitive: the clipboard history leaves it out.
++        clipboard.setPrimaryClip(ClipData.newPlainText(null, text).apply {
++            description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
++        })
++        val now = SystemClock.uptimeMillis()
++        val meta = KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON
++        for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
++            inject(KeyEvent(now, now, action, KeyEvent.KEYCODE_V, 0, meta, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD))
++        }
++        main.removeCallbacks(restore)
++        main.postDelayed(restore, RESTORE_AFTER_MS)
++    }
++
++    private fun restoreClipboard() {
++        savedClip?.let(clipboard::setPrimaryClip) ?: clipboard.clearPrimaryClip()
++        savedClip = null
++    }
++
++    private companion object {
++        const val TAG = "CapivaConnect/Input"
++        const val HIDE_AFTER_MS = 4_000L
++        /** The app reads the clipboard a moment after Ctrl+V. */
++        const val RESTORE_AFTER_MS = 1_500L
++    }
++}
+diff --git a/src/org/lineageos/capivaconnect/protocol/PacketTypes.kt b/src/org/lineageos/capivaconnect/protocol/PacketTypes.kt
+index feaeaaf..68270e8 100644
+--- a/src/org/lineageos/capivaconnect/protocol/PacketTypes.kt
++++ b/src/org/lineageos/capivaconnect/protocol/PacketTypes.kt
+@@ -20,6 +20,8 @@ object PacketTypes {
+     const val FIND_MY_PHONE = "kdeconnect.findmyphone.request"
+     const val MPRIS = "kdeconnect.mpris"
+     const val MPRIS_REQUEST = "kdeconnect.mpris.request"
++    const val MOUSEPAD_REQUEST = "kdeconnect.mousepad.request"
++    const val MOUSEPAD_KEYBOARD_STATE = "kdeconnect.mousepad.keyboardstate"
+     const val NOTIFICATION = "kdeconnect.notification"
+     const val NOTIFICATION_ACTION = "kdeconnect.notification.action"
+     const val NOTIFICATION_REPLY = "kdeconnect.notification.reply"
+diff --git a/src/org/lineageos/capivaconnect/ui/SettingsActivity.kt b/src/org/lineageos/capivaconnect/ui/SettingsActivity.kt
+index f4b5681..6db5a55 100644
+--- a/src/org/lineageos/capivaconnect/ui/SettingsActivity.kt
++++ b/src/org/lineageos/capivaconnect/ui/SettingsActivity.kt
+@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.sp
+ import org.lineageos.capivaconnect.Connect
+ import org.lineageos.capivaconnect.R
+ import org.lineageos.capivaconnect.core.ConnectSettings
++import org.lineageos.capivaconnect.core.RemoteInputSettings
+ import org.lineageos.capivaconnect.device.DeviceSnapshot
+ import org.lineageos.capivaconnect.device.PairingUi
+ import org.lineageos.capivaconnect.notifications.PcNotificationListener
+@@ -123,6 +124,7 @@ private fun SettingsScreen(onEnabled: () -> Unit) {
+             DeviceSection(R.string.settings_paired, devices.filter { it.isPaired })
+             DeviceSection(R.string.settings_nearby, devices.filter { !it.isPaired })
+             if (devices.any { it.isPaired }) OpenMessages()
++            RemoteInputSection()
+             PcNotificationsSection()
+             AddByAddress()
+         }
+@@ -304,6 +306,26 @@ private fun OpenMessages() {
+     }
+ }
+ 
++/** The switch that lets the phone's touchpad and keyboard work here. */
++@Composable
++private fun RemoteInputSection() {
++    val resolver = LocalContext.current.contentResolver
++    var isOn by remember { mutableStateOf(RemoteInputSettings.isEnabled(resolver)) }
++    DisposableEffect(resolver) {
++        val stop = RemoteInputSettings.observe(resolver) { isOn = it }
++        onDispose { stop() }
++    }
++    Card(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
++        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(16.dp)) {
++            Column(modifier = Modifier.weight(1f)) {
++                Text(stringResource(R.string.settings_remote_input_switch), style = MaterialTheme.typography.titleMedium)
++                Text(stringResource(R.string.settings_remote_input_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
++            }
++            Switch(checked = isOn, onCheckedChange = { RemoteInputSettings.setEnabled(resolver, it) })
++        }
++    }
++}
++
+ /** This computer's notifications on the phone: on or off, and app by app. */
+ @Composable
+ private fun PcNotificationsSection() {

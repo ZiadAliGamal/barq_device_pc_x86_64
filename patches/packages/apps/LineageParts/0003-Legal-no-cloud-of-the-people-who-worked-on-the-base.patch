@@ -1,0 +1,118 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 11:07:07 +0200
+Subject: [PATCH] Legal: no cloud of the people who worked on the base
+
+The page is about another project's people. What Barq OS is made from and under which licenses is on the page of
+its own licenses, one line above.
+---
+ Android.bp                                    |  2 ++
+ AndroidManifest.xml                           | 29 -------------------
+ proguard.flags                                |  1 -
+ res/xml/parts_catalog.xml                     |  5 ----
+ .../lineageos/lineageparts/BootReceiver.java  |  4 ---
+ 5 files changed, 2 insertions(+), 39 deletions(-)
+
+diff --git a/Android.bp b/Android.bp
+index e3014e8..de8be0a 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -11,6 +11,8 @@ android_app {
+ 
+     srcs: ["src/**/*.java"],
+     resource_dirs: ["res"],
++    // Its only file was the list of who worked on the base.
++    asset_dirs: [],
+ 
+     manifest: "AndroidManifest.xml",
+ 
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index fb61353..120aa0d 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -297,35 +297,6 @@
+                 android:resource="@string/trust_summary" />
+         </activity-alias>
+ 
+-        <!-- Contributors Cloud (MyDeviceInfo category) -->
+-        <activity-alias
+-            android:name=".contributors.ContributorsCloudFragment"
+-            android:exported="true"
+-            android:label="@string/contributors_cloud_fragment_title"
+-            android:targetActivity="PartsActivity">
+-            <intent-filter>
+-                <action android:name="com.android.settings.action.IA_SETTINGS" />
+-                <action android:name="org.lineageos.lineageparts.CONTRIBUTORS_CLOUD" />
+-                <category android:name="android.intent.category.DEFAULT" />
+-            </intent-filter>
+-
+-            <meta-data
+-                android:name="com.android.settings.category"
+-                android:value="com.android.settings.category.ia.my_device_info" />
+-            <meta-data
+-                android:name="com.android.settings.group_key"
+-                android:value="legal_category" />
+-            <meta-data
+-                android:name="com.android.settings.order"
+-                android:value="18" />
+-            <meta-data
+-                android:name="com.android.settings.profile"
+-                android:value="primary_profile_only" />
+-            <meta-data
+-                android:name="com.android.settings.summary"
+-                android:resource="@string/summary_empty" />
+-        </activity-alias>
+-
+         <activity
+             android:name=".profiles.NFCProfile"
+             android:exported="true">
+diff --git a/proguard.flags b/proguard.flags
+index 69ab9a8..c2a8adf 100644
+--- a/proguard.flags
++++ b/proguard.flags
+@@ -7,7 +7,6 @@
+ -keep class org.lineageos.lineageparts.*Picker
+ -keep class org.lineageos.lineageparts.*Settings
+ 
+--keep class org.lineageos.lineageparts.contributors.*
+ -keep class org.lineageos.lineageparts.gestures.*
+ -keep class org.lineageos.lineageparts.hardware.*
+ -keep class org.lineageos.lineageparts.input.*
+diff --git a/res/xml/parts_catalog.xml b/res/xml/parts_catalog.xml
+index 0d370a2..51f6ad3 100644
+--- a/res/xml/parts_catalog.xml
++++ b/res/xml/parts_catalog.xml
+@@ -33,11 +33,6 @@
+           android:fragment="org.lineageos.lineageparts.input.ButtonSettings"
+           lineage:xmlRes="@xml/button_settings" />
+ 
+-    <part android:key="contributors"
+-          android:title="@string/contributors_cloud_fragment_title"
+-          android:fragment="org.lineageos.lineageparts.contributors.ContributorsCloudFragment"
+-          lineage:xmlRes="@xml/contributors_cloud" />
+-
+     <part android:key="livedisplay"
+           android:title="@*lineageos.platform:string/live_display_title"
+           android:summary="@string/live_display_summary"
+diff --git a/src/org/lineageos/lineageparts/BootReceiver.java b/src/org/lineageos/lineageparts/BootReceiver.java
+index e46fcdf..b0e7bcb 100644
+--- a/src/org/lineageos/lineageparts/BootReceiver.java
++++ b/src/org/lineageos/lineageparts/BootReceiver.java
+@@ -15,7 +15,6 @@ import android.util.Log;
+ 
+ import androidx.preference.PreferenceManager;
+ 
+-import org.lineageos.lineageparts.contributors.ContributorsCloudFragment;
+ import org.lineageos.lineageparts.gestures.TouchscreenGestureSettings;
+ import org.lineageos.lineageparts.input.ButtonSettings;
+ import org.lineageos.lineageparts.livedisplay.LiveDisplaySettings;
+@@ -27,9 +26,6 @@ public class BootReceiver extends BroadcastReceiver {
+ 
+     @Override
+     public void onReceive(Context ctx, Intent intent) {
+-        // Extract the contributors database
+-        ContributorsCloudFragment.extractContributorsCloudDatabase(ctx);
+-
+         // Toggle visibility of some settings regardless of user type
+         LiveDisplaySettings.restoreLiveDisplay(ctx);
+         TouchscreenGestureSettings.restoreTouchscreenGestures(ctx);

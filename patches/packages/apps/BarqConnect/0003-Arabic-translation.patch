@@ -1,0 +1,127 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 18:58:25 +0200
+Subject: [PATCH] Arabic translation
+
+---
+ res/values-ar/strings.xml | 111 ++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 111 insertions(+)
+ create mode 100644 res/values-ar/strings.xml
+
+diff --git a/res/values-ar/strings.xml b/res/values-ar/strings.xml
+new file mode 100644
+index 0000000..a9a4195
+--- /dev/null
++++ b/res/values-ar/strings.xml
+@@ -0,0 +1,111 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="share_target_label">إرسال إلى الهاتف</string>
++    <string name="service_running">جاهز لهاتفك</string>
++    <string name="channel_service">الاتصال</string>
++    <string name="channel_pairing">الاقتران</string>
++    <string name="channel_phone">إشعارات الهاتف</string>
++    <string name="channel_calls">المكالمات</string>
++    <string name="channel_transfers">الملفات والروابط</string>
++    <string name="channel_find">العثور على هذا الكمبيوتر</string>
++    <string name="settings_main_switch">استخدام CapivaConnect</string>
++    <string name="settings_off_hint">فعّله لتستخدم هاتفك من هذا الكمبيوتر.</string>
++    <string name="settings_this_computer">هذا الكمبيوتر</string>
++    <string name="settings_visible_as">يظهر باسم %1$s</string>
++    <string name="settings_search_again">البحث مجددًا</string>
++    <string name="settings_paired">الهواتف المقترنة</string>
++    <string name="settings_nearby">متاح على هذه الشبكة</string>
++    <string name="settings_remote_input_switch">التحكم في هذا الكمبيوتر من الهاتف</string>
++    <string name="settings_remote_input_hint">تستطيع الهواتف المقترنة تحريك المؤشر والكتابة هنا بصلاحياتك. أوقفه عندما تعير هاتفك لغيرك.</string>
++    <string name="settings_add_by_address">إضافة بالعنوان</string>
++    <string name="settings_address_hint">عنوان IP للهاتف</string>
++    <string name="status_connected">متصل</string>
++    <string name="status_out_of_reach">غير متصل</string>
++    <string name="status_available">جاهز للاقتران</string>
++    <string name="install_title">ثبّت تطبيق الهاتف</string>
++    <string name="install_text">ثبّت التطبيق على هاتفك وافتحه على الشبكة نفسها.</string>
++    <string name="install_qr_description">رمز QR لتثبيت التطبيق على هاتفك</string>
++    <string name="pair_check_code">تأكد أن هاتفك يعرض الرمز نفسه:</string>
++    <string name="pair_request_title">%1$s يطلب الاقتران</string>
++    <string name="pair_request_code">الرمز %1$s. اقبل إذا كان هاتفك يعرض الرمز نفسه.</string>
++    <string name="pair_request_text">اقبل لربطه بهذا الكمبيوتر.</string>
++    <string name="pair_rejected">رفض %1$s الاقتران.</string>
++    <string name="pair_unpaired_by_peer">لم يعد %1$s مقترنًا.</string>
++    <string name="pair_clock_skew">تعذّر الاقتران مع %1$s. راجع التاريخ والوقت على الجهازين.</string>
++    <string name="pair_unreachable">تعذّر الوصول إلى %1$s. حاول مجددًا.</string>
++    <string name="pair_timeout">انتهت مهلة الاقتران مع %1$s. حاول مجددًا.</string>
++    <string name="action_pair">اقتران</string>
++    <string name="action_unpair">إلغاء الاقتران</string>
++    <string name="action_accept">قبول</string>
++    <string name="action_decline">رفض</string>
++    <string name="action_cancel">إلغاء</string>
++    <string name="action_add">إضافة</string>
++    <string name="action_reply">رد</string>
++    <string name="battery_low_title">بطارية %1$s منخفضة</string>
++    <string name="battery_low_text">بقي %1$d%%. وصّل الشاحن.</string>
++    <string name="phone_notification_subtext">%1$s على %2$s</string>
++    <string name="call_ringing">مكالمة من %1$s</string>
++    <string name="call_talking">في مكالمة مع %1$s</string>
++    <string name="call_missed">مكالمة فائتة من %1$s</string>
++    <string name="call_unknown">رقم غير معروف</string>
++    <string name="call_answer">رد</string>
++    <string name="call_reject">رفض</string>
++    <string name="call_mute">كتم الرنين</string>
++    <string name="call_hang_up">إنهاء المكالمة</string>
++    <string name="gallery_saved">حُفظ %1$s في التنزيلات</string>
++    <string name="gallery_failed">تعذّر جلب الصورة من %1$s. حاول مجددًا.</string>
++    <string name="share_file_received">وصل %1$s من %2$s</string>
++    <string name="share_url_received">رابط من %1$s</string>
++    <string name="share_text_received">نُسخ النص الوارد من %1$s</string>
++    <plurals name="share_sent">
++        <item quantity="zero">لم تُرسل ملفات إلى %2$s</item>
++        <item quantity="one">أُرسل ملف واحد إلى %2$s</item>
++        <item quantity="two">أُرسل ملفان إلى %2$s</item>
++        <item quantity="few">أُرسلت %1$d ملفات إلى %2$s</item>
++        <item quantity="many">أُرسل %1$d ملفًا إلى %2$s</item>
++        <item quantity="other">أُرسل %1$d ملف إلى %2$s</item>
++    </plurals>
++    <string name="transfer_receiving">جارٍ الاستلام من %1$s</string>
++    <plurals name="transfer_files">
++        <item quantity="zero">لا ملفات</item>
++        <item quantity="one">ملف واحد</item>
++        <item quantity="two">ملفان</item>
++        <item quantity="few">%1$d ملفات</item>
++        <item quantity="many">%1$d ملفًا</item>
++        <item quantity="other">%1$d ملف</item>
++    </plurals>
++    <string name="transfer_progress">%1$d%% (%2$s من %3$s)</string>
++    <string name="transfer_send_failed">تعذّر إرسال %1$s.</string>
++    <string name="transfer_receive_failed">تعذّر استلام %1$s.</string>
++    <string name="transfer_send_failed_some">تعذّر إرسال %1$d من أصل %2$d إلى %3$s.</string>
++    <string name="transfer_reason_space">لا توجد مساحة كافية.</string>
++    <string name="transfer_reason_timeout">لم يستجب الجهاز الآخر.</string>
++    <string name="transfer_reason_connection">انقطع الاتصال.</string>
++    <string name="transfer_reason_unknown">حاول مجددًا.</string>
++    <string name="share_no_phone">لا يوجد هاتف متصل. افتح التطبيق على هاتفك.</string>
++    <string name="share_sending">جارٍ الإرسال إلى %1$s</string>
++    <string name="find_ringing_title">%1$s يبحث عن هذا الكمبيوتر</string>
++    <string name="find_ringing_text">انقر لإيقاف الصوت.</string>
++    <string name="find_stop">إيقاف</string>
++    <string name="handoff_title">تابع من %1$s</string>
++    <string name="ping_received">تنبيه</string>
++    <string name="channel_media">وسائط الهاتف</string>
++    <string name="media_previous">السابق</string>
++    <string name="media_play_pause">تشغيل أو إيقاف مؤقت</string>
++    <string name="media_next">التالي</string>
++    <string name="notification_listener_label">CapivaConnect: الإشعارات إلى الهاتف</string>
++    <string name="messages_title">الرسائل</string>
++    <string name="messages_new">جديدة</string>
++    <string name="messages_empty">لا توجد محادثات بعد.</string>
++    <string name="messages_pick">اختر محادثة.</string>
++    <string name="messages_no_phone">لا يوجد هاتف متصل. افتح التطبيق على هاتفك.</string>
++    <string name="messages_to">إلى (رقم الهاتف)</string>
++    <string name="messages_write">اكتب رسالة</string>
++    <string name="messages_send">إرسال</string>
++    <string name="settings_open_messages">فتح الرسائل</string>
++    <string name="settings_pc_notifications">إشعارات هذا الكمبيوتر</string>
++    <string name="settings_pc_notifications_switch">إظهارها على الهاتف</string>
++    <string name="settings_pc_notifications_hint">فعّل «إشعارات الكمبيوتر» في تطبيق الهاتف أيضًا.</string>
++    <string name="settings_choose_apps">اختيار التطبيقات</string>
++    <string name="settings_hide_apps">إخفاء التطبيقات</string>
++</resources>

@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:15:10 +0200
+Subject: [PATCH] PC setup: Arabic and English first, and a search that finds
+ languages by either name
+
+---
+ .../setupwizard/pc/backend/LanguageBackend.kt       | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/app/src/main/java/org/lineageos/setupwizard/pc/backend/LanguageBackend.kt b/app/src/main/java/org/lineageos/setupwizard/pc/backend/LanguageBackend.kt
+index 0bf0096..2a2b26d 100644
+--- a/app/src/main/java/org/lineageos/setupwizard/pc/backend/LanguageBackend.kt
++++ b/app/src/main/java/org/lineageos/setupwizard/pc/backend/LanguageBackend.kt
+@@ -17,6 +17,9 @@ data class LanguageRow(val tag: String, val name: String)
+ /** The languages the system is translated into, set the way the classic wizard's picker sets them. */
+ object LanguageBackend {
+ 
++    /** On top of the list, in this order. */
++    private val FIRST = listOf("ar-EG", "en-US")
++
+     fun findLanguages(context: Context): List<LanguageRow> =
+         levelOf(context, parent = null).flatMap { language ->
+             val regions = levelOf(context, language)
+@@ -24,6 +27,16 @@ object LanguageBackend {
+         }.map { LanguageRow(it.locale.toLanguageTag(), it.fullNameNative) }
+             // LocaleStore can list a locale on two levels (en-US as English and as a region of it).
+             .distinctBy { it.tag }
++            .sortedBy { row -> FIRST.indexOf(row.tag).let { if (it < 0) FIRST.size else it } }
++            .map(::withName)
++
++    /** With the language's name in the language on the screen beside its own, so a search finds "Arabic" as well as "العربية". */
++    private fun withName(row: LanguageRow): LanguageRow {
++        val here = Locale.forLanguageTag(row.tag).displayName
++        if (here.isEmpty() || here.equals(row.name, ignoreCase = true)) return row
++        // Isolated, so that the row runs in the direction of the page and not of its first word.
++        return row.copy(name = "\u2068${row.name}\u2069  \u00b7  $here")
++    }
+ 
+     private fun levelOf(
+         context: Context,

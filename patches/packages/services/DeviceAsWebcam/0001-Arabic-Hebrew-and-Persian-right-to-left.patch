@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:14:55 +0200
+Subject: [PATCH] Arabic, Hebrew and Persian: right to left
+
+Without this mark the app's pages stay left to right in these languages, with only the letters turned.
+---
+ impl/AndroidManifest.xml | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/impl/AndroidManifest.xml b/impl/AndroidManifest.xml
+index 9e6989c..11b54ea 100644
+--- a/impl/AndroidManifest.xml
++++ b/impl/AndroidManifest.xml
+@@ -11,7 +11,8 @@
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA"/>
+ 
+     <application
+-         android:label="@string/app_label">
++         android:label="@string/app_label"
++         android:supportsRtl="true">
+         <receiver android:name="com.android.deviceaswebcam.DeviceAsWebcamReceiverImpl"
+              android:exported="true"
+              android:singleUser="true">

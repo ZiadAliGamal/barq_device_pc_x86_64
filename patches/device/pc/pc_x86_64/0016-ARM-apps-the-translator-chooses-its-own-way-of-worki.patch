@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 19:35:09 +0200
+Subject: [PATCH] ARM apps: the translator chooses its own way of working
+
+Barq OS brings Digitalis, an open one, which does not know the setting that was made for the closed one and ends every
+ARM app that starts with it. It reserves its own room for code, and by default optimizes what runs often.
+---
+ rootdir/init.pc.rc | 5 -----
+ 1 file changed, 5 deletions(-)
+
+diff --git a/rootdir/init.pc.rc b/rootdir/init.pc.rc
+index ab5d13a..1f0205c 100644
+--- a/rootdir/init.pc.rc
++++ b/rootdir/init.pc.rc
+@@ -10,11 +10,6 @@ on early-init
+     # shows everything a third bigger. 160 draws a PC's pixels 1:1; androidboot.lcd_density=N on the
+     # kernel command line picks another, and Settings > Display size still scales from it.
+     setprop ro.sf.lcd_density ${ro.boot.lcd_density:-160}
+-    # The ARM translator (libndk_translation) keeps its code in the 1 GB that MAP_32BIT allows. In its
+-    # default two-gear mode it keeps a quick and an optimized copy of hot code, and Call of Duty Mobile
+-    # filled that GB in 1 to 2 minutes and aborted (#119). heavy-optimize translates each piece once,
+-    # optimized: 292 MB after 20 minutes of play. Every app process reads it as it starts.
+-    setprop berberis.mode heavy-optimize
+ 
+ on post-fs
+     # Modules no uevent asks for and unblocked radios before the framework starts (pc-drivers.sh).

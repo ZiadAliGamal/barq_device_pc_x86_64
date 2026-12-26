@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 14:48:11 +0200
+Subject: [PATCH] The Windows key by itself
+
+Tapped on the phone, it opens the start menu.
+---
+ src/org/barqos/connect/pc/plugin/remoteinput/RemoteInput.kt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/org/barqos/connect/pc/plugin/remoteinput/RemoteInput.kt b/src/org/barqos/connect/pc/plugin/remoteinput/RemoteInput.kt
+index 7ee9e96..96be3f7 100644
+--- a/src/org/barqos/connect/pc/plugin/remoteinput/RemoteInput.kt
++++ b/src/org/barqos/connect/pc/plugin/remoteinput/RemoteInput.kt
+@@ -45,6 +45,8 @@ class RemoteInput(@Suppress("unused") private val context: Context, private val
+             packet.bool("singlerelease") == true -> releaseButton(MotionEvent.BUTTON_PRIMARY)
+             packet.has("specialKey") -> SPECIAL_KEYS[packet.int("specialKey")]?.let { type(it, metaOf(packet)) }
+             !packet.string("key").isNullOrEmpty() -> typeText(packet.string("key").orEmpty(), metaOf(packet))
++            // Barq Connect's own: the Windows key by itself, which opens the start menu.
++            packet.bool("super") == true -> type(KeyEvent.KEYCODE_META_LEFT, 0)
+             dx != 0f || dy != 0f -> move(dx, dy)
+         }
+     }

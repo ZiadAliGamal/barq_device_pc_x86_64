@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:14:00 +0200
+Subject: [PATCH] SettingsLib: overlays are no apps
+
+A list of all apps that shows the system's too was half made of resource overlays: by the names of their
+packages, most without an icon of their own. They only change how others look, and there is nothing in them
+to open, stop or uninstall. They stay out of the lists of apps, of the pages and of what they add up.
+---
+ .../spaprivileged/model/app/AppListRepository.kt |  2 ++
+ .../model/app/AppListRepositoryTest.kt           | 16 ++++++++++++++++
+ .../applications/ApplicationsState.java          |  5 +++++
+ 3 files changed, 23 insertions(+)
+
+diff --git a/packages/SettingsLib/SpaPrivileged/src/com/android/settingslib/spaprivileged/model/app/AppListRepository.kt b/packages/SettingsLib/SpaPrivileged/src/com/android/settingslib/spaprivileged/model/app/AppListRepository.kt
+index 9ccc90c8..82cf1140 100644
+--- a/packages/SettingsLib/SpaPrivileged/src/com/android/settingslib/spaprivileged/model/app/AppListRepository.kt
++++ b/packages/SettingsLib/SpaPrivileged/src/com/android/settingslib/spaprivileged/model/app/AppListRepository.kt
+@@ -223,6 +223,8 @@ internal class AppListRepositoryImplHelper(private val context: Context) {
+             hideWhenDisabledPackages: Array<String>,
+         ) =
+             when {
++                // Overlays only change how others look: there is nothing to open, stop or uninstall.
++                isResourceOverlay -> false
+                 !showInstantApps && isInstantApp -> false
+                 !Flags.removeHiddenModuleUsage() && (packageName in hiddenSystemModules) -> false
+                 packageName in hideWhenDisabledPackages -> enabled && !isDisabledUntilUsed
+diff --git a/packages/SettingsLib/SpaPrivileged/tests/unit/src/com/android/settingslib/spaprivileged/model/app/AppListRepositoryTest.kt b/packages/SettingsLib/SpaPrivileged/tests/unit/src/com/android/settingslib/spaprivileged/model/app/AppListRepositoryTest.kt
+index 4de7d65e..f9efe1f1 100644
+--- a/packages/SettingsLib/SpaPrivileged/tests/unit/src/com/android/settingslib/spaprivileged/model/app/AppListRepositoryTest.kt
++++ b/packages/SettingsLib/SpaPrivileged/tests/unit/src/com/android/settingslib/spaprivileged/model/app/AppListRepositoryTest.kt
+@@ -128,6 +128,15 @@ class AppListRepositoryTest {
+         assertThat(appList).containsExactly(NORMAL_APP)
+     }
+ 
++    @Test
++    fun loadApps_notShowOverlays() = runTest {
++        mockInstalledApplications(listOf(NORMAL_APP, OVERLAY), ADMIN_USER_ID)
++
++        val appList = repository.loadApps(userId = ADMIN_USER_ID)
++
++        assertThat(appList).containsExactly(NORMAL_APP)
++    }
++
+     @Test
+     fun loadApps_showInstantApps() = runTest {
+         mockInstalledApplications(listOf(NORMAL_APP, INSTANT_APP), ADMIN_USER_ID)
+@@ -538,6 +547,13 @@ class AppListRepositoryTest {
+                 enabled = true
+             }
+ 
++        val OVERLAY =
++            ApplicationInfo().apply {
++                packageName = "overlay"
++                enabled = true
++                privateFlags = ApplicationInfo.PRIVATE_FLAG_IS_RESOURCE_OVERLAY
++            }
++
+         val INSTANT_APP =
+             ApplicationInfo().apply {
+                 packageName = "instant"
+diff --git a/packages/SettingsLib/src/com/android/settingslib/applications/ApplicationsState.java b/packages/SettingsLib/src/com/android/settingslib/applications/ApplicationsState.java
+index df4f33d9..0ea5a59b 100644
+--- a/packages/SettingsLib/src/com/android/settingslib/applications/ApplicationsState.java
++++ b/packages/SettingsLib/src/com/android/settingslib/applications/ApplicationsState.java
+@@ -328,6 +328,11 @@ public class ApplicationsState {
+         mHaveInstantApps = false;
+         for (int i = 0; i < mApplications.size(); i++) {
+             final ApplicationInfo info = mApplications.get(i);
++            // Overlays only change how others look: there is nothing to open, stop or uninstall.
++            if (info.isResourceOverlay()) {
++                mApplications.remove(i--);
++                continue;
++            }
+             // Need to trim out any applications that are disabled by
+             // something different than the user.
+             if (!info.enabled) {

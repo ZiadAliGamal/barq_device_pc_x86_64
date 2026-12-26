@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:14:55 +0200
+Subject: [PATCH] Arabic, Hebrew and Persian: right to left
+
+Without this mark the app's pages stay left to right in these languages, with only the letters turned.
+---
+ AndroidManifest.xml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 0112b0e..e137d61 100755
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -13,6 +13,7 @@
+             android:allowBackup="false"
+             android:usesCleartextTraffic="false"
+             android:enableOnBackInvokedCallback="false"
++            android:supportsRtl="true"
+             android:theme="@android:style/Theme.DeviceDefault.DayNight">
+         <service android:name="com.android.keychain.KeyChainService"
+             android:exported="true">

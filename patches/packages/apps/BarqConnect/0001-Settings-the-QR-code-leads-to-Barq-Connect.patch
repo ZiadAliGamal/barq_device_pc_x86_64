@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 18:58:24 +0200
+Subject: [PATCH] Settings: the QR code leads to Barq Connect
+
+The phone app of Barq OS (github.com/ZiadAliGamal/barq_connect_android). Any
+KDE Connect app still pairs.
+---
+ src/org/lineageos/capivaconnect/ui/Theme.kt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/org/lineageos/capivaconnect/ui/Theme.kt b/src/org/lineageos/capivaconnect/ui/Theme.kt
+index beb94a2..3a514cf 100644
+--- a/src/org/lineageos/capivaconnect/ui/Theme.kt
++++ b/src/org/lineageos/capivaconnect/ui/Theme.kt
+@@ -26,7 +26,7 @@ fun CapivaConnectTheme(content: @Composable () -> Unit) {
+ 
+ /** Where the phone app is: its store page, shown as a QR code to scan with the phone. */
+ object PhoneApp {
+-    const val STORE_URL = "https://play.google.com/store/apps/details?id=br.com.capivapp.connect"
++    const val STORE_URL = "https://github.com/ZiadAliGamal/barq_connect_android/releases/latest"
+ 
+     /** A QR code of [text], drawn here (zxing): no network needed. Dark modules on white, as scanners expect. */
+     fun buildQrCode(text: String, size: Int): Bitmap {

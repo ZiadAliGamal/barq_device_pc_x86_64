@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:25:37 +0200
+Subject: [PATCH] PC setup: right to left in Arabic, Hebrew and Persian
+
+The texts were there, but the pages stayed left to right.
+---
+ app/src/main/AndroidManifest.xml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 17eff86..f276b1b 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -54,6 +54,7 @@
+         android:icon="@mipmap/ic_launcher"
+         android:theme="@style/Theme.Setup"
+         android:uiOptions="none"
++        android:supportsRtl="true"
+         android:taskAffinity="com.android.wizard"
+         android:name=".SetupWizardApp">
+ 

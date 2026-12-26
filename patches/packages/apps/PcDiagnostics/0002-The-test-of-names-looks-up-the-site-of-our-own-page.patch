@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:43:49 +0200
+Subject: [PATCH] The test of names looks up the site of our own page
+
+---
+ core/src/org/lineageos/pcdiagnostics/core/Connectivity.kt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/core/src/org/lineageos/pcdiagnostics/core/Connectivity.kt b/core/src/org/lineageos/pcdiagnostics/core/Connectivity.kt
+index e427876..8b9adcc 100644
+--- a/core/src/org/lineageos/pcdiagnostics/core/Connectivity.kt
++++ b/core/src/org/lineageos/pcdiagnostics/core/Connectivity.kt
+@@ -85,7 +85,7 @@ class LocalNetworkTest(private val network: NetworkSnapshot, private val probe:
+ class NameResolutionTest(
+     private val network: NetworkSnapshot,
+     private val probe: NetworkProbe,
+-    private val host: String = "lineageos.org",
++    private val host: String = "github.com",
+ ) : DiagnosticTest {
+     override val name = TestName.NETWORK_NAME_RESOLUTION
+ 

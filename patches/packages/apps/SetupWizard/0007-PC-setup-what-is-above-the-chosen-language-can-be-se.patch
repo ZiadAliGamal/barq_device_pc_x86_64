@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 18:24:43 +0200
+Subject: [PATCH] PC setup: what is above the chosen language can be seen
+
+The list of languages opened on the chosen one as its first row, with Arabic hidden above English.
+---
+ .../main/java/org/lineageos/setupwizard/pc/ui/SearchList.kt    | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/app/src/main/java/org/lineageos/setupwizard/pc/ui/SearchList.kt b/app/src/main/java/org/lineageos/setupwizard/pc/ui/SearchList.kt
+index 466333f..217a971 100644
+--- a/app/src/main/java/org/lineageos/setupwizard/pc/ui/SearchList.kt
++++ b/app/src/main/java/org/lineageos/setupwizard/pc/ui/SearchList.kt
+@@ -68,7 +68,8 @@ fun <T> SearchList(
+     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+     LaunchedEffect(items) {
+         val selected = items.indexOfFirst(spec.isSelected)
+-        if (selected > 0) listState.scrollToItem(selected)
++        // One row before it, so that it is seen that there are others.
++        if (selected > 1) listState.scrollToItem(selected - 1)
+     }
+     Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+         OutlinedTextField(

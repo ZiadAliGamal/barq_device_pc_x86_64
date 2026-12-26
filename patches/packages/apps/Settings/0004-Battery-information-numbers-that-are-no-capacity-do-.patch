@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:21:14 +0200
+Subject: [PATCH] Battery information: numbers that are no capacity do not
+ close the page
+
+A battery that reports less than 1 mAh as what it was built for led to a division by zero.
+---
+ .../BatteryMaximumCapacityPreferenceController.java            | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/com/android/settings/deviceinfo/batteryinfo/BatteryMaximumCapacityPreferenceController.java b/src/com/android/settings/deviceinfo/batteryinfo/BatteryMaximumCapacityPreferenceController.java
+index 186945e..962d681 100644
+--- a/src/com/android/settings/deviceinfo/batteryinfo/BatteryMaximumCapacityPreferenceController.java
++++ b/src/com/android/settings/deviceinfo/batteryinfo/BatteryMaximumCapacityPreferenceController.java
+@@ -46,7 +46,8 @@ public class BatteryMaximumCapacityPreferenceController extends BasePreferenceCo
+         final int designCapacityUah =
+                 batteryIntent.getIntExtra(BatteryManager.EXTRA_DESIGN_CAPACITY, -1);
+ 
+-        if (maxCapacityUah > 0 && designCapacityUah > 0) {
++        // Some laptops report numbers that are no capacity: below 1 mAh nothing can be divided by it.
++        if (maxCapacityUah >= 1_000 && designCapacityUah >= 1_000) {
+             int maxCapacity = maxCapacityUah / 1_000;
+             int designCapacity = designCapacityUah / 1_000;
+             int percentage = (maxCapacity * 100) / designCapacity;

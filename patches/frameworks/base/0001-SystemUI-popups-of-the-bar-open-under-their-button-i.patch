@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 22:18:50 +0200
+Subject: [PATCH] SystemUI: popups of the bar open under their button in RTL
+
+QuickActionsOverlay places a popup from its button's bounds in the window. placeRelative() mirrored that x
+in right-to-left languages, so the calendar, the media player and the recording popup opened on the other
+side of the screen.
+---
+ .../statusbar/quickactions/ui/compose/QuickActionsOverlay.kt   | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/quickactions/ui/compose/QuickActionsOverlay.kt b/packages/SystemUI/src/com/android/systemui/statusbar/quickactions/ui/compose/QuickActionsOverlay.kt
+index f3cd2922..e6ff66e5 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/quickactions/ui/compose/QuickActionsOverlay.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/quickactions/ui/compose/QuickActionsOverlay.kt
+@@ -219,7 +219,8 @@ fun ContentScope.QuickActionsPanel(
+                 }
+ 
+                 layout(constraints.maxWidth, constraints.maxHeight) {
+-                    placeable.placeRelative(x, y)
++                    // x comes from the button's bounds in the window, so it must not be mirrored in RTL.
++                    placeable.place(x, y)
+                 }
+             }
+             .onPlaced { coordinates ->

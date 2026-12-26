@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:18:39 +0200
+Subject: [PATCH] Downloads may open an app that was downloaded
+
+It starts the package installer for an APK, and the installer turns away whoever does not ask for the
+permission to install packages: a tap on a downloaded app did nothing.
+---
+ ui/AndroidManifest.xml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/ui/AndroidManifest.xml b/ui/AndroidManifest.xml
+index 8eae933..819e2a0 100644
+--- a/ui/AndroidManifest.xml
++++ b/ui/AndroidManifest.xml
+@@ -6,6 +6,7 @@
+ 
+     <uses-permission android:name="android.permission.SEND_DOWNLOAD_COMPLETED_INTENTS"/>
+     <uses-permission android:name="android.permission.ACCESS_ALL_DOWNLOADS"/>
++    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+ 
+     <application android:process="android.process.media"
+          android:label="@string/app_label"

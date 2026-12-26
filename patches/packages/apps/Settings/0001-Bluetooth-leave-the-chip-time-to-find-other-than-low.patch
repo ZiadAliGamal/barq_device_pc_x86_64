@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:15:09 +0200
+Subject: [PATCH] Bluetooth: leave the chip time to find other than low-energy
+ devices
+
+The pairing page listened for low-energy devices without a pause. Older Intel
+chips do one search at a time, so they never got to look for headphones,
+keyboards and phones, and the page stayed empty (#553).
+---
+ .../settings/bluetooth/DeviceListPreferenceFragment.kt        | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/com/android/settings/bluetooth/DeviceListPreferenceFragment.kt b/src/com/android/settings/bluetooth/DeviceListPreferenceFragment.kt
+index f666172..963ae81 100644
+--- a/src/com/android/settings/bluetooth/DeviceListPreferenceFragment.kt
++++ b/src/com/android/settings/bluetooth/DeviceListPreferenceFragment.kt
+@@ -340,7 +340,9 @@ abstract class DeviceListPreferenceFragment(restrictedKey: String?) :
+     private fun startLeScanning() {
+         val scanner = mBluetoothAdapter!!.bluetoothLeScanner
+         val settings = ScanSettings.Builder()
+-            .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
++            // SCAN_MODE_LOW_LATENCY listens for low-energy devices without a pause, which leaves older Intel chips no time
++            // to look for all others: headphones, keyboards and phones were never found.
++            .setScanMode(ScanSettings.SCAN_MODE_BALANCED)
+             .build()
+         scanner!!.startScan(leScanFilters, settings, leScanCallback)
+     }

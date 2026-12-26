@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 13:49:26 +0200
+Subject: [PATCH] The month above the days, not over one of them
+
+In a window that is wide and not very high, the page of a week or a day showed
+the name of the month over the first day, and in Arabic over the last.
+---
+ app/src/main/res/layout-land/all_in_one.xml | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/app/src/main/res/layout-land/all_in_one.xml b/app/src/main/res/layout-land/all_in_one.xml
+index b0b4c62..dd940c0 100644
+--- a/app/src/main/res/layout-land/all_in_one.xml
++++ b/app/src/main/res/layout-land/all_in_one.xml
+@@ -31,7 +31,7 @@
+         android:visibility="gone" />
+ 
+     <LinearLayout
+-        android:layout_below="@id/home_time"
++        android:layout_below="@+id/date_bar"
+         android:orientation="horizontal"
+         android:layout_height="match_parent"
+         android:layout_width="match_parent"
+@@ -59,9 +59,9 @@
+ 
+     <TextView
+         android:id="@+id/date_bar"
+-        android:layout_width="wrap_content"
++        android:layout_width="match_parent"
+         android:layout_height="42dip"
+-        android:gravity="center_vertical"
++        android:gravity="center"
+         android:textSize="24sp"
+         android:visibility="gone"/>
+     <TextView

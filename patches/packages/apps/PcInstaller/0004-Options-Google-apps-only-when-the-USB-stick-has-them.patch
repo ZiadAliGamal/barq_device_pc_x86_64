@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 08:36:14 +0200
+Subject: [PATCH] Options: Google apps only when the USB stick has them
+
+Barq OS' list of updates has none, so the switch offered a download that
+could only fail.
+---
+ src/org/lineageos/pcinstaller/ui/screens/FormsScreen.kt | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/org/lineageos/pcinstaller/ui/screens/FormsScreen.kt b/src/org/lineageos/pcinstaller/ui/screens/FormsScreen.kt
+index 8cb4323..d76c3df 100644
+--- a/src/org/lineageos/pcinstaller/ui/screens/FormsScreen.kt
++++ b/src/org/lineageos/pcinstaller/ui/screens/FormsScreen.kt
+@@ -92,7 +92,8 @@ fun FormsScreen(state: FlowState, busy: Boolean, isLive: Boolean, actions: Actio
+             }
+         }
+         if (isLive && state.update == null) KeepSettingsCard(state, busy, actions)
+-        if (isLive && state.update == null) GoogleAppsCard(state, busy, actions)
++        // Only from the USB stick: Barq OS' list of updates has no Google apps to download.
++        if (isLive && state.update == null && state.hasGoogleAppsOnStick()) GoogleAppsCard(state, busy, actions)
+         if (existing.hasSystem) UninstallButton(busy, actions)
+         if (state.isConfirmingUninstall) {
+             ConfirmDialog(stringResource(R.string.uninstall_title), stringResource(R.string.uninstall_body),

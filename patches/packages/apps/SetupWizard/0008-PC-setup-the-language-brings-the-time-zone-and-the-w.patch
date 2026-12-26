@@ -1,0 +1,131 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:25:56 +0200
+Subject: [PATCH] PC setup: the language brings the time zone and the word for
+ the owner
+
+Nothing on a PC tells the setup where it is, so the zone stayed GMT until somebody found theirs, in a list that
+has Kuwait for all of Arabia. Now a language of a country with one time zone brings that zone, and the
+zones of one's country are first in the list, also those that it lacks. A name of one's own is suggested
+in the language too: it said Owner in every one. Whatever somebody chose stays.
+---
+ .../setupwizard/pc/PcSetupViewModel.kt        | 21 +++++++++
+ .../setupwizard/pc/backend/CountryBackend.kt  | 44 +++++++++++++++++++
+ .../setupwizard/pc/backend/TimeBackend.kt     |  1 +
+ 3 files changed, 66 insertions(+)
+ create mode 100644 app/src/main/java/org/lineageos/setupwizard/pc/backend/CountryBackend.kt
+
+diff --git a/app/src/main/java/org/lineageos/setupwizard/pc/PcSetupViewModel.kt b/app/src/main/java/org/lineageos/setupwizard/pc/PcSetupViewModel.kt
+index 546241d..6288b85 100644
+--- a/app/src/main/java/org/lineageos/setupwizard/pc/PcSetupViewModel.kt
++++ b/app/src/main/java/org/lineageos/setupwizard/pc/PcSetupViewModel.kt
+@@ -11,9 +11,11 @@ import androidx.compose.runtime.mutableIntStateOf
+ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.setValue
+ import androidx.lifecycle.AndroidViewModel
++import java.util.Locale
+ import org.lineageos.setupwizard.R
+ import org.lineageos.setupwizard.pc.backend.AccentChoice
+ import org.lineageos.setupwizard.pc.backend.AppearanceBackend
++import org.lineageos.setupwizard.pc.backend.CountryBackend
+ import org.lineageos.setupwizard.pc.backend.GoogleAppsBackend
+ import org.lineageos.setupwizard.pc.backend.GoogleAppsOutcome
+ import org.lineageos.setupwizard.pc.backend.KeyboardBackend
+@@ -251,9 +253,27 @@ class PcSetupViewModel(application: Application) : AndroidViewModel(application)
+ 
+     fun chooseLanguage(tag: String) {
+         languageTag = tag
++        followCountry(Locale.forLanguageTag(tag))
+         LanguageBackend.saveLanguage(tag)
+     }
+ 
++    // What came with a language, so that another language may bring its own.
++    private var followedZone: String? = null
++    private val ownerNames = mutableSetOf(CountryBackend.readOwnerName(application, Locale.ENGLISH))
++
++    /** The time zone of a country that has only one, and the word for the owner of the computer. */
++    private fun followCountry(locale: Locale) {
++        val zone = CountryBackend.findZoneIds(locale).singleOrNull()
++        if (zone != null && (zoneId in NO_ZONES || zoneId == followedZone)) {
++            followedZone = zone
++            chooseZone(zone)
++        }
++        if (name.isBlank() || name in ownerNames) {
++            name = CountryBackend.readOwnerName(context, locale)
++            ownerNames += name
++        }
++    }
++
+     fun chooseLayout(descriptor: String) {
+         layoutDescriptor = descriptor
+         KeyboardBackend.saveLayout(context, descriptor)
+@@ -349,6 +369,7 @@ class PcSetupViewModel(application: Application) : AndroidViewModel(application)
+     }
+ 
+     private companion object {
++        val NO_ZONES = setOf("GMT", "UTC", "Etc/GMT", "Etc/UTC")
+         val ACCURACY_TITLES = mapOf(true to R.string.location_accuracy_title, false to R.string.location_online_title)
+         val ACCURACY_SUMMARIES =
+             mapOf(true to R.string.location_accuracy_summary, false to R.string.location_online_summary)
+diff --git a/app/src/main/java/org/lineageos/setupwizard/pc/backend/CountryBackend.kt b/app/src/main/java/org/lineageos/setupwizard/pc/backend/CountryBackend.kt
+new file mode 100644
+index 0000000..4036bee
+--- /dev/null
++++ b/app/src/main/java/org/lineageos/setupwizard/pc/backend/CountryBackend.kt
+@@ -0,0 +1,44 @@
++/*
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package org.lineageos.setupwizard.pc.backend
++
++import android.content.Context
++import android.content.res.Configuration
++import android.icu.text.TimeZoneFormat
++import android.icu.text.TimeZoneNames
++import android.util.TimeUtils
++import java.util.Locale
++import java.util.TimeZone
++
++/** What goes with the country of a language, until the person chooses something else. */
++object CountryBackend {
++
++    fun findZoneIds(locale: Locale): List<String> =
++        locale.country.takeIf { it.isNotEmpty() }?.let(TimeUtils::getTimeZoneIdsForCountryCode).orEmpty()
++
++    /** The zones of one's country first. The list has one for each time in the world, and not one of every country. */
++    fun nearFirst(all: List<ZoneRow>, locale: Locale = Locale.getDefault()): List<ZoneRow> {
++        val ids = findZoneIds(locale)
++        val (near, rest) = all.partition { it.id in ids }
++        // By its city: the only zone of a country is in the list as "Eastern European Standard Time", if at all.
++        return (if (ids.size == 1 || near.isEmpty()) ids.map { buildRow(it, locale) } else near) + rest
++    }
++
++    private fun buildRow(id: String, locale: Locale): ZoneRow {
++        val offset = TimeZone.getTimeZone(id).getOffset(System.currentTimeMillis())
++        return ZoneRow(
++            id = id,
++            name = TimeZoneNames.getInstance(locale).getExemplarLocationName(id) ?: id,
++            offset = TimeZoneFormat.getInstance(locale).formatOffsetLocalizedGMT(offset),
++            offsetMillis = offset,
++        )
++    }
++
++    /** What the system calls the first person on a computer, in a language. */
++    fun readOwnerName(context: Context, locale: Locale): String {
++        val configuration = Configuration(context.resources.configuration).apply { setLocale(locale) }
++        return context.createConfigurationContext(configuration).getString(com.android.internal.R.string.owner_name)
++    }
++}
+diff --git a/app/src/main/java/org/lineageos/setupwizard/pc/backend/TimeBackend.kt b/app/src/main/java/org/lineageos/setupwizard/pc/backend/TimeBackend.kt
+index e5a449d..bec0d9d 100644
+--- a/app/src/main/java/org/lineageos/setupwizard/pc/backend/TimeBackend.kt
++++ b/app/src/main/java/org/lineageos/setupwizard/pc/backend/TimeBackend.kt
+@@ -37,6 +37,7 @@ object TimeBackend {
+         ZoneGetter.getZonesList(context)
+             .map(::buildRow)
+             .sortedWith(compareBy({ it.offsetMillis }, { it.name }))
++            .let { CountryBackend.nearFirst(it) }
+ 
+     private fun buildRow(zone: Map<String, Any?>) =
+         ZoneRow(

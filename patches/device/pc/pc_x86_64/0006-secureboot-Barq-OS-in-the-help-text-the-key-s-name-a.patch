@@ -1,0 +1,71 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 22:19:33 +0200
+Subject: [PATCH] secureboot: Barq OS in the help text, the key's name and
+ GRUB's SBAT line
+
+---
+ secureboot/make_keys.sh       | 2 +-
+ secureboot/secureboot.py      | 8 ++++----
+ secureboot/test_secureboot.py | 2 +-
+ 3 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/secureboot/make_keys.sh b/secureboot/make_keys.sh
+index 8190bcd..9533c7c 100755
+--- a/secureboot/make_keys.sh
++++ b/secureboot/make_keys.sh
+@@ -11,7 +11,7 @@ set -euo pipefail
+ HERE=$(cd "$(dirname "$0")" && pwd)
+ TOP=$(cd "$HERE/../../../.." && pwd)
+ KEYS=${PC_SECUREBOOT_KEYS:-$(dirname "$TOP")/keys}
+-NAME=${PC_SECUREBOOT_NAME:-LineageOS for PCs Secure Boot key}
++NAME=${PC_SECUREBOOT_NAME:-Barq OS Secure Boot key}
+ 
+ if [[ -e $KEYS/pc-secureboot.key ]]; then
+     echo "$KEYS/pc-secureboot.key already exists. Builds signed with it would no longer boot on computers that" \
+diff --git a/secureboot/secureboot.py b/secureboot/secureboot.py
+index 9183f7c..200917a 100644
+--- a/secureboot/secureboot.py
++++ b/secureboot/secureboot.py
+@@ -54,24 +54,24 @@ SBAT_HEADER = 'sbat,1,SBAT Version,sbat,1,https://github.com/rhboot/shim/blob/ma
+ SBAT_GRUB = 'grub,5,Free Software Foundation,grub,2.12,https://www.gnu.org/software/grub/'
+ SBAT_VENDORS = (
+     'grub.rh,2,Red Hat,grub2,{version},mailto:secalert@redhat.com',
+-    'grub.lineage-pc,1,LineageOS for PCs,grub2,{version},https://github.com/mateusseiboth/android_device_pc_x86_64',
++    'grub.barq-os,1,Barq OS,grub2,{version},https://github.com/ZiadAliGamal/barq-os',
+ )
+ 
+-HELP_TEXT = '''LineageOS for PCs: Secure Boot
++HELP_TEXT = '''Barq OS: Secure Boot
+ 
+ English
+ With Secure Boot on, the first start from this drive shows a blue screen (MokManager).
+ 1. Press Enter, then any key within 10 seconds, and choose "Enroll key from disk".
+ 2. Choose LINEAGE_PC and the file ENROLL_THIS_KEY_IN_MOKMANAGER.der.
+ 3. Choose "Continue", "Yes" and "Reboot".
+-LineageOS starts after the restart. Each computer needs this once.
++Barq OS starts after the restart. Each computer needs this once.
+ 
+ Português (Brasil)
+ Com a Inicialização Segura (Secure Boot) ativada, o primeiro início por este pendrive mostra uma tela azul (MokManager).
+ 1. Aperte Enter, depois qualquer tecla em até 10 segundos, e escolha "Enroll key from disk".
+ 2. Escolha LINEAGE_PC e o arquivo ENROLL_THIS_KEY_IN_MOKMANAGER.der.
+ 3. Escolha "Continue", "Yes" e "Reboot".
+-O LineageOS inicia depois de reiniciar. Cada computador precisa disso uma vez.
++O Barq OS inicia depois de reiniciar. Cada computador precisa disso uma vez.
+ '''
+ 
+ MIB = 1 << 20
+diff --git a/secureboot/test_secureboot.py b/secureboot/test_secureboot.py
+index 733c80e..a42467f 100644
+--- a/secureboot/test_secureboot.py
++++ b/secureboot/test_secureboot.py
+@@ -80,7 +80,7 @@ class SbatTest(unittest.TestCase):
+                                    'https://github.com/rhboot/shim/blob/main/SBAT.md'])
+         self.assertEqual(rows[1][:2], ['grub', '5'])
+         self.assertEqual(rows[2][:2], ['grub.rh', '2'])
+-        self.assertEqual(rows[3][:2], ['grub.lineage-pc', '1'])
++        self.assertEqual(rows[3][:2], ['grub.barq-os', '1'])
+         self.assertTrue(all(len(row) == 6 for row in rows))
+         self.assertTrue(sbat_csv('2.12').endswith('\n'))
+ 

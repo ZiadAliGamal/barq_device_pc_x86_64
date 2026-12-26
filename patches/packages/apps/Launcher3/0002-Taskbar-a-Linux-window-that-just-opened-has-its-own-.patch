@@ -1,0 +1,108 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 23:08:33 +0200
+Subject: [PATCH] Taskbar: a Linux window that just opened has its own icon
+
+The bar asked for the icon before the window had told it, kept the one of
+PcWayland, and showed it for as long as the window was open.
+---
+ .../com/android/quickstep/TaskIconCache.kt    |  9 ++++--
+ src/com/android/launcher3/model/LinuxApps.kt  | 31 +++++++++++++++++++
+ 2 files changed, 37 insertions(+), 3 deletions(-)
+
+diff --git a/quickstep/src/com/android/quickstep/TaskIconCache.kt b/quickstep/src/com/android/quickstep/TaskIconCache.kt
+index 0efc042..2e3b3a2 100644
+--- a/quickstep/src/com/android/quickstep/TaskIconCache.kt
++++ b/quickstep/src/com/android/quickstep/TaskIconCache.kt
+@@ -259,8 +259,10 @@ constructor(
+ 
+         val user = UserHandle.of(key.userId)
+ 
+-        // Load icon
+-        val icon = getIcon(desc, key.userId)
++        // Load icon. A Linux window that opened a moment ago has not told its icon yet, and the taskbar
++        // would keep the one that all Linux windows share.
++        val ownIcon = getIcon(desc, key.userId)
++        val icon = ownIcon ?: LinuxApps.windowIconOf(context, key.baseIntent, key.id, user)
+         val userInfo = UserCache.INSTANCE.get(context).getUserInfo(user)
+ 
+         if (icon != null) {
+@@ -270,7 +272,8 @@ constructor(
+                     IconOptions()
+                         .setUser(userInfo)
+                         .setExtractedColor(0)
+-                        .setWrapperBackgroundColor(desc.primaryColor),
++                        // On white, as it will be when the window tells it.
++                        .setWrapperBackgroundColor(if (ownIcon != null) desc.primaryColor else 0),
+                 )
+             }
+         }
+diff --git a/src/com/android/launcher3/model/LinuxApps.kt b/src/com/android/launcher3/model/LinuxApps.kt
+index 2820a94..c6e7740 100644
+--- a/src/com/android/launcher3/model/LinuxApps.kt
++++ b/src/com/android/launcher3/model/LinuxApps.kt
+@@ -16,12 +16,14 @@
+ 
+ package com.android.launcher3.model
+ 
++import android.app.ActivityManager
+ import android.content.ActivityNotFoundException
+ import android.content.ComponentName
+ import android.content.Context
+ import android.content.Intent
+ import android.content.pm.LauncherApps
+ import android.content.pm.ShortcutInfo
++import android.graphics.Bitmap
+ import android.os.Bundle
+ import android.os.PersistableBundle
+ import android.os.SystemClock
+@@ -31,6 +33,7 @@ import android.view.View
+ import android.view.accessibility.AccessibilityNodeInfo
+ import android.widget.ImageView
+ import android.widget.TextView
++import androidx.core.graphics.drawable.toBitmap
+ import com.android.launcher3.AbstractFloatingView
+ import com.android.launcher3.LauncherModel.ModelUpdateTask
+ import com.android.launcher3.LauncherSettings.Favorites.CONTAINER_ALL_APPS
+@@ -80,6 +83,11 @@ object LinuxApps {
+     /** The most actions a Linux app shows in its menu (pc-containerd lists at most 8). */
+     private const val MAX_ACTIONS = 8
+ 
++    private const val WINDOW_ICON_PX = 192
++    private const val WINDOW_ICON_LOOKS = 12
++    private const val WINDOW_ICON_LOOK_MS = 150L
++    private const val MAX_WINDOWS = 100
++
+     /**
+      * Every Linux window is a task of PcWayland's package. PcWayland names the window's Linux app in
+      * the identifier of the task's intent (WindowHub): this prefix, then the app's shortcut id, or the
+@@ -140,6 +148,29 @@ object LinuxApps {
+             .firstOrNull()?.shortLabel
+     }
+ 
++    /**
++     * The icon of a Linux window that has none yet: its app's in the start menu, else what the window tells
++     * in the next moments (an installer has no launcher entry). Null for other apps' tasks. Blocking.
++     */
++    @JvmStatic
++    fun windowIconOf(context: Context, taskIntent: Intent?, taskId: Int, user: UserHandle): Bitmap? {
++        if (taskIntent?.component?.packageName != PACKAGE) return null
++        val shortcut = linuxAppOf(taskIntent)?.let { id ->
++            ShortcutRequest(context, user).forPackage(PACKAGE, id).query(ShortcutRequest.PUBLISHED).firstOrNull()
++        }
++        val icon = shortcut?.let { context.getSystemService(LauncherApps::class.java)?.getShortcutIconDrawable(it, 0) }
++        return icon?.toBitmap(WINDOW_ICON_PX, WINDOW_ICON_PX) ?: awaitWindowIcon(context, taskId)
++    }
++
++    private fun awaitWindowIcon(context: Context, taskId: Int): Bitmap? {
++        val tasks = context.getSystemService(ActivityManager::class.java) ?: return null
++        repeat(WINDOW_ICON_LOOKS) {
++            SystemClock.sleep(WINDOW_ICON_LOOK_MS)
++            tasks.getRunningTasks(MAX_WINDOWS).firstOrNull { it.taskId == taskId }?.taskDescription?.icon?.let { return it }
++        }
++        return null
++    }
++
+     private fun linuxAppOf(taskIntent: Intent?): String? =
+         taskIntent?.takeIf { it.component?.packageName == PACKAGE }
+             ?.identifier?.takeIf { it.startsWith(TASK_PREFIX) }

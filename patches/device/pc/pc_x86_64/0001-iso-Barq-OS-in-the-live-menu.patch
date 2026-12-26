@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 18:12:55 +0200
+Subject: [PATCH] iso: Barq OS in the live menu
+
+Only the titles that people read. The name of the drive and of the folders on
+it, which other programs look for, follow in 0009 and 0011.
+---
+ iso/build_iso.py      | 16 ++++++++--------
+ iso/test_build_iso.py |  2 +-
+ 2 files changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/iso/build_iso.py b/iso/build_iso.py
+index 410fad4..1cf3079 100644
+--- a/iso/build_iso.py
++++ b/iso/build_iso.py
+@@ -93,23 +93,23 @@ BASE_CMDLINE = ('androidboot.hardware=pc androidboot.selinux=permissive firmware
+ # pc.id=live: pc-init only accepts a folder holding install-live.id, so an installed system on the same
+ # computer (same folder name) is never booted as the live one.
+ BOOT_ENTRIES = (
+-    ('LineageOS', f'pc.live=1 pc.id={LIVE_ID} quiet'),
++    ('Barq OS', f'pc.live=1 pc.id={LIVE_ID} quiet'),
+     # Apps, settings and files kept on the stick in LineageOS/userdata.img; the first boot asks its size.
+-    ('LineageOS (persistent: keep data on the USB stick)', f'pc.live=1 pc.id={LIVE_ID} pc.persist=1 quiet'),
+-    ('LineageOS (safe graphics)', f'pc.live=1 pc.id={LIVE_ID} nomodeset'),
++    ('Barq OS (persistent: keep data on the USB stick)', f'pc.live=1 pc.id={LIVE_ID} pc.persist=1 quiet'),
++    ('Barq OS (safe graphics)', f'pc.live=1 pc.id={LIVE_ID} nomodeset'),
+     # Laptops with an NVIDIA card next to the integrated GPU: NVIDIA is not supported yet, and with
+     # nouveau on it the system could start on that card and keep restarting its graphics.
+-    ('LineageOS (NVIDIA)', f'pc.live=1 pc.id={LIVE_ID} nouveau.modeset=0 quiet'),
++    ('Barq OS (NVIDIA)', f'pc.live=1 pc.id={LIVE_ID} nouveau.modeset=0 quiet'),
+     # Experimental, MacBooks with a Radeon: the panel goes to the integrated GPU and the Radeon is switched off.
+     # Off by default: on a MacBookPro11,5 it left the screen black (#189).
+-    ('LineageOS (MacBook: Intel GPU, experimental)', f'pc.live=1 pc.id={LIVE_ID} apple_gmux.igd=1 quiet'),
++    ('Barq OS (MacBook: Intel GPU, experimental)', f'pc.live=1 pc.id={LIVE_ID} apple_gmux.igd=1 quiet'),
+     # KernelSU's root: pc-init loads its module (kernel/build_kernelsu.sh) on every start; this entry starts
+     # without it, the way back when a KernelSU module stops the start.
+-    ('LineageOS (without KernelSU)', f'pc.live=1 pc.id={LIVE_ID} pc.ksu=0 quiet'),
+-    ('LineageOS (debug: serial console, kernel log)',
++    ('Barq OS (without KernelSU)', f'pc.live=1 pc.id={LIVE_ID} pc.ksu=0 quiet'),
++    ('Barq OS (debug: serial console, kernel log)',
+      f'pc.live=1 pc.id={LIVE_ID} loglevel=7 8250.nr_uarts=4 console=ttyS0,115200'),
+     # A PC without serial port: adb over the network (TCP 5555) from boot, without Settings.
+-    ('LineageOS (debug: adb over network)', f'pc.live=1 pc.id={LIVE_ID} androidboot.pc.adb=1'),
++    ('Barq OS (debug: adb over network)', f'pc.live=1 pc.id={LIVE_ID} androidboot.pc.adb=1'),
+ )
+ HELP_ENTRY = 'Secure Boot: help (ajuda)'
+ 
+diff --git a/iso/test_build_iso.py b/iso/test_build_iso.py
+index 4467e7c..9aa0105 100644
+--- a/iso/test_build_iso.py
++++ b/iso/test_build_iso.py
+@@ -224,7 +224,7 @@ class AdbDebugEntryTest(unittest.TestCase):
+ 
+     def test_an_entry_turns_adb_on(self):
+         titles = [title for title, args in BOOT_ENTRIES if "androidboot.pc.adb=1" in args]
+-        self.assertEqual(titles, ["LineageOS (debug: adb over network)"])
++        self.assertEqual(titles, ["Barq OS (debug: adb over network)"])
+ 
+ 
+ if __name__ == "__main__":

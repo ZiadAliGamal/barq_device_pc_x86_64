@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:12:15 +0200
+Subject: [PATCH] pc-disksd: a data partition made as root can be written to
+
+A disk for files that was formatted as root, as most tools do, has a root
+folder of root's and nothing of a Linux system on it. Its owner was taken to
+be user 1000, so Files, which stands for the disk's owner, could read
+everything and copy nothing to it (#543). Only a disk with a Linux system on
+it (usr or etc in its root folder) keeps user 1000 now.
+---
+ daemon/src/mounting.c | 23 +++++++++++++++++++----
+ 1 file changed, 19 insertions(+), 4 deletions(-)
+
+diff --git a/daemon/src/mounting.c b/daemon/src/mounting.c
+index 5bcc212..a10422f 100644
+--- a/daemon/src/mounting.c
++++ b/daemon/src/mounting.c
+@@ -136,13 +136,28 @@ static int mount_owned(const struct sys_env *env, const struct sys_ops *ops, con
+ 	return mount_with_context(env, ops, dev, dir, r->kernel, build_flags(read_only), options);
+ }
+ 
+-/* The disk's owner: who owns its root folder, else the first user a Linux system makes. */
++/* Whether a Linux system is on the disk: its root folder is root's, and a person's files are further down. */
++static int holds_linux(const char *dir)
++{
++	static const char *const FOLDERS[] = { "usr", "etc" };
++	char path[PATH_MAX];
++	for (size_t i = 0; i < sizeof FOLDERS / sizeof *FOLDERS; i++) {
++		snprintf(path, sizeof path, "%s/%s", dir, FOLDERS[i]);
++		if (!access(path, F_OK))
++			return 1;
++	}
++	return 0;
++}
++
++/* The disk's owner: who owns its root folder, else the first user a Linux system makes. A disk for files that was made as
++ * root, as most tools do, has root's files alone: as anyone else's, nothing could be copied to it (#543). */
+ static void read_disk_owner(const char *dir, unsigned *uid, unsigned *gid)
+ {
+ 	struct stat st;
+-	int has_owner = !stat(dir, &st) && st.st_uid;
+-	*uid = has_owner ? st.st_uid : LINUX_FIRST_USER;
+-	*gid = has_owner ? st.st_gid : LINUX_FIRST_USER;
++	int has_stat = !stat(dir, &st);
++	int is_its_own = has_stat && (st.st_uid || !holds_linux(dir));
++	*uid = is_its_own ? st.st_uid : LINUX_FIRST_USER;
++	*gid = is_its_own ? st.st_gid : LINUX_FIRST_USER;
+ }
+ 
+ static int mount_posix(const struct sys_env *env, const struct sys_ops *ops, const struct fs_rule *r, const char *dev,

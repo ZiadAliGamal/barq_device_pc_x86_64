@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:45:43 +0200
+Subject: [PATCH] Barq Connect is found under its own name
+
+---
+ res/values/pc_strings.xml                                     | 4 ++--
+ .../connecteddevice/CapivaConnectPreferenceController.kt      | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/res/values/pc_strings.xml b/res/values/pc_strings.xml
+index 286b6d1..dc33f58 100644
+--- a/res/values/pc_strings.xml
++++ b/res/values/pc_strings.xml
+@@ -178,8 +178,8 @@
+ 
+     <!-- Connected devices: the phone link (packages/apps/CapivaConnect) -->
+     <string name="capiva_connect_title" translatable="false">CapivaConnect</string>
+-    <string name="capiva_connect_package" translatable="false">org.lineageos.capivaconnect</string>
+-    <string name="capiva_connect_action" translatable="false">org.lineageos.capivaconnect.action.SETTINGS</string>
++    <string name="capiva_connect_package" translatable="false">org.barqos.connect.pc</string>
++    <string name="capiva_connect_action" translatable="false">org.barqos.connect.pc.action.SETTINGS</string>
+ 
+     <!-- Display: the font of the system UI and the apps (PcFontSettings) -->
+     <string name="pc_font_title">Font</string>
+diff --git a/src/com/android/settings/connecteddevice/CapivaConnectPreferenceController.kt b/src/com/android/settings/connecteddevice/CapivaConnectPreferenceController.kt
+index dac032c..01d8bab 100644
+--- a/src/com/android/settings/connecteddevice/CapivaConnectPreferenceController.kt
++++ b/src/com/android/settings/connecteddevice/CapivaConnectPreferenceController.kt
+@@ -64,6 +64,6 @@ class CapivaConnectPreferenceController(context: Context, preferenceKey: String)
+     }
+ 
+     private companion object {
+-        const val ENABLED_KEY = "capiva_connect_enabled"
++        const val ENABLED_KEY = "barq_connect_enabled"
+     }
+ }

@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 22:19:27 +0200
+Subject: [PATCH] initrd: Barq OS' logo and colors on the update screen
+
+---
+ initrd/pc_init.c        |  2 +-
+ initrd/update_screen.py | 12 ++++++------
+ 2 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/initrd/pc_init.c b/initrd/pc_init.c
+index 9753c90..29bebf6 100644
+--- a/initrd/pc_init.c
++++ b/initrd/pc_init.c
+@@ -672,7 +672,7 @@ static void read_file(const char *path, char *out, size_t len);
+  * language the person used when they applied it (update-locale, written by pc-installd). The images are
+  * rendered by the build into the initrd (update_screen.py): "PCIM", width, height, straight RGBA. */
+ #define UPDATE_ASSETS "/update"
+-#define UPDATE_BACKGROUND 0x17, 0x12, 0x1f
++#define UPDATE_BACKGROUND 0x0f, 0x17, 0x2a
+ #define UPDATE_MIN_SECONDS 2
+ 
+ struct image {
+diff --git a/initrd/update_screen.py b/initrd/update_screen.py
+index e99b4de..cf96379 100644
+--- a/initrd/update_screen.py
++++ b/initrd/update_screen.py
+@@ -1,26 +1,26 @@
+ """The update screen pc-init shows while it puts a downloaded update in place (pc_init.c, show_update_screen).
+ 
+ pc-init has no image decoder and no fonts, so the build renders everything into raw images in the initrd:
+-update/art.raw (the installer's capybara) and update/title-LANG.raw / update/note-LANG.raw for each language.
++update/art.raw (Barq OS' logo) and update/title-LANG.raw / update/note-LANG.raw for each language.
+ A raw image is "PCIM", width and height (little-endian u32), then straight RGBA, 8 bits each. pc-init
+ blends them over BACKGROUND, centered.
+ """
+ import struct
+ from pathlib import Path
+ 
+-from PIL import Image, ImageDraw, ImageFont
++from PIL import Image, ImageDraw, ImageFont, ImageOps
+ 
+ HERE = Path(__file__).resolve().parent
+ TOP = HERE.parents[3]
+-ART = TOP / 'packages/apps/PcInstaller/art/installer-capybara.png'
++ART = TOP / 'device/barq/barq_x86_64/grub/assets/barq_icon_b.png'
+ FONT = TOP / 'external/roboto-fonts/font/3.015/Roboto-Regular.ttf'
+ ART_SIZE = 280
+ TITLE_PX = 40
+ NOTE_PX = 22
+ TITLE_RGB = (255, 255, 255)
+-NOTE_RGB = (196, 188, 214)
++NOTE_RGB = (203, 213, 225)
+ # pc-init's background, keep in sync with UPDATE_BACKGROUND in pc_init.c.
+-BACKGROUND = (0x17, 0x12, 0x1f)
++BACKGROUND = (0x0f, 0x17, 0x2a)
+ 
+ # Language (the first part of the locale the app saved, update-locale) -> title and note. pc-init falls back
+ # to English.
+@@ -55,7 +55,7 @@ def render_text(text, size, weight, rgb):
+ 
+ def render_art():
+     art = Image.open(ART).convert('RGBA')
+-    return art.resize((ART_SIZE, ART_SIZE), Image.LANCZOS)
++    return ImageOps.pad(art, (ART_SIZE, ART_SIZE), Image.LANCZOS, color=(0, 0, 0, 0))
+ 
+ 
+ def write_assets(folder):

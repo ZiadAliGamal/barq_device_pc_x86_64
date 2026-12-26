@@ -1,0 +1,298 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 23:45:12 +0200
+Subject: [PATCH] installd: Barq OS in the startup menu and the firmware's boot
+ list
+
+The names that people read, in both menus.
+---
+ installd/src/grubcfg.c        | 22 +++++++++++++++-------
+ installd/src/install.c        |  2 +-
+ installd/src/menuadmin.c      |  2 +-
+ installd/tests/test_daemon.py |  2 +-
+ installd/tests/test_grubcfg.c | 26 +++++++++++++++++++-------
+ installd/tests/test_install.c |  4 ++--
+ installd/tests/test_menus.c   | 26 +++++++++++++-------------
+ 7 files changed, 52 insertions(+), 32 deletions(-)
+
+diff --git a/installd/src/grubcfg.c b/installd/src/grubcfg.c
+index b5305ab..ef2b754 100644
+--- a/installd/src/grubcfg.c
++++ b/installd/src/grubcfg.c
+@@ -53,10 +53,18 @@ static void put(struct writer *w, const char *text)
+ 
+ static int finish(const struct writer *w) { return w->overflow ? -1 : 0; }
+ 
++/* The label the installer gives a partition it made for Barq OS: a title does not repeat it. */
++#define OWN_LABEL "BarqOS"
++
+ /* Labels come from the disks: no quote, dollar or backslash may reach GRUB's parser. */
+ static void build_title(char *out, size_t cap, const char *format, const char *place)
+ {
+ 	char safe[96];
++	const char *where = strstr(format, " (%s)");
++	if (where && !strcmp(place, OWN_LABEL)) {
++		snprintf(out, cap, "%.*s%s", (int)(where - format), format, where + strlen(" (%s)"));
++		return;
++	}
+ 	snprintf(safe, sizeof safe, "%s", place);
+ 	for (char *c = safe; *c; c++)
+ 		*c = strchr("\"$\\", *c) ? '_' : *c;
+@@ -93,22 +101,22 @@ static const struct {
+ 	const char *(*kernel)(const struct entry_params *);
+ 	const char *(*initrd)(const struct entry_params *);
+ } VARIANTS[] = {
+-	{ "LineageOS (%s)", " --class lineage --id lineage-%s", "quiet", is_always, find_kernel, find_initrd },
+-	{ "LineageOS (%s), safe graphics", "", "nomodeset", is_always, find_kernel, find_initrd },
++	{ "Barq OS (%s)", " --class lineage --id lineage-%s", "quiet", is_always, find_kernel, find_initrd },
++	{ "Barq OS (%s), safe graphics", "", "nomodeset", is_always, find_kernel, find_initrd },
+ 	/* Laptops with an NVIDIA card next to the integrated GPU: NVIDIA is not supported yet, and with nouveau
+ 	 * on it the system could start on that card and keep restarting its graphics. */
+-	{ "LineageOS (%s), NVIDIA", "", "nouveau.modeset=0 quiet", is_always, find_kernel, find_initrd },
+-	{ "LineageOS (%s), previous system", " --id lineage-%s" PREVIOUS_KEY_SUFFIX,
++	{ "Barq OS (%s), NVIDIA", "", "nouveau.modeset=0 quiet", is_always, find_kernel, find_initrd },
++	{ "Barq OS (%s), previous system", " --id lineage-%s" PREVIOUS_KEY_SUFFIX,
+ 	  "pc.previous=1 androidboot.pc.fallback=${lineage_%s_tries} quiet", has_previous, find_old_kernel,
+ 	  find_old_initrd },
+ 	/* KernelSU's root (external/kernelsu): pc-init loads its module on every start, unless Settings turned it off. This
+ 	 * entry starts without it (pc.ksu=0), the way back when a KernelSU module stops the start. Its id gives it the
+ 	 * person's kernel options, as the main entry has them. */
+-	{ "LineageOS (%s), without KernelSU", " --id lineage-%s" KSU_KEY_SUFFIX, "pc.ksu=0 quiet", is_always, find_kernel,
++	{ "Barq OS (%s), without KernelSU", " --id lineage-%s" KSU_KEY_SUFFIX, "pc.ksu=0 quiet", is_always, find_kernel,
+ 	  find_initrd },
+ 	/* adb on TCP 5555 from boot, as the live ISO's debug entry: with it an app on the PC itself reaches
+ 	 * a root shell (adb connect 127.0.0.1:5555, adb root), without Wi-Fi or a second computer. */
+-	{ "LineageOS (%s), debug: adb over network", "", "androidboot.pc.adb=1", is_always, find_kernel, find_initrd },
++	{ "Barq OS (%s), debug: adb over network", "", "androidboot.pc.adb=1", is_always, find_kernel, find_initrd },
+ };
+ 
+ static void put_variant(struct writer *w, const struct entry_params *p, size_t i, const char *indent)
+@@ -135,7 +143,7 @@ int build_install_entry(char *out, size_t cap, const struct entry_params *p)
+ 	struct writer w = { out, cap, 0, 0 };
+ 	char title[160], text[256];
+ 	put_variant(&w, p, 0, "");
+-	build_title(title, sizeof title, "LineageOS (%s): more options", p->title);
++	build_title(title, sizeof title, "Barq OS (%s): more options", p->title);
+ 	snprintf(text, sizeof text, "submenu \"%s\" --class settings --id lineage-%s-more {\n", title, p->id);
+ 	put(&w, text);
+ 	for (size_t i = 1; i < sizeof VARIANTS / sizeof *VARIANTS; i++)
+diff --git a/installd/src/install.c b/installd/src/install.c
+index d1a5909..99c2770 100644
+--- a/installd/src/install.c
++++ b/installd/src/install.c
+@@ -26,7 +26,7 @@
+ #define DATA_WEIGHT (64ULL << 20)
+ #define BOOT_WEIGHT (16ULL << 20)
+ #define BIOS_DIR "pc-grub"
+-#define BOOT_DESCRIPTION "LineageOS"
++#define BOOT_DESCRIPTION "Barq OS"
+ /* shim starts our signed GRUB with Secure Boot on or off; older installs pointed at GRUB itself. */
+ #define EFI_LOADER "\\EFI\\LineageOS\\shimx64.efi"
+ #define OLD_EFI_LOADER "\\EFI\\LineageOS\\grubx64.efi"
+diff --git a/installd/src/menuadmin.c b/installd/src/menuadmin.c
+index 078bdda..075f9a5 100644
+--- a/installd/src/menuadmin.c
++++ b/installd/src/menuadmin.c
+@@ -143,7 +143,7 @@ static void find_unlisted(struct boot_menu *m, const struct partition *p, const
+ 		    !strcmp(id, "live"))
+ 			continue;
+ 		build_install_key(key, sizeof key, id);
+-		snprintf(title, sizeof title, "LineageOS (%s)", *p->label ? p->label : p->name);
++		snprintf(title, sizeof title, "Barq OS (%s)", *p->label ? p->label : p->name);
+ 		struct boot_entry *b = find_entry(m, key);
+ 		b = b ? b : add_install(m, id, title);
+ 		if (b && !*b->part)
+diff --git a/installd/tests/test_daemon.py b/installd/tests/test_daemon.py
+index 0acc481..6e6f730 100644
+--- a/installd/tests/test_daemon.py
++++ b/installd/tests/test_daemon.py
+@@ -112,7 +112,7 @@ class CmdlineTest(unittest.TestCase):
+ 
+     def test_prints_the_grub_entry(self):
+         entry = run("--grub-entry", "lineage", "00ff", "Dados", "previous")
+-        self.assertIn('menuentry "LineageOS (Dados)" --class lineage --id lineage-00ff', entry)
++        self.assertIn('menuentry "Barq OS (Dados)" --class lineage --id lineage-00ff', entry)
+         self.assertIn("pc.previous=1", entry)
+         self.assertIn("--file /lineage/install-00ff.id", entry)
+ 
+diff --git a/installd/tests/test_grubcfg.c b/installd/tests/test_grubcfg.c
+index 14a5074..4ffe2f6 100644
+--- a/installd/tests/test_grubcfg.c
++++ b/installd/tests/test_grubcfg.c
+@@ -32,18 +32,29 @@ static void an_install_entry_finds_its_own_folder(void)
+ 	char e[4096];
+ 	struct entry_params p = { "lineage", "0123abcd", "Dados", 0 };
+ 	CHECK(!build_install_entry(e, sizeof e, &p));
+-	CHECK(strstr(e, "menuentry \"LineageOS (Dados)\" --class lineage --id lineage-0123abcd {\n") == e);
++	CHECK(strstr(e, "menuentry \"Barq OS (Dados)\" --class lineage --id lineage-0123abcd {\n") == e);
+ 	CHECK(count(e, "search --no-floppy --set=root --file /lineage/install-0123abcd.id\n") == 5);
+ 	CHECK(count(e, "linux /lineage/kernel ") == 5);
+ 	CHECK(count(e, "initrd /lineage/initrd.img") == 5);
+ 	CHECK(count(e, "pc.src=lineage pc.id=0123abcd") == 5);
+ 	CHECK(count(e, " nomodeset") == 1);
+ 	CHECK(count(e, " androidboot.pc.adb=1") == 1);
+-	CHECK(strstr(e, "submenu \"LineageOS (Dados): more options\"") != NULL);
++	CHECK(strstr(e, "submenu \"Barq OS (Dados): more options\"") != NULL);
+ 	CHECK(!strstr(e, "pc.previous=1"));
+ 	CHECK(!strstr(e, "pc.live"));
+ }
+ 
++static void the_installers_own_label_is_left_out(void)
++{
++	char e[4096];
++	struct entry_params p = { "barq", "0123abcd", "BarqOS", 0 };
++	CHECK(!build_install_entry(e, sizeof e, &p));
++	CHECK(strstr(e, "menuentry \"Barq OS\" --class lineage --id lineage-0123abcd {\n") == e);
++	CHECK(strstr(e, "submenu \"Barq OS: more options\"") != NULL);
++	CHECK(strstr(e, "menuentry \"Barq OS, safe graphics\"") != NULL);
++	CHECK(!strstr(e, "(BarqOS)"));
++}
++
+ static void offers_the_previous_system_after_an_update(void)
+ {
+ 	char e[4096];
+@@ -58,7 +69,7 @@ static void titles_cannot_break_the_menu(void)
+ 	char e[4096];
+ 	struct entry_params p = { "lineage", "0123abcd", "My \"disk\" $x \\", 0 };
+ 	build_install_entry(e, sizeof e, &p);
+-	CHECK(strstr(e, "menuentry \"LineageOS (My _disk_ _x _)\"") != NULL);
++	CHECK(strstr(e, "menuentry \"Barq OS (My _disk_ _x _)\"") != NULL);
+ }
+ 
+ static void other_systems_boot_through_their_own_loaders(void)
+@@ -81,13 +92,13 @@ static void other_systems_boot_through_their_own_loaders(void)
+ static void the_menu_lists_every_install_and_the_other_systems(void)
+ {
+ 	char menu[8192];
+-	const char *entries[] = { "menuentry \"LineageOS (A)\" --id lineage-aa {\n}\n",
+-				  "menuentry \"LineageOS (B)\" --id lineage-bb {\n}\n" };
++	const char *entries[] = { "menuentry \"Barq OS (A)\" --id lineage-aa {\n}\n",
++				  "menuentry \"Barq OS (B)\" --id lineage-bb {\n}\n" };
+ 	struct menu_params m = { entries, 2, "menuentry \"Windows Boot Manager\" {\n}\n", "bb", 1 };
+ 	CHECK(!build_menu(menu, sizeof menu, &m));
+ 	CHECK(strstr(menu, "set default=lineage-bb\n") != NULL);
+ 	CHECK(strstr(menu, "set timeout=5\n") != NULL);
+-	const char *a = strstr(menu, "LineageOS (A)"), *b = strstr(menu, "LineageOS (B)"), *w = strstr(menu, "Windows");
++	const char *a = strstr(menu, "Barq OS (A)"), *b = strstr(menu, "Barq OS (B)"), *w = strstr(menu, "Windows");
+ 	CHECK(a && b && w && a < b && b < w);
+ 	CHECK(strstr(menu, "fwsetup") != NULL);
+ 	m.is_efi = 0;
+@@ -100,7 +111,7 @@ static void a_small_buffer_fails_instead_of_truncating(void)
+ 	char e[64];
+ 	struct entry_params p = { "lineage", "0123abcd", "Dados", 0 };
+ 	CHECK(build_install_entry(e, sizeof e, &p));
+-	const char *entries[] = { "menuentry \"LineageOS (A)\" --id lineage-aa {\n}\n" };
++	const char *entries[] = { "menuentry \"Barq OS (A)\" --id lineage-aa {\n}\n" };
+ 	struct menu_params m = { entries, 1, "", "aa", 0 };
+ 	CHECK(build_menu(e, sizeof e, &m));
+ }
+@@ -110,6 +121,7 @@ int main(void)
+ 	RUN(cmdline_boots_android_from_the_folder);
+ 	RUN(the_id_file_name_is_shared);
+ 	RUN(an_install_entry_finds_its_own_folder);
++	RUN(the_installers_own_label_is_left_out);
+ 	RUN(offers_the_previous_system_after_an_update);
+ 	RUN(titles_cannot_break_the_menu);
+ 	RUN(other_systems_boot_through_their_own_loaders);
+diff --git a/installd/tests/test_install.c b/installd/tests/test_install.c
+index 00ba1f1..347b59b 100644
+--- a/installd/tests/test_install.c
++++ b/installd/tests/test_install.c
+@@ -130,7 +130,7 @@ static size_t build_esp_option(const char *path, unsigned char *out, size_t cap)
+ 	struct part_table t;
+ 	struct efi_disk_location loc;
+ 	CHECK(!read_part_table(&fake_env, "sda", &t) && !find_efi_location(&t, 1, &loc));
+-	return build_load_option(out, cap, "LineageOS", &loc, path);
++	return build_load_option(out, cap, "Barq OS", &loc, path);
+ }
+ 
+ static int has_boot_path(int number, const char *path)
+@@ -164,7 +164,7 @@ static void installs_images_and_the_boot_entry(void)
+ 	CHECK_STR(read_file("mnt-sda1/EFI/LineageOS/ENROLL_THIS_KEY_IN_MOKMANAGER.der"), "DER");
+ 	read_rel("mnt-sda1/EFI/LineageOS/grub.cfg", text, sizeof text);
+ 	CHECK(strstr(text, "--file /lineage/install-0011223344556677.id") != NULL);
+-	CHECK(strstr(text, "menuentry \"LineageOS (sda3)\" --class lineage --id lineage-0011223344556677") != NULL);
++	CHECK(strstr(text, "menuentry \"Barq OS (sda3)\" --class lineage --id lineage-0011223344556677") != NULL);
+ 	CHECK(!strstr(text, "pc.previous=1"));
+ 	CHECK(exists("mnt-sda1/EFI/LineageOS/entries/0011223344556677.cfg"));
+ 	/* shim looks for GRUB and MokManager next to itself */
+diff --git a/installd/tests/test_menus.c b/installd/tests/test_menus.c
+index 424d32f..fc78d6e 100644
+--- a/installd/tests/test_menus.c
++++ b/installd/tests/test_menus.c
+@@ -33,12 +33,12 @@ static const char *read_menu(void)
+ static void the_menu_holds_every_saved_entry(void)
+ {
+ 	setup();
+-	CHECK(!save_menu_entry(dir, "bb", "menuentry \"LineageOS (B)\" --id lineage-bb {\n}\n"));
+-	CHECK(!save_menu_entry(dir, "aa", "menuentry \"LineageOS (A)\" --id lineage-aa {\n}\n"));
++	CHECK(!save_menu_entry(dir, "bb", "menuentry \"Barq OS (B)\" --id lineage-bb {\n}\n"));
++	CHECK(!save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id lineage-aa {\n}\n"));
+ 	CHECK(count_menu_entries(dir) == 2);
+ 	CHECK(!rebuild_menu(dir, "menuentry \"Windows Boot Manager\" {\n}\n", "bb", 1));
+ 	const char *m = read_menu();
+-	const char *a = strstr(m, "LineageOS (A)"), *b = strstr(m, "LineageOS (B)");
++	const char *a = strstr(m, "Barq OS (A)"), *b = strstr(m, "Barq OS (B)");
+ 	CHECK(a && b && a < b);
+ 	CHECK(strstr(m, "set default=lineage-bb\n") != NULL);
+ 	CHECK(strstr(m, "Windows Boot Manager") != NULL);
+@@ -48,25 +48,25 @@ static void the_menu_holds_every_saved_entry(void)
+ static void saving_again_replaces_only_that_install(void)
+ {
+ 	setup();
+-	save_menu_entry(dir, "aa", "menuentry \"LineageOS (A)\" --id lineage-aa {\n}\n");
+-	save_menu_entry(dir, "bb", "menuentry \"LineageOS (B)\" --id lineage-bb {\n}\n");
+-	save_menu_entry(dir, "aa", "menuentry \"LineageOS (A2)\" --id lineage-aa {\n}\n");
++	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id lineage-aa {\n}\n");
++	save_menu_entry(dir, "bb", "menuentry \"Barq OS (B)\" --id lineage-bb {\n}\n");
++	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A2)\" --id lineage-aa {\n}\n");
+ 	rebuild_menu(dir, "", "aa", 0);
+ 	const char *m = read_menu();
+-	CHECK(strstr(m, "LineageOS (A2)") && strstr(m, "LineageOS (B)") && !strstr(m, "LineageOS (A)"));
++	CHECK(strstr(m, "Barq OS (A2)") && strstr(m, "Barq OS (B)") && !strstr(m, "Barq OS (A)"));
+ 	teardown();
+ }
+ 
+ static void removing_an_install_drops_its_entry(void)
+ {
+ 	setup();
+-	save_menu_entry(dir, "aa", "menuentry \"LineageOS (A)\" --id lineage-aa {\n}\n");
+-	save_menu_entry(dir, "bb", "menuentry \"LineageOS (B)\" --id lineage-bb {\n}\n");
++	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id lineage-aa {\n}\n");
++	save_menu_entry(dir, "bb", "menuentry \"Barq OS (B)\" --id lineage-bb {\n}\n");
+ 	CHECK(!remove_menu_entry(dir, "aa"));
+ 	CHECK(count_menu_entries(dir) == 1);
+ 	CHECK(!rebuild_menu(dir, "", "aa", 0));
+ 	const char *m = read_menu();
+-	CHECK(!strstr(m, "LineageOS (A)") && strstr(m, "LineageOS (B)"));
++	CHECK(!strstr(m, "Barq OS (A)") && strstr(m, "Barq OS (B)"));
+ 	CHECK(strstr(m, "set default=lineage-bb\n") != NULL);
+ 	CHECK(!remove_menu_entry(dir, "deadbeef"));
+ 	teardown();
+@@ -100,7 +100,7 @@ static void set_menu_conf(const char *text)
+ static void a_grub_without_save_env_gets_no_remembering(void)
+ {
+ 	setup();
+-	save_menu_entry(dir, "aa", "menuentry \"LineageOS (A)\" --id lineage-aa {\n    linux /lineage/kernel x\n}\n");
++	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id lineage-aa {\n    linux /lineage/kernel x\n}\n");
+ 	set_menu_conf("timeout=5\nremember=1\n");
+ 	struct menu_settings s;
+ 	CHECK(!read_menu_settings(dir, &s) && s.is_remembered == 1);
+@@ -117,7 +117,7 @@ static void a_grub_without_save_env_gets_no_remembering(void)
+ static void the_menu_gets_a_font_only_for_a_grub_that_has_it(void)
+ {
+ 	setup();
+-	save_menu_entry(dir, "aa", "menuentry \"LineageOS (A)\" --id lineage-aa {\n}\n");
++	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id lineage-aa {\n}\n");
+ 	struct menu_target no_font = { 1, 0, GRUB_CAP_ENV, 1920 };
+ 	CHECK(!rebuild_menu_with(dir, "", "aa", &no_font));
+ 	CHECK(!strstr(read_menu(), "loadfont"));
+@@ -143,7 +143,7 @@ static void the_menu_gets_a_font_only_for_a_grub_that_has_it(void)
+ static void the_theme_can_be_turned_off(void)
+ {
+ 	setup();
+-	save_menu_entry(dir, "aa", "menuentry \"LineageOS (A)\" --id lineage-aa {\n}\n");
++	save_menu_entry(dir, "aa", "menuentry \"Barq OS (A)\" --id lineage-aa {\n}\n");
+ 	struct menu_target t = { 1, 0, (GRUB_CAP_FONT_BASE << 2) | GRUB_CAP_THEME, 1920 };
+ 	set_menu_conf("timeout=5\ntheme=0\n");
+ 	CHECK(!rebuild_menu_with(dir, "", "aa", &t));

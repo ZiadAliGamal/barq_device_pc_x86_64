@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 02:04:22 +0200
+Subject: [PATCH] Installers open without a question about the app
+
+The Linux part offers itself for files of every type once it is turned on, and
+each double click on an .exe asked which app to use.
+---
+ src/org/lineageos/pcfiles/FileLauncher.kt | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/src/org/lineageos/pcfiles/FileLauncher.kt b/src/org/lineageos/pcfiles/FileLauncher.kt
+index b000edb..521cfd1 100644
+--- a/src/org/lineageos/pcfiles/FileLauncher.kt
++++ b/src/org/lineageos/pcfiles/FileLauncher.kt
+@@ -13,6 +13,7 @@ import android.graphics.drawable.Drawable
+ import android.net.Uri
+ import android.util.Log
+ import org.lineageos.pcfiles.core.FileEntry
++import org.lineageos.pcfiles.core.FileTypes
+ 
+ /** An app that opens a file type; [linuxApp] names a Linux app of PcWayland, which [component] opens. */
+ data class AppChoice(val label: String, val icon: Drawable, val component: ComponentName, val linuxApp: String? = null) {
+@@ -75,11 +76,22 @@ class FileLauncher(private val context: Context) {
+         return AppChoice(info.loadLabel(packages).toString(), info.loadIcon(packages), ComponentName(activity.packageName, activity.name))
+     }
+ 
++    /**
++     * Installers open in the App center without a question about the app: the Linux part offers itself for every
++     * type once it is on. A default that the person chose stays.
++     */
++    private fun goToAppCenter(intent: Intent) {
++        if (intent.type !in APP_CENTER_TYPES) return
++        val now = packages.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
++        if (now == ANDROID_PACKAGE) intent.setPackage(APP_CENTER)
++    }
++
+     /** False when no app opens it. [linuxApp]: the Linux app PcWayland opens it with. */
+     fun open(activity: Activity, entry: FileEntry, component: ComponentName? = null, linuxApp: String? = null): Boolean = try {
+         activity.startActivity(viewIntent(entry).apply {
+             component?.let(::setComponent)
+             linuxApp?.let { putExtra(EXTRA_LINUX_APP, it) }
++            if (component == null) goToAppCenter(this)
+         })
+         true
+     } catch (_: ActivityNotFoundException) {
+@@ -133,6 +145,10 @@ class FileLauncher(private val context: Context) {
+     private companion object {
+         const val TAG = "PcFiles"
+         const val ANDROID_PACKAGE = "android"
++        const val APP_CENTER = "org.barqos.apps"
++
++        /** What the App center installs (packages/apps/BarqApps, OpenActivity). */
++        val APP_CENTER_TYPES = listOf("exe", "msi", "deb", "dmg", "pkg").map { FileTypes.mimeFor("file.$it") }.toSet()
+ 
+         /** The type of an ACTION_ATTACH_DATA image, which galleries read besides the intent's own. */
+         const val EXTRA_MIME_TYPE = "mimeType"

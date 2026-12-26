@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 18:12:55 +0200
+Subject: [PATCH] iso: the installed GRUB wears Barq OS' theme
+
+The theme lives in device/barq/barq_x86_64/grub, with the same functions as
+upstream's grub_theme.py, so this patch stays two lines on every rebase.
+---
+ iso/build_iso.py | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/iso/build_iso.py b/iso/build_iso.py
+index 1cf3079..dcecc75 100644
+--- a/iso/build_iso.py
++++ b/iso/build_iso.py
+@@ -33,6 +33,8 @@ HERE = Path(__file__).resolve().parent
+ TOP = HERE.parents[3]
+ sys.path.insert(0, str(HERE))
+ sys.path.insert(0, str(HERE.parent / 'secureboot'))
++# Barq OS' own grub_theme.py comes before the one beside this file.
++sys.path.insert(0, str(TOP / 'device/barq/barq_x86_64/grub'))
+ from grub_theme import FONT_FAMILY, THEME_DIR, write_theme  # noqa: E402
+ from secureboot import (HELP_NAME, HELP_TEXT, ISO_ESP_FILES, LIVE_FOLDER_FILES,  # noqa: E402
+                         esp_image_bytes, find_revoked, parse_sbat_level, require_keys, require_shim, sbat_csv,
+@@ -66,8 +68,8 @@ GRUB_FONT_SIZES = (16, 24, 32, 40)
+ GRUB_FONT_RANGES = '0x20-0x7e,0xa0-0x24f'
+ GRUB_FONT_SOURCE = Path('external/roboto-fonts/RobotoStatic-Regular.ttf')
+ GRUB_FONT_DIR = 'fonts'
+-# The capybara of the theme (grub_theme.py): the boot screen's art.
+-GRUB_THEME_LOGO = Path('device/pc/pc_x86_64/bootlog/logo.png')
++# The B monogram: the icon of our entries in the theme (device/barq/barq_x86_64/grub/grub_theme.py).
++GRUB_THEME_LOGO = Path('device/barq/barq_x86_64/grub/assets/barq_icon_b.png')
+ 
+ # The installed system's GRUB for BIOS: pc-installd writes boot.img to sector 0 and core.img before the
+ # first partition. core.img only finds /pc-grub/grub.cfg (the menu pc-installd keeps) and loads every other

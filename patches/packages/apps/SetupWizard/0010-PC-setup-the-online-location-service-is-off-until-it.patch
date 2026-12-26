@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 13:25:39 +0200
+Subject: [PATCH] PC setup: the online location service is off until it is
+ turned on
+
+It estimates where a computer without GPS is from the Wi-Fi networks around it,
+and for that sends their identifiers to a service on the internet. Going
+through the setup with Next alone must not do that.
+---
+ .../java/org/lineageos/setupwizard/pc/PcSetupViewModel.kt    | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/app/src/main/java/org/lineageos/setupwizard/pc/PcSetupViewModel.kt b/app/src/main/java/org/lineageos/setupwizard/pc/PcSetupViewModel.kt
+index 6288b85..5b1b751 100644
+--- a/app/src/main/java/org/lineageos/setupwizard/pc/PcSetupViewModel.kt
++++ b/app/src/main/java/org/lineageos/setupwizard/pc/PcSetupViewModel.kt
+@@ -126,8 +126,9 @@ class PcSetupViewModel(application: Application) : AndroidViewModel(application)
+ 
+     // Privacy
+     var isLocationOn by mutableStateOf(false)
+-    var isAccuracyOn by mutableStateOf(true)
+-    var isMetricsOn by mutableStateOf(true)
++    // Off until the person turns it on: it sends the names of the networks around to a company.
++    var isAccuracyOn by mutableStateOf(false)
++    var isMetricsOn by mutableStateOf(false)
+     val hasAccuracyChoice: Boolean
+         get() = privacy.hasGoogleAccuracy || privacy.hasMicrogOnline
+ 

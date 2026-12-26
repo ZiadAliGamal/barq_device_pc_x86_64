@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:43:55 +0200
+Subject: [PATCH] Files from the phone go to Downloads/Barq Connect
+
+---
+ src/org/lineageos/capivaconnect/core/Downloads.kt           | 4 ++--
+ src/org/lineageos/capivaconnect/media/PhoneMediaSessions.kt | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/org/lineageos/capivaconnect/core/Downloads.kt b/src/org/lineageos/capivaconnect/core/Downloads.kt
+index d70c9db..fb4fb37 100644
+--- a/src/org/lineageos/capivaconnect/core/Downloads.kt
++++ b/src/org/lineageos/capivaconnect/core/Downloads.kt
+@@ -10,9 +10,9 @@ import android.provider.MediaStore
+ import android.webkit.MimeTypeMap
+ import java.io.InputStream
+ 
+-/** Files that came from the phone, in Downloads/CapivaConnect through the MediaStore. */
++/** Files that came from the phone, in Downloads/Barq Connect through the MediaStore. */
+ object Downloads {
+-    private const val FOLDER = "CapivaConnect"
++    private const val FOLDER = "Barq Connect"
+ 
+     /** Saves [input] under [filename] (the MediaStore renames on a clash) and returns its uri. */
+     fun save(context: Context, filename: String, input: InputStream): Uri {
+diff --git a/src/org/lineageos/capivaconnect/media/PhoneMediaSessions.kt b/src/org/lineageos/capivaconnect/media/PhoneMediaSessions.kt
+index ec17f24..699d3a9 100644
+--- a/src/org/lineageos/capivaconnect/media/PhoneMediaSessions.kt
++++ b/src/org/lineageos/capivaconnect/media/PhoneMediaSessions.kt
+@@ -74,7 +74,7 @@ class PhoneMediaSessions(private val context: Context) {
+     }
+ 
+     private fun create(name: String): MediaSession =
+-        MediaSession(context, "CapivaConnect:$name").apply {
++        MediaSession(context, "BarqConnect:$name").apply {
+             setCallback(Callbacks(name), main)
+             setPlaybackToLocal(
+                 android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).build()

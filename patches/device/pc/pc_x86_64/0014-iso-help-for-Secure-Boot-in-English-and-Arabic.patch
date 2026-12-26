@@ -1,0 +1,197 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 11:19:05 +0200
+Subject: [PATCH] iso: help for Secure Boot in English and Arabic
+
+The note on the stick had a Portuguese half, which now is Arabic. GRUB has no
+Arabic letters in its text screen: the entry in the menu prints the English
+half alone. The menu's icon for our entries is called barq.png, like the class
+that pc-installd writes.
+---
+ iso/build_iso.py              | 11 ++++++-----
+ iso/grub_theme.py             |  4 ++--
+ iso/test_build_iso.py         |  6 +++---
+ iso/test_grub_menu.py         |  4 ++--
+ secureboot/secureboot.py      | 14 ++++++++------
+ secureboot/test_secureboot.py |  9 +++++++--
+ 6 files changed, 28 insertions(+), 20 deletions(-)
+
+diff --git a/iso/build_iso.py b/iso/build_iso.py
+index a03af86..4091016 100644
+--- a/iso/build_iso.py
++++ b/iso/build_iso.py
+@@ -14,7 +14,7 @@ which, like the kernel, is signed with the builder's key ($PC_SECUREBOOT_KEYS, s
+ Until that key is enrolled, shim opens MokManager, where the user enrolls the .der from efi.img once.
+ BIOS boots GRUB's El Torito image, also from a USB stick through GRUB's hybrid MBR.
+ 
+-Defaults come from the Lineage tree: out/kernel-pc (kernel/build_kernel.sh), out/target/product/pc_x86_64/
++Defaults come from the source tree: out/kernel-pc (kernel/build_kernel.sh), out/target/product/pc_x86_64/
+ system.img and out/secureboot/shim ($PC_SHIM_DIR, secureboot/fetch_shim.sh).
+ """
+ import argparse
+@@ -36,7 +36,7 @@ sys.path.insert(0, str(HERE.parent / 'secureboot'))
+ # Barq OS' own grub_theme.py comes before the one beside this file.
+ sys.path.insert(0, str(TOP / 'device/barq/barq_x86_64/grub'))
+ from grub_theme import FONT_FAMILY, THEME_DIR, write_theme  # noqa: E402
+-from secureboot import (HELP_NAME, HELP_TEXT, ISO_ESP_FILES, LIVE_FOLDER_FILES,  # noqa: E402
++from secureboot import (HELP_ENGLISH, HELP_NAME, HELP_TEXT, ISO_ESP_FILES, LIVE_FOLDER_FILES,  # noqa: E402
+                         esp_image_bytes, find_revoked, parse_sbat_level, require_keys, require_shim, sbat_csv,
+                         sbsign_args, sbverify_args)
+ 
+@@ -57,9 +57,9 @@ BASE_GRUB_MODULES = ('part_gpt', 'part_msdos', 'fat', 'ext2', 'f2fs', 'btrfs', '
+ # The installed GRUB also carries the menu's fonts in a memdisk (a tar built into the image): Secure Boot refuses a
+ # font read from the disk, but the image is signed, so what is inside it loads (#203).
+ INSTALL_GRUB_MODULES = BASE_GRUB_MODULES + ('memdisk', 'tar', 'gfxmenu', 'png')
+-# The live ISO's GRUB for UEFI: the same without the fonts, plus cat for the Secure Boot help entry.
++# The live ISO's GRUB for UEFI: the same without the fonts.
+ ISO_GRUB_PREFIX = '/boot/grub'
+-ISO_GRUB_MODULES = BASE_GRUB_MODULES + ('cat', 'search_label')
++ISO_GRUB_MODULES = BASE_GRUB_MODULES + ('search_label',)
+ 
+ # The menu's text sizes in pixels (pc-installd's GRUB_FONT_SIZES, installd/src/bootfiles.c), made from a font in
+ # this tree. Only these ranges: Basic Latin and Latin-1 up to Latin Extended-B keep each file small. The member
+@@ -127,7 +127,8 @@ def grub_cfg(folder, extra_args=''):
+         f'    initrd /{folder}/initrd.img\n'
+         f'}}\n\n'
+         for title, extra in BOOT_ENTRIES)
+-    help_entry = f'menuentry "{HELP_ENTRY}" {{\n    cat /{folder}/{HELP_NAME}\n}}\n'
++    lines = ''.join(f"    echo '{line}'\n" for line in HELP_ENGLISH.splitlines())
++    help_entry = f'menuentry "{HELP_ENTRY}" {{\n{lines}}}\n'
+     return 'set timeout=5\nset default=0\n\n' + menu + help_entry
+ 
+ 
+diff --git a/iso/grub_theme.py b/iso/grub_theme.py
+index c876428..b7384dd 100644
+--- a/iso/grub_theme.py
++++ b/iso/grub_theme.py
+@@ -3,7 +3,7 @@ theme.txt per text size, all of it for the memdisk built into the signed GRUB (b
+ refuses fonts and pictures read from the disk (#203).
+ 
+ Stock GRUB's gfxmenu boot_menu draws its entries in one column (it has no layout property and no columns), so the
+-menu here is a vertical list with an icon per entry (the class pc-installd writes on each menuentry: lineage, os,
++menu here is a vertical list with an icon per entry (the class pc-installd writes on each menuentry: barq, os,
+ windows, settings) and the capybara beside it. A horizontal menu would need a patch to gfxmenu's list component,
+ built into our own GRUB.
+ 
+@@ -127,7 +127,7 @@ def write_pictures(out, logo):
+     canvas.save(out / 'background.png', optimize=True)
+     small = Image.open(logo).convert('RGBA')
+     small.thumbnail((ICON_PX, ICON_PX), Image.LANCZOS)
+-    small.save(out / 'icons/lineage.png', optimize=True)
++    small.save(out / 'icons/barq.png', optimize=True)
+     computer = draw_computer(ICON_PX)
+     for name in ('os', 'windows'):
+         computer.save(out / f'icons/{name}.png')
+diff --git a/iso/test_build_iso.py b/iso/test_build_iso.py
+index 0c70eb3..2fb52ee 100644
+--- a/iso/test_build_iso.py
++++ b/iso/test_build_iso.py
+@@ -42,7 +42,7 @@ class GrubCfgTest(unittest.TestCase):
+ 
+     def test_a_help_entry_shows_how_to_enroll_the_key(self):
+         cfg = grub_cfg("barq")
+-        self.assertIn("cat /barq/SECURE_BOOT.txt", cfg)
++        self.assertIn("echo '2. Choose BARQ_OS and the file ENROLL_THIS_KEY_IN_MOKMANAGER.der.'", cfg)
+         self.assertEqual(cfg.count("linux /barq/kernel "), len(BOOT_ENTRIES))
+ 
+     def test_live_entries_only_boot_the_iso_folder(self):
+@@ -113,7 +113,7 @@ class GrubFontsTest(unittest.TestCase):
+                     self.assertIn(grub_font_name(size), names)
+                     self.assertIn(f"theme/pc-{size}.txt", names)
+                 # the files pc-installd looks for to know the GRUB has the theme
+-                self.assertIn("theme/icons/lineage.png", names)
++                self.assertIn("theme/icons/barq.png", names)
+                 for member in tar.getmembers():
+                     self.assertGreater(member.size, 50)
+ 
+@@ -124,7 +124,7 @@ class SecureBootGrubTest(unittest.TestCase):
+         for module in ("normal", "linux", "search", "search_fs_file", "search_fs_uuid", "configfile", "chain",
+                        "efifwsetup", "part_gpt", "fat", "iso9660"):
+             self.assertIn(module, INSTALL_GRUB_MODULES)
+-        self.assertIn("cat", ISO_GRUB_MODULES)
++        self.assertIn("echo", ISO_GRUB_MODULES)
+         self.assertTrue(set(BASE_GRUB_MODULES) <= set(ISO_GRUB_MODULES))
+ 
+     def test_iso_grub_finds_this_iso_by_its_uuid(self):
+diff --git a/iso/test_grub_menu.py b/iso/test_grub_menu.py
+index 929a004..e5080ca 100755
+--- a/iso/test_grub_menu.py
++++ b/iso/test_grub_menu.py
+@@ -38,7 +38,7 @@ OVMF_DIRS = (Path('/usr/share/edk2/ovmf'), Path('/usr/share/OVMF'), Path('/usr/s
+ MENU_DIR = 'EFI/BarqOS'
+ ENTRY_ID = 'a1b2c3d4e5f60718'
+ # Two installs (the second one stands for another system: its class has an icon too) and Windows.
+-WINDOWS_ENTRY = ('menuentry "Windows Boot Manager" --class windows --id lineage-win {\n'
++WINDOWS_ENTRY = ('menuentry "Windows Boot Manager" --class windows --id barq-win {\n'
+                  '    echo "Windows would start here"\n}\n')
+ 
+ 
+@@ -64,7 +64,7 @@ def write_menu(esp, installd, short_side, text_size):
+     menu = esp / MENU_DIR
+     (menu / 'entries').mkdir(parents=True)
+     (menu / 'entries' / f'{ENTRY_ID}.cfg').write_text(
+-        run_text([str(installd), '--grub-entry', 'lineage', ENTRY_ID, 'Surface Pro 9 (nvme0n1p5)']))
++        run_text([str(installd), '--grub-entry', 'barq', ENTRY_ID, 'Surface Pro 9 (nvme0n1p5)']))
+     (menu / 'entries' / 'win.cfg').write_text(WINDOWS_ENTRY)
+     (menu / 'boot-menu.conf').write_text(f'timeout=30\ntext_size={text_size}\n' if text_size else 'timeout=30\n')
+     subprocess.run([str(installd), '--grub-menu', str(menu), str(short_side)], check=True)
+diff --git a/secureboot/secureboot.py b/secureboot/secureboot.py
+index 5f8d912..5b0ff9d 100644
+--- a/secureboot/secureboot.py
++++ b/secureboot/secureboot.py
+@@ -66,13 +66,15 @@ With Secure Boot on, the first start from this drive shows a blue screen (MokMan
+ 3. Choose "Continue", "Yes" and "Reboot".
+ Barq OS starts after the restart. Each computer needs this once.
+ 
+-Português (Brasil)
+-Com a Inicialização Segura (Secure Boot) ativada, o primeiro início por este pendrive mostra uma tela azul (MokManager).
+-1. Aperte Enter, depois qualquer tecla em até 10 segundos, e escolha "Enroll key from disk".
+-2. Escolha BARQ_OS e o arquivo ENROLL_THIS_KEY_IN_MOKMANAGER.der.
+-3. Escolha "Continue", "Yes" e "Reboot".
+-O Barq OS inicia depois de reiniciar. Cada computador precisa disso uma vez.
++العربية
++إذا كان Secure Boot مفعّلًا، يعرض أول تشغيل من هذه الفلاشة شاشة زرقاء (MokManager).
++1. اضغط Enter، ثم أي زر خلال 10 ثوانٍ، واختر "Enroll key from disk".
++2. اختر BARQ_OS ثم الملف ENROLL_THIS_KEY_IN_MOKMANAGER.der.
++3. اختر "Continue" ثم "Yes" ثم "Reboot".
++يبدأ Barq OS بعد إعادة التشغيل. يحتاج كل جهاز إلى هذه الخطوات مرة واحدة فقط.
+ '''
++# GRUB's text screen has no Arabic letters: its menu shows this part.
++HELP_ENGLISH = HELP_TEXT.split('\n\nالعربية\n')[0]
+ 
+ MIB = 1 << 20
+ 
+diff --git a/secureboot/test_secureboot.py b/secureboot/test_secureboot.py
+index 4d5da27..125d189 100644
+--- a/secureboot/test_secureboot.py
++++ b/secureboot/test_secureboot.py
+@@ -2,7 +2,7 @@ import tempfile
+ import unittest
+ from pathlib import Path
+ 
+-from secureboot import (ENROLL_NAME, HELP_NAME, HELP_TEXT, ISO_ESP_FILES, KEY_FILES, KEYS_ENV, LIVE_FOLDER_FILES,
++from secureboot import (ENROLL_NAME, HELP_ENGLISH, HELP_NAME, HELP_TEXT, ISO_ESP_FILES, KEY_FILES, KEYS_ENV, LIVE_FOLDER_FILES,
+                         SHIM_ENV, SHIM_FILES, esp_image_bytes, find_keys_dir, find_missing, find_revoked,
+                         find_shim_dir, main, parse_sbat_level, require_keys, require_shim, sbat_csv, sbsign_args,
+                         sbverify_args)
+@@ -126,7 +126,7 @@ class LayoutTest(unittest.TestCase):
+ class HelpTextTest(unittest.TestCase):
+     def test_both_languages_name_the_key_file_and_no_em_dash(self):
+         self.assertIn('English', HELP_TEXT)
+-        self.assertIn('Português', HELP_TEXT)
++        self.assertIn('العربية', HELP_TEXT)
+         self.assertEqual(HELP_TEXT.count(ENROLL_NAME), 2)
+         self.assertEqual(HELP_TEXT.count('Enroll key from disk'), 2)
+         self.assertNotIn('\u2014', HELP_TEXT)
+@@ -136,6 +136,11 @@ class HelpTextTest(unittest.TestCase):
+         self.assertEqual(HELP_TEXT.count('BARQ_OS'), 2)
+         self.assertEqual(HELP_TEXT.count('10'), 2)
+ 
++    def test_the_menu_shows_letters_that_grub_has(self):
++        self.assertTrue(HELP_ENGLISH.isascii())
++        self.assertNotIn("'", HELP_ENGLISH)
++        self.assertEqual(HELP_ENGLISH.count(ENROLL_NAME), 1)
++
+ 
+ if __name__ == '__main__':
+     unittest.main()

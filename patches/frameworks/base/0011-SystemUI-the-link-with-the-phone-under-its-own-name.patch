@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 11:58:46 +0200
+Subject: [PATCH] SystemUI: the link with the phone under its own name
+
+The computer's side of Barq Connect is org.barqos.connect.pc now, with a switch of the same name in the settings.
+---
+ packages/SystemUI/AndroidManifest.xml                         | 2 +-
+ .../com/android/systemui/desktop/phonehub/PhoneHubContract.kt | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/packages/SystemUI/AndroidManifest.xml b/packages/SystemUI/AndroidManifest.xml
+index bf3fae29..75b48158 100644
+--- a/packages/SystemUI/AndroidManifest.xml
++++ b/packages/SystemUI/AndroidManifest.xml
+@@ -343,7 +343,7 @@
+     <uses-permission android:name="org.lineageos.pcwayland.permission.TRAY" />
+ 
+     <!-- The phone panel of the status bar, from CapivaConnect's PhoneHubService. -->
+-    <uses-permission android:name="org.lineageos.capivaconnect.permission.PHONE_HUB" />
++    <uses-permission android:name="org.barqos.connect.pc.permission.PHONE_HUB" />
+ 
+     <!-- Query advanced protection state -->
+     <uses-permission android:name="android.permission.QUERY_ADVANCED_PROTECTION_MODE" />
+diff --git a/packages/SystemUI/src/com/android/systemui/desktop/phonehub/PhoneHubContract.kt b/packages/SystemUI/src/com/android/systemui/desktop/phonehub/PhoneHubContract.kt
+index c4616522..3ebe8903 100644
+--- a/packages/SystemUI/src/com/android/systemui/desktop/phonehub/PhoneHubContract.kt
++++ b/packages/SystemUI/src/com/android/systemui/desktop/phonehub/PhoneHubContract.kt
+@@ -24,11 +24,11 @@ import android.content.ComponentName
+  * together.
+  */
+ internal object PhoneHubContract {
+-    const val PACKAGE = "org.lineageos.capivaconnect"
++    const val PACKAGE = "org.barqos.connect.pc"
+     val SERVICE = ComponentName(PACKAGE, "$PACKAGE.hub.PhoneHubService")
+ 
+     /** The main switch, in the person's secure settings; on by default (unset counts as on). */
+-    const val SETTING_ENABLED = "capiva_connect_enabled"
++    const val SETTING_ENABLED = "barq_connect_enabled"
+ 
+     /** Where the phone app is installed from, shown as a QR code while no phone is paired. */
+     const val PHONE_APP_URL = "https://github.com/ZiadAliGamal/barq_connect_android/releases/latest"

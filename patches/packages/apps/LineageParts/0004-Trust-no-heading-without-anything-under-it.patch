@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 13:43:25 +0200
+Subject: [PATCH] Trust: no heading without anything under it
+
+A computer without a modem has none of the entries under Privacy.
+---
+ src/org/lineageos/lineageparts/trust/TrustPreferences.java | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/org/lineageos/lineageparts/trust/TrustPreferences.java b/src/org/lineageos/lineageparts/trust/TrustPreferences.java
+index c76357c..1d91c75 100644
+--- a/src/org/lineageos/lineageparts/trust/TrustPreferences.java
++++ b/src/org/lineageos/lineageparts/trust/TrustPreferences.java
+@@ -105,6 +105,9 @@ public class TrustPreferences extends SettingsPreferenceFragment {
+         if (!mInterface.hasUsbRestrictor()) {
+             mToolsCategory.removePreference(mUsbRestrictorPref);
+         }
++
++        // A computer without a modem has neither.
++        mToolsCategory.setVisible(mToolsCategory.getPreferenceCount() > 0);
+     }
+ 
+     private void setupSELinux(int level) {

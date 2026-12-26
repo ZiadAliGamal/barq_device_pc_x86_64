@@ -1,0 +1,2492 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:42:26 +0200
+Subject: [PATCH] Our own name inside the app too
+
+The package, the switch in the settings and the notes in the log were still called after the app that this one
+is made from. The package on the computer is org.barqos.connect.pc, beside org.barqos.connect on the phone. SystemUI and Settings know it
+by this name (frameworks/base 0011, packages/apps/Settings 0006).
+---
+ Android.bp                                    | 16 +++----
+ AndroidManifest.xml                           | 20 ++++-----
+ CLAUDE.md                                     |  2 +-
+ README.md                                     |  8 ++--
+ ...ml => default-permissions-barqconnect.xml} |  6 +--
+ res/drawable/ic_phone_link.xml                |  2 +-
+ res/values-ar/strings.xml                     |  4 +-
+ res/values-night/themes.xml                   |  2 +-
+ res/values-pt/strings.xml                     | 12 +++---
+ res/values-zh-rCN/strings.xml                 | 12 +++---
+ res/values/strings.xml                        | 14 +++----
+ res/values/themes.xml                         |  4 +-
+ .../connect/pc}/Connect.kt                    | 26 ++++++------
+ .../connect/pc}/core/CertificateManager.kt    |  2 +-
+ .../connect/pc}/core/ConnectSettings.kt       |  8 ++--
+ .../connect/pc}/core/Downloads.kt             |  2 +-
+ .../connect/pc}/core/LocalDevice.kt           | 14 +++----
+ .../connect/pc}/core/Notifier.kt              |  4 +-
+ .../connect/pc}/core/RemoteInputSettings.kt   |  4 +-
+ .../connect/pc}/core/SelfSignedCertificate.kt |  2 +-
+ .../connect/pc}/core/TrustStore.kt            |  8 ++--
+ .../connect/pc}/device/Device.kt              | 18 ++++----
+ .../connect/pc}/device/DeviceRegistry.kt      | 42 +++++++++----------
+ .../connect/pc}/device/PairingNotifier.kt     | 12 +++---
+ .../connect/pc}/hub/HubBundles.kt             |  4 +-
+ .../connect/pc}/hub/HubModels.kt              |  2 +-
+ .../connect/pc}/hub/PhoneHub.kt               | 26 ++++++------
+ .../connect/pc}/hub/PhoneHubContract.kt       |  4 +-
+ .../connect/pc}/hub/PhoneHubService.kt        | 32 +++++++-------
+ .../connect/pc}/link/DeviceLink.kt            | 10 ++---
+ .../connect/pc}/link/LanLinkProvider.kt       | 18 ++++----
+ .../connect/pc}/link/MdnsDiscovery.kt         |  8 ++--
+ .../connect/pc}/link/Payload.kt               |  2 +-
+ .../connect/pc}/link/Sockets.kt               |  6 +--
+ .../connect/pc}/link/Tls.kt                   |  6 +--
+ .../connect/pc}/media/PhoneMediaSessions.kt   | 22 +++++-----
+ .../pc}/notifications/NotificationFilter.kt   |  2 +-
+ .../notifications/PcNotificationListener.kt   |  6 +--
+ .../connect/pc}/plugin/Plugin.kt              | 10 ++---
+ .../connect/pc}/plugin/PluginHost.kt          | 40 +++++++++---------
+ .../pc}/plugin/battery/BatteryPlugin.kt       | 26 ++++++------
+ .../pc}/plugin/clipboard/ClipboardPlugin.kt   | 24 +++++------
+ .../plugin/connectivity/ConnectivityPlugin.kt | 22 +++++-----
+ .../plugin/findmyphone/FindMyPhonePlugin.kt   | 20 ++++-----
+ .../pc}/plugin/gallery/GalleryPlugin.kt       | 36 ++++++++--------
+ .../pc}/plugin/handoff/HandoffPlugin.kt       | 22 +++++-----
+ .../connect/pc}/plugin/media/MediaPlugin.kt   | 24 +++++------
+ .../pc}/plugin/media/MediaSourcePlugin.kt     | 24 +++++------
+ .../notifications/NotificationSourcePlugin.kt | 28 ++++++-------
+ .../notifications/NotificationsPlugin.kt      | 34 +++++++--------
+ .../connect/pc}/plugin/ping/PingPlugin.kt     | 18 ++++----
+ .../pc}/plugin/remoteinput/RemoteInput.kt     |  4 +-
+ .../plugin/remoteinput/RemoteInputPlugin.kt   | 16 +++----
+ .../pc}/plugin/remoteinput/SystemInputSink.kt |  6 +--
+ .../connect/pc}/plugin/share/SharePlugin.kt   | 34 +++++++--------
+ .../connect/pc}/plugin/share/Transfer.kt      |  8 ++--
+ .../connect/pc}/plugin/sms/SmsPlugin.kt       | 22 +++++-----
+ .../pc}/plugin/telephony/TelephonyPlugin.kt   | 26 ++++++------
+ .../connect/pc}/protocol/Identity.kt          |  2 +-
+ .../connect/pc}/protocol/Packet.kt            |  2 +-
+ .../connect/pc}/protocol/PacketTypes.kt       |  4 +-
+ .../connect/pc}/protocol/Pairing.kt           |  2 +-
+ .../connect/pc}/service/ConnectService.kt     | 20 ++++-----
+ .../connect/pc}/ui/MessagesActivity.kt        | 14 +++----
+ .../connect/pc}/ui/SendActivities.kt          |  8 ++--
+ .../connect/pc}/ui/SettingsActivity.kt        | 22 +++++-----
+ .../connect/pc}/ui/Theme.kt                   |  4 +-
+ tools/typecheck.sh                            |  2 +-
+ 68 files changed, 458 insertions(+), 458 deletions(-)
+ rename etc/{default-permissions-capivaconnect.xml => default-permissions-barqconnect.xml} (50%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/Connect.kt (73%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/core/CertificateManager.kt (98%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/core/ConnectSettings.kt (88%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/core/Downloads.kt (98%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/core/LocalDevice.kt (82%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/core/Notifier.kt (97%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/core/RemoteInputSettings.kt (91%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/core/SelfSignedCertificate.kt (99%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/core/TrustStore.kt (93%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/device/Device.kt (81%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/device/DeviceRegistry.kt (90%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/device/PairingNotifier.kt (91%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/hub/HubBundles.kt (97%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/hub/HubModels.kt (98%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/hub/PhoneHub.kt (85%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/hub/PhoneHubContract.kt (97%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/hub/PhoneHubService.kt (87%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/link/DeviceLink.kt (96%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/link/LanLinkProvider.kt (96%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/link/MdnsDiscovery.kt (95%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/link/Payload.kt (97%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/link/Sockets.kt (95%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/link/Tls.kt (92%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/media/PhoneMediaSessions.kt (93%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/notifications/NotificationFilter.kt (96%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/notifications/PcNotificationListener.kt (90%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/Plugin.kt (89%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/PluginHost.kt (64%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/battery/BatteryPlugin.kt (84%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/clipboard/ClipboardPlugin.kt (91%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/connectivity/ConnectivityPlugin.kt (73%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/findmyphone/FindMyPhonePlugin.kt (85%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/gallery/GalleryPlugin.kt (85%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/handoff/HandoffPlugin.kt (74%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/media/MediaPlugin.kt (89%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/media/MediaSourcePlugin.kt (93%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/notifications/NotificationSourcePlugin.kt (92%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/notifications/NotificationsPlugin.kt (89%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/ping/PingPlugin.kt (66%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/remoteinput/RemoteInput.kt (98%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/remoteinput/RemoteInputPlugin.kt (82%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/remoteinput/SystemInputSink.kt (97%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/share/SharePlugin.kt (91%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/share/Transfer.kt (97%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/sms/SmsPlugin.kt (89%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/plugin/telephony/TelephonyPlugin.kt (88%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/protocol/Identity.kt (99%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/protocol/Packet.kt (98%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/protocol/PacketTypes.kt (94%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/protocol/Pairing.kt (99%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/service/ConnectService.kt (90%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/ui/MessagesActivity.kt (97%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/ui/SendActivities.kt (94%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/ui/SettingsActivity.kt (96%)
+ rename src/org/{lineageos/capivaconnect => barqos/connect/pc}/ui/Theme.kt (94%)
+
+diff --git a/Android.bp b/Android.bp
+index 80756e4..9791ace 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -1,21 +1,21 @@
+-// CapivaConnect: the computer's side of CapivaConnect, the phone to PC link of the phone app
+-// br.com.capivapp.connect (KDE Connect protocol v8 and its kdeconnect.elo.* extensions). Pairing,
++// Barq Connect: the computer's side of Barq Connect, the phone to PC link of the phone app
++// org.barqos.connect (KDE Connect protocol v8 and its kdeconnect.elo.* extensions). Pairing,
+ // battery, signal, media, notifications with reply, calls, photos, files, links and clipboard; the
+ // status bar's phone panel (SystemUI, desktop/phonehub) shows them through PhoneHubService.
+ // GPL-3.0-or-later: the protocol and link code is ported from the phone app (same author).
+ package {
+-    default_applicable_licenses: ["packages_apps_CapivaConnect_license"],
++    default_applicable_licenses: ["packages_apps_BarqConnect_license"],
+ }
+ 
+ license {
+-    name: "packages_apps_CapivaConnect_license",
++    name: "packages_apps_BarqConnect_license",
+     visibility: [":__subpackages__"],
+     license_kinds: ["SPDX-license-identifier-GPL-3.0-or-later"],
+     license_text: ["LICENSE"],
+ }
+ 
+ android_app {
+-    name: "CapivaConnect",
++    name: "BarqConnect",
+     srcs: ["src/**/*.kt"],
+     resource_dirs: ["res"],
+     manifest: "AndroidManifest.xml",
+@@ -43,14 +43,14 @@ android_app {
+         shrink_resources: true,
+     },
+     required: [
+-        "default-permissions-capivaconnect.xml",
++        "default-permissions-barqconnect.xml",
+     ],
+ }
+ 
+ // Notifications and local network access are allowed from the first start.
+ prebuilt_etc {
+-    name: "default-permissions-capivaconnect.xml",
+-    src: "etc/default-permissions-capivaconnect.xml",
++    name: "default-permissions-barqconnect.xml",
++    src: "etc/default-permissions-barqconnect.xml",
+     sub_dir: "default-permissions",
+     system_ext_specific: true,
+ }
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index dcd2007..23060b3 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-    package="org.lineageos.capivaconnect">
++    package="org.barqos.connect.pc">
+ 
+     <!-- The local network: UDP 1716 discovery, mDNS, TCP 1716 to 1764 and the payload ports. -->
+     <uses-permission android:name="android.permission.INTERNET" />
+@@ -35,7 +35,7 @@
+ 
+     <!-- SystemUI's phone panel binds PhoneHubService with it. -->
+     <permission
+-        android:name="org.lineageos.capivaconnect.permission.PHONE_HUB"
++        android:name="org.barqos.connect.pc.permission.PHONE_HUB"
+         android:protectionLevel="signature" />
+ 
+     <application
+@@ -44,7 +44,7 @@
+         android:icon="@mipmap/ic_launcher"
+         android:supportsRtl="true"
+         android:allowBackup="false"
+-        android:theme="@style/Theme.CapivaConnect">
++        android:theme="@style/Theme.BarqConnect">
+ 
+         <!-- Opened from Settings > Connected devices and from the phone panel. -->
+         <activity
+@@ -53,7 +53,7 @@
+             android:launchMode="singleTask"
+             android:windowSoftInputMode="adjustResize">
+             <intent-filter>
+-                <action android:name="org.lineageos.capivaconnect.action.SETTINGS" />
++                <action android:name="org.barqos.connect.pc.action.SETTINGS" />
+                 <category android:name="android.intent.category.DEFAULT" />
+             </intent-filter>
+         </activity>
+@@ -71,7 +71,7 @@
+             android:exported="false"
+             android:excludeFromRecents="true"
+             android:taskAffinity=""
+-            android:theme="@style/Theme.CapivaConnect.Transparent" />
++            android:theme="@style/Theme.BarqConnect.Transparent" />
+ 
+         <activity
+             android:name=".ui.ShareToPhoneActivity"
+@@ -79,7 +79,7 @@
+             android:excludeFromRecents="true"
+             android:taskAffinity=""
+             android:label="@string/share_target_label"
+-            android:theme="@style/Theme.CapivaConnect.Transparent">
++            android:theme="@style/Theme.BarqConnect.Transparent">
+             <intent-filter>
+                 <action android:name="android.intent.action.SEND" />
+                 <category android:name="android.intent.category.DEFAULT" />
+@@ -97,13 +97,13 @@
+             android:exported="false"
+             android:foregroundServiceType="connectedDevice" />
+ 
+-        <!-- SystemUI binds it in the person's user while CapivaConnect is on. -->
++        <!-- SystemUI binds it in the person's user while Barq Connect is on. -->
+         <service
+             android:name=".hub.PhoneHubService"
+             android:exported="true"
+-            android:permission="org.lineageos.capivaconnect.permission.PHONE_HUB" />
++            android:permission="org.barqos.connect.pc.permission.PHONE_HUB" />
+ 
+-        <!-- This computer's notifications for the phone (only while CapivaConnect is on). -->
++        <!-- This computer's notifications for the phone (only while Barq Connect is on). -->
+         <service
+             android:name=".notifications.PcNotificationListener"
+             android:exported="true"
+@@ -131,7 +131,7 @@
+ 
+         <provider
+             android:name="androidx.core.content.FileProvider"
+-            android:authorities="org.lineageos.capivaconnect.clipboard"
++            android:authorities="org.barqos.connect.pc.clipboard"
+             android:exported="false"
+             android:grantUriPermissions="true">
+             <meta-data
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 489b12a..14d49f2 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -2,7 +2,7 @@
+ 
+ - Never run `m`/`lunch`/Soong here. Check Kotlin with `tools/typecheck.sh` (JVM at 1.5 GB). No tests in
+   this project (the user asked).
+-- On by default (owner, 2026-12-15): `Settings.Secure capiva_connect_enabled` unset counts as 1; 0 (the person switched it off) means nothing may listen on the network. The headless system user (login screen) never runs the link.
++- On by default (owner, 2026-12-15): `Settings.Secure barq_connect_enabled` unset counts as 1; 0 (the person switched it off) means nothing may listen on the network. The headless system user (login screen) never runs the link.
+   (ConnectSettings). SystemUI binds PhoneHubService only then; ConnectService stops itself when it goes off.
+ - The panel is SystemUI's (frameworks/base `desktop/phonehub`). `hub/PhoneHubContract.kt` has a copy in
+   SystemUI: change both together. Keep the Bundles small (one-way binder transactions).
+diff --git a/README.md b/README.md
+index c43aa49..0117991 100644
+--- a/README.md
++++ b/README.md
+@@ -34,10 +34,10 @@ off in **Settings > Connected devices > CapivaConnect**, and then nothing listen
+ ## Architecture
+ 
+ ```
+-src/org/lineageos/capivaconnect/
++src/org/barqos/connect/pc/
+   protocol/   packets (org.json), identity, pairing state machine and code, packet types
+   core/       this PC's identity, certificate (built by SelfSignedCertificate), trust store,
+-              main switch (Settings.Secure capiva_connect_enabled), notifications, Downloads
++              main switch (Settings.Secure barq_connect_enabled), notifications, Downloads
+   link/       UDP/TCP discovery and handshake, TLS, device links, payloads, mDNS
+   device/     known devices, pairing, pairing notifications
+   plugin/     one Plugin per function (Strategy: packet type -> handler)
+@@ -51,14 +51,14 @@ src/org/lineageos/capivaconnect/
+ - **ConnectService** runs while the switch is on and stops itself, closing every port, when it goes off.
+ - **The panel** lives in SystemUI (frameworks/base, `desktop/phonehub`). SystemUI binds
+   `PhoneHubService` in the person's user (only while the switch is on) with the signature permission
+-  `org.lineageos.capivaconnect.permission.PHONE_HUB`, and they talk by **Messenger**: one-way
++  `org.barqos.connect.pc.permission.PHONE_HUB`, and they talk by **Messenger**: one-way
+   messages with Bundles, the same pattern as PcWayland's tray. `hub/PhoneHubContract.kt` is the
+   contract; SystemUI has a copy (`PhoneHubContract.kt`): change both together. The state goes in
+   `MSG_STATE`; the cover and the photo thumbnails, small JPEGs, go in `MSG_ART` and `MSG_PHOTOS`,
+   only when they change. The panel's clicks come back as `MSG_COMMAND`.
+ - Platform signed, in system_ext (not privileged): the signature permissions it needs (secure
+   settings, clipboard in the background, starting activities from the background, media sessions
+-  of other apps, granting its own notification listener) come from the platform certificate. `etc/default-permissions-capivaconnect.xml` grants notifications and local
++  of other apps, granting its own notification listener) come from the platform certificate. `etc/default-permissions-barqconnect.xml` grants notifications and local
+   network access at first boot; the settings screen asks for them otherwise.
+ 
+ ## Checking
+diff --git a/etc/default-permissions-capivaconnect.xml b/etc/default-permissions-barqconnect.xml
+similarity index 50%
+rename from etc/default-permissions-capivaconnect.xml
+rename to etc/default-permissions-barqconnect.xml
+index c30d0f7..7c8a2fb 100644
+--- a/etc/default-permissions-capivaconnect.xml
++++ b/etc/default-permissions-barqconnect.xml
+@@ -1,8 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Runtime permissions CapivaConnect holds from the start: its notifications and the phone on the
+-     local network. Nothing listens until the person turns CapivaConnect on in Settings. -->
++<!-- Runtime permissions Barq Connect holds from the start: its notifications and the phone on the
++     local network. Nothing listens until the person turns Barq Connect on in Settings. -->
+ <exceptions>
+-    <exception package="org.lineageos.capivaconnect">
++    <exception package="org.barqos.connect.pc">
+         <permission name="android.permission.POST_NOTIFICATIONS" fixed="false" />
+         <permission name="android.permission.ACCESS_LOCAL_NETWORK" fixed="false" />
+     </exception>
+diff --git a/res/drawable/ic_phone_link.xml b/res/drawable/ic_phone_link.xml
+index 6c7e376..832e8e5 100644
+--- a/res/drawable/ic_phone_link.xml
++++ b/res/drawable/ic_phone_link.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- A phone: the small icon of CapivaConnect's notifications. -->
++<!-- A phone: the small icon of Barq Connect's notifications. -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+     android:width="24dp"
+     android:height="24dp"
+diff --git a/res/values-ar/strings.xml b/res/values-ar/strings.xml
+index a9a4195..6e5703b 100644
+--- a/res/values-ar/strings.xml
++++ b/res/values-ar/strings.xml
+@@ -8,7 +8,7 @@
+     <string name="channel_calls">المكالمات</string>
+     <string name="channel_transfers">الملفات والروابط</string>
+     <string name="channel_find">العثور على هذا الكمبيوتر</string>
+-    <string name="settings_main_switch">استخدام CapivaConnect</string>
++    <string name="settings_main_switch">استخدام Barq Connect</string>
+     <string name="settings_off_hint">فعّله لتستخدم هاتفك من هذا الكمبيوتر.</string>
+     <string name="settings_this_computer">هذا الكمبيوتر</string>
+     <string name="settings_visible_as">يظهر باسم %1$s</string>
+@@ -93,7 +93,7 @@
+     <string name="media_previous">السابق</string>
+     <string name="media_play_pause">تشغيل أو إيقاف مؤقت</string>
+     <string name="media_next">التالي</string>
+-    <string name="notification_listener_label">CapivaConnect: الإشعارات إلى الهاتف</string>
++    <string name="notification_listener_label">Barq Connect: الإشعارات إلى الهاتف</string>
+     <string name="messages_title">الرسائل</string>
+     <string name="messages_new">جديدة</string>
+     <string name="messages_empty">لا توجد محادثات بعد.</string>
+diff --git a/res/values-night/themes.xml b/res/values-night/themes.xml
+index 8a5f9a9..30fcccd 100644
+--- a/res/values-night/themes.xml
++++ b/res/values-night/themes.xml
+@@ -1,4 +1,4 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <style name="Theme.CapivaConnect" parent="@android:style/Theme.Material.NoActionBar" />
++    <style name="Theme.BarqConnect" parent="@android:style/Theme.Material.NoActionBar" />
+ </resources>
+diff --git a/res/values-pt/strings.xml b/res/values-pt/strings.xml
+index 058734f..2612106 100644
+--- a/res/values-pt/strings.xml
++++ b/res/values-pt/strings.xml
+@@ -10,7 +10,7 @@
+     <string name="channel_transfers">Arquivos e links</string>
+     <string name="channel_find">Encontrar este computador</string>
+ 
+-    <string name="settings_main_switch">Usar o CapivaConnect</string>
++    <string name="settings_main_switch">Usar o Barq Connect</string>
+     <string name="settings_off_hint">Ligue para usar o celular neste computador.</string>
+     <string name="settings_this_computer">Este computador</string>
+     <string name="settings_visible_as">Visível como <xliff:g id="name" example="Notebook">%1$s</xliff:g></string>
+@@ -23,8 +23,8 @@
+     <string name="status_out_of_reach">Desconectado</string>
+     <string name="status_available">Pronto para parear</string>
+     <string name="install_title">Instale o app no celular</string>
+-    <string name="install_text">Instale o CapivaConnect no celular e abra-o na mesma rede.</string>
+-    <string name="install_qr_description">Código QR para instalar o CapivaConnect no celular</string>
++    <string name="install_text">Instale o Barq Connect no celular e abra-o na mesma rede.</string>
++    <string name="install_qr_description">Código QR para instalar o Barq Connect no celular</string>
+ 
+     <string name="pair_check_code">Confira se o celular mostra o mesmo código:</string>
+     <string name="pair_request_title"><xliff:g id="name" example="Pixel">%1$s</xliff:g> quer parear</string>
+@@ -77,7 +77,7 @@
+     <string name="transfer_reason_timeout">O outro aparelho não respondeu.</string>
+     <string name="transfer_reason_connection">A conexão foi perdida.</string>
+     <string name="transfer_reason_unknown">Tente de novo.</string>
+-    <string name="share_no_phone">Nenhum celular conectado. Abra o CapivaConnect no celular.</string>
++    <string name="share_no_phone">Nenhum celular conectado. Abra o Barq Connect no celular.</string>
+     <string name="share_sending">Enviando ao <xliff:g id="name" example="Pixel">%1$s</xliff:g></string>
+     <string name="find_ringing_title"><xliff:g id="name" example="Pixel">%1$s</xliff:g> está procurando este computador</string>
+     <string name="find_ringing_text">Toque para parar o som.</string>
+@@ -89,13 +89,13 @@
+     <string name="media_previous">Anterior</string>
+     <string name="media_play_pause">Reproduzir ou pausar</string>
+     <string name="media_next">Próxima</string>
+-    <string name="notification_listener_label">CapivaConnect: notificações para o celular</string>
++    <string name="notification_listener_label">Barq Connect: notificações para o celular</string>
+ 
+     <string name="messages_title">Mensagens</string>
+     <string name="messages_new">Nova</string>
+     <string name="messages_empty">Nenhuma conversa ainda.</string>
+     <string name="messages_pick">Escolha uma conversa.</string>
+-    <string name="messages_no_phone">Nenhum celular conectado. Abra o CapivaConnect no celular.</string>
++    <string name="messages_no_phone">Nenhum celular conectado. Abra o Barq Connect no celular.</string>
+     <string name="messages_to">Para (número)</string>
+     <string name="messages_write">Escreva uma mensagem</string>
+     <string name="messages_send">Enviar</string>
+diff --git a/res/values-zh-rCN/strings.xml b/res/values-zh-rCN/strings.xml
+index b581467..104279e 100644
+--- a/res/values-zh-rCN/strings.xml
++++ b/res/values-zh-rCN/strings.xml
+@@ -11,7 +11,7 @@
+     <string name="channel_find">查找此电脑</string>
+ 
+     <!-- Settings screen -->
+-    <string name="settings_main_switch">使用 CapivaConnect</string>
++    <string name="settings_main_switch">使用 Barq Connect</string>
+     <string name="settings_off_hint">开启后即可在此电脑上使用你的手机功能。</string>
+     <string name="settings_this_computer">此电脑</string>
+     <string name="settings_visible_as">对外显示名称：<xliff:g id="name" example="Notebook">%1$s</xliff:g></string>
+@@ -24,8 +24,8 @@
+     <string name="status_out_of_reach">未连接</string>
+     <string name="status_available">可配对</string>
+     <string name="install_title">获取手机应用</string>
+-    <string name="install_text">在手机上安装 CapivaConnect 并在同一网络下打开。</string>
+-    <string name="install_qr_description">用于在手机上安装 CapivaConnect 的二维码</string>
++    <string name="install_text">在手机上安装 Barq Connect 并在同一网络下打开。</string>
++    <string name="install_qr_description">用于在手机上安装 Barq Connect 的二维码</string>
+ 
+     <!-- Pairing -->
+     <string name="pair_check_code">请确认手机上显示相同的验证码：</string>
+@@ -78,7 +78,7 @@
+     <string name="transfer_reason_timeout">对方没有响应。</string>
+     <string name="transfer_reason_connection">连接已断开。</string>
+     <string name="transfer_reason_unknown">请重试。</string>
+-    <string name="share_no_phone">未连接手机，请在手机上打开 CapivaConnect。</string>
++    <string name="share_no_phone">未连接手机，请在手机上打开 Barq Connect。</string>
+     <string name="share_sending">正在发送到 <xliff:g id="name" example="Pixel">%1$s</xliff:g></string>
+     <string name="find_ringing_title"><xliff:g id="name" example="Pixel">%1$s</xliff:g> 正在查找此电脑</string>
+     <string name="find_ringing_text">点击以停止响铃。</string>
+@@ -90,13 +90,13 @@
+     <string name="media_previous">上一首</string>
+     <string name="media_play_pause">播放或暂停</string>
+     <string name="media_next">下一首</string>
+-    <string name="notification_listener_label">CapivaConnect：将通知同步到手机</string>
++    <string name="notification_listener_label">Barq Connect：将通知同步到手机</string>
+ 
+     <string name="messages_title">短信</string>
+     <string name="messages_new">新建</string>
+     <string name="messages_empty">尚无会话。</string>
+     <string name="messages_pick">选择一个会话。</string>
+-    <string name="messages_no_phone">未连接手机，请在手机上打开 CapivaConnect。</string>
++    <string name="messages_no_phone">未连接手机，请在手机上打开 Barq Connect。</string>
+     <string name="messages_to">收件人（手机号）</string>
+     <string name="messages_write">输入信息</string>
+     <string name="messages_send">发送</string>
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index 3d7ed49..84f7705 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+-    <string name="app_name" translatable="false">CapivaConnect</string>
++    <string name="app_name" translatable="false">Barq Connect</string>
+     <string name="share_target_label">Send to phone</string>
+     <string name="service_running">Ready for your phone</string>
+ 
+@@ -12,7 +12,7 @@
+     <string name="channel_find">Find this computer</string>
+ 
+     <!-- Settings screen -->
+-    <string name="settings_main_switch">Use CapivaConnect</string>
++    <string name="settings_main_switch">Use Barq Connect</string>
+     <string name="settings_off_hint">Turn it on to use your phone from this computer.</string>
+     <string name="settings_this_computer">This computer</string>
+     <string name="settings_visible_as">Visible as <xliff:g id="name" example="Notebook">%1$s</xliff:g></string>
+@@ -27,8 +27,8 @@
+     <string name="status_out_of_reach">Not connected</string>
+     <string name="status_available">Ready to pair</string>
+     <string name="install_title">Get the phone app</string>
+-    <string name="install_text">Install CapivaConnect on your phone and open it on the same network.</string>
+-    <string name="install_qr_description">QR code to install CapivaConnect on your phone</string>
++    <string name="install_text">Install Barq Connect on your phone and open it on the same network.</string>
++    <string name="install_qr_description">QR code to install Barq Connect on your phone</string>
+ 
+     <!-- Pairing -->
+     <string name="pair_check_code">Check that your phone shows the same code:</string>
+@@ -83,7 +83,7 @@
+     <string name="transfer_reason_timeout">The other device did not answer.</string>
+     <string name="transfer_reason_connection">The connection was lost.</string>
+     <string name="transfer_reason_unknown">Try again.</string>
+-    <string name="share_no_phone">No phone connected. Open CapivaConnect on your phone.</string>
++    <string name="share_no_phone">No phone connected. Open Barq Connect on your phone.</string>
+     <string name="share_sending">Sending to <xliff:g id="name" example="Pixel">%1$s</xliff:g></string>
+     <string name="find_ringing_title"><xliff:g id="name" example="Pixel">%1$s</xliff:g> is looking for this computer</string>
+     <string name="find_ringing_text">Tap to stop the sound.</string>
+@@ -95,13 +95,13 @@
+     <string name="media_previous">Previous</string>
+     <string name="media_play_pause">Play or pause</string>
+     <string name="media_next">Next</string>
+-    <string name="notification_listener_label">CapivaConnect: notifications to the phone</string>
++    <string name="notification_listener_label">Barq Connect: notifications to the phone</string>
+ 
+     <string name="messages_title">Messages</string>
+     <string name="messages_new">New</string>
+     <string name="messages_empty">No conversations yet.</string>
+     <string name="messages_pick">Pick a conversation.</string>
+-    <string name="messages_no_phone">No phone connected. Open CapivaConnect on your phone.</string>
++    <string name="messages_no_phone">No phone connected. Open Barq Connect on your phone.</string>
+     <string name="messages_to">To (phone number)</string>
+     <string name="messages_write">Write a message</string>
+     <string name="messages_send">Send</string>
+diff --git a/res/values/themes.xml b/res/values/themes.xml
+index 2ede169..17a6f44 100644
+--- a/res/values/themes.xml
++++ b/res/values/themes.xml
+@@ -1,9 +1,9 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <style name="Theme.CapivaConnect" parent="@android:style/Theme.Material.Light.NoActionBar" />
++    <style name="Theme.BarqConnect" parent="@android:style/Theme.Material.Light.NoActionBar" />
+ 
+     <!-- Activities that only pass something along: no window of their own. -->
+-    <style name="Theme.CapivaConnect.Transparent" parent="@android:style/Theme.Translucent.NoTitleBar">
++    <style name="Theme.BarqConnect.Transparent" parent="@android:style/Theme.Translucent.NoTitleBar">
+         <item name="android:windowAnimationStyle">@null</item>
+     </style>
+ 
+diff --git a/src/org/lineageos/capivaconnect/Connect.kt b/src/org/barqos/connect/pc/Connect.kt
+similarity index 73%
+rename from src/org/lineageos/capivaconnect/Connect.kt
+rename to src/org/barqos/connect/pc/Connect.kt
+index 05fe18d..4d9311a 100644
+--- a/src/org/lineageos/capivaconnect/Connect.kt
++++ b/src/org/barqos/connect/pc/Connect.kt
+@@ -1,23 +1,23 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect
++package org.barqos.connect.pc
+ 
+ import android.app.Application
+ import android.content.Context
+ import kotlinx.coroutines.CoroutineScope
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.SupervisorJob
+-import org.lineageos.capivaconnect.core.CertificateManager
+-import org.lineageos.capivaconnect.core.LocalDevice
+-import org.lineageos.capivaconnect.core.NotificationChannels
+-import org.lineageos.capivaconnect.core.TrustStore
+-import org.lineageos.capivaconnect.device.DeviceRegistry
+-import org.lineageos.capivaconnect.hub.PhoneHub
+-import org.lineageos.capivaconnect.link.LanLinkProvider
+-import org.lineageos.capivaconnect.media.PhoneMediaSessions
+-import org.lineageos.capivaconnect.notifications.NotificationFilter
+-import org.lineageos.capivaconnect.notifications.PcNotificationListener
+-import org.lineageos.capivaconnect.plugin.PluginFactory
+-import org.lineageos.capivaconnect.plugin.PluginHost
++import org.barqos.connect.pc.core.CertificateManager
++import org.barqos.connect.pc.core.LocalDevice
++import org.barqos.connect.pc.core.NotificationChannels
++import org.barqos.connect.pc.core.TrustStore
++import org.barqos.connect.pc.device.DeviceRegistry
++import org.barqos.connect.pc.hub.PhoneHub
++import org.barqos.connect.pc.link.LanLinkProvider
++import org.barqos.connect.pc.media.PhoneMediaSessions
++import org.barqos.connect.pc.notifications.NotificationFilter
++import org.barqos.connect.pc.notifications.PcNotificationListener
++import org.barqos.connect.pc.plugin.PluginFactory
++import org.barqos.connect.pc.plugin.PluginHost
+ 
+ /** The app's objects, made once per process from the [ConnectApp]. */
+ object Connect {
+diff --git a/src/org/lineageos/capivaconnect/core/CertificateManager.kt b/src/org/barqos/connect/pc/core/CertificateManager.kt
+similarity index 98%
+rename from src/org/lineageos/capivaconnect/core/CertificateManager.kt
+rename to src/org/barqos/connect/pc/core/CertificateManager.kt
+index e801e78..8ebb74a 100644
+--- a/src/org/lineageos/capivaconnect/core/CertificateManager.kt
++++ b/src/org/barqos/connect/pc/core/CertificateManager.kt
+@@ -1,7 +1,7 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo) by Mateus Seiboth; the certificate is built by
+ // SelfSignedCertificate instead of BouncyCastle.
+-package org.lineageos.capivaconnect.core
++package org.barqos.connect.pc.core
+ 
+ import android.content.Context
+ import java.io.File
+diff --git a/src/org/lineageos/capivaconnect/core/ConnectSettings.kt b/src/org/barqos/connect/pc/core/ConnectSettings.kt
+similarity index 88%
+rename from src/org/lineageos/capivaconnect/core/ConnectSettings.kt
+rename to src/org/barqos/connect/pc/core/ConnectSettings.kt
+index a04f4f0..e4fe92f 100644
+--- a/src/org/lineageos/capivaconnect/core/ConnectSettings.kt
++++ b/src/org/barqos/connect/pc/core/ConnectSettings.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.core
++package org.barqos.connect.pc.core
+ 
+ import android.content.ContentResolver
+ import android.database.ContentObserver
+@@ -14,12 +14,12 @@ import android.provider.Settings
+ /**
+  * The main switch, in the person's secure settings so that Settings and SystemUI read the same
+  * value. On by default (unset counts as on); a person who switched it off keeps it off. A copy of
+- * the key and its default is in SystemUI's PhoneHubContract/PhoneHubRepository and Settings'
+- * CapivaConnectPreferenceController. The login screen's user (the headless system user) never
++ * the key and its default is in SystemUI's PhoneHubContract/PhoneHubRepository and in Settings'
++ * page of connected devices. The login screen's user (the headless system user) never
+  * runs the link: the person's own user does, and two users cannot hold the same network port.
+  */
+ object ConnectSettings {
+-    const val KEY_ENABLED = "capiva_connect_enabled"
++    const val KEY_ENABLED = "barq_connect_enabled"
+ 
+     fun isEnabled(resolver: ContentResolver): Boolean =
+         !isLoginUser() && Settings.Secure.getInt(resolver, KEY_ENABLED, 1) == 1
+diff --git a/src/org/lineageos/capivaconnect/core/Downloads.kt b/src/org/barqos/connect/pc/core/Downloads.kt
+similarity index 98%
+rename from src/org/lineageos/capivaconnect/core/Downloads.kt
+rename to src/org/barqos/connect/pc/core/Downloads.kt
+index fb4fb37..a3b23c5 100644
+--- a/src/org/lineageos/capivaconnect/core/Downloads.kt
++++ b/src/org/barqos/connect/pc/core/Downloads.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.core
++package org.barqos.connect.pc.core
+ 
+ import android.content.ContentValues
+ import android.content.Context
+diff --git a/src/org/lineageos/capivaconnect/core/LocalDevice.kt b/src/org/barqos/connect/pc/core/LocalDevice.kt
+similarity index 82%
+rename from src/org/lineageos/capivaconnect/core/LocalDevice.kt
+rename to src/org/barqos/connect/pc/core/LocalDevice.kt
+index b3a6d34..2b95ed0 100644
+--- a/src/org/lineageos/capivaconnect/core/LocalDevice.kt
++++ b/src/org/barqos/connect/pc/core/LocalDevice.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo) by Mateus Seiboth; here the computer's side.
+-package org.lineageos.capivaconnect.core
++package org.barqos.connect.pc.core
+ 
+ import android.content.Context
+ import android.content.Intent
+@@ -8,12 +8,12 @@ import android.content.IntentFilter
+ import android.os.BatteryManager
+ import android.os.Build
+ import android.provider.Settings
+-import org.lineageos.capivaconnect.protocol.DeviceType
+-import org.lineageos.capivaconnect.protocol.Identity
+-import org.lineageos.capivaconnect.protocol.PROTOCOL_VERSION
+-import org.lineageos.capivaconnect.protocol.generateDeviceId
+-import org.lineageos.capivaconnect.protocol.isValidDeviceId
+-import org.lineageos.capivaconnect.protocol.sanitizeDeviceName
++import org.barqos.connect.pc.protocol.DeviceType
++import org.barqos.connect.pc.protocol.Identity
++import org.barqos.connect.pc.protocol.PROTOCOL_VERSION
++import org.barqos.connect.pc.protocol.generateDeviceId
++import org.barqos.connect.pc.protocol.isValidDeviceId
++import org.barqos.connect.pc.protocol.sanitizeDeviceName
+ 
+ /** This computer's identity: a fixed id, its name (the system's device name) and its type. */
+ class LocalDevice(private val context: Context) {
+diff --git a/src/org/lineageos/capivaconnect/core/Notifier.kt b/src/org/barqos/connect/pc/core/Notifier.kt
+similarity index 97%
+rename from src/org/lineageos/capivaconnect/core/Notifier.kt
+rename to src/org/barqos/connect/pc/core/Notifier.kt
+index 363d844..20cc344 100644
+--- a/src/org/lineageos/capivaconnect/core/Notifier.kt
++++ b/src/org/barqos/connect/pc/core/Notifier.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.core
++package org.barqos.connect.pc.core
+ 
+ import android.app.Notification
+ import android.app.NotificationChannel
+@@ -8,7 +8,7 @@ import android.app.PendingIntent
+ import android.content.Context
+ import android.content.Intent
+ import java.util.concurrent.atomic.AtomicInteger
+-import org.lineageos.capivaconnect.R
++import org.barqos.connect.pc.R
+ 
+ /** The app's notification channels. */
+ object NotificationChannels {
+diff --git a/src/org/lineageos/capivaconnect/core/RemoteInputSettings.kt b/src/org/barqos/connect/pc/core/RemoteInputSettings.kt
+similarity index 91%
+rename from src/org/lineageos/capivaconnect/core/RemoteInputSettings.kt
+rename to src/org/barqos/connect/pc/core/RemoteInputSettings.kt
+index 1b63dca..e3929b4 100644
+--- a/src/org/lineageos/capivaconnect/core/RemoteInputSettings.kt
++++ b/src/org/barqos/connect/pc/core/RemoteInputSettings.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.core
++package org.barqos.connect.pc.core
+ 
+ import android.content.ContentResolver
+ import android.database.ContentObserver
+@@ -9,7 +9,7 @@ import android.provider.Settings
+ 
+ /** "Control this computer from the phone". Off by default: a phone that may type can do anything the person can. */
+ object RemoteInputSettings {
+-    private const val KEY = "capiva_connect_remote_input"
++    private const val KEY = "barq_connect_remote_input"
+ 
+     fun isEnabled(resolver: ContentResolver): Boolean = Settings.Secure.getInt(resolver, KEY, 0) == 1
+ 
+diff --git a/src/org/lineageos/capivaconnect/core/SelfSignedCertificate.kt b/src/org/barqos/connect/pc/core/SelfSignedCertificate.kt
+similarity index 99%
+rename from src/org/lineageos/capivaconnect/core/SelfSignedCertificate.kt
+rename to src/org/barqos/connect/pc/core/SelfSignedCertificate.kt
+index 0eb0a56..3342fd5 100644
+--- a/src/org/lineageos/capivaconnect/core/SelfSignedCertificate.kt
++++ b/src/org/barqos/connect/pc/core/SelfSignedCertificate.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.core
++package org.barqos.connect.pc.core
+ 
+ import java.io.ByteArrayOutputStream
+ import java.math.BigInteger
+diff --git a/src/org/lineageos/capivaconnect/core/TrustStore.kt b/src/org/barqos/connect/pc/core/TrustStore.kt
+similarity index 93%
+rename from src/org/lineageos/capivaconnect/core/TrustStore.kt
+rename to src/org/barqos/connect/pc/core/TrustStore.kt
+index e763b7d..515f5f5 100644
+--- a/src/org/lineageos/capivaconnect/core/TrustStore.kt
++++ b/src/org/barqos/connect/pc/core/TrustStore.kt
+@@ -1,14 +1,14 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo) by Mateus Seiboth, stored with org.json.
+-package org.lineageos.capivaconnect.core
++package org.barqos.connect.pc.core
+ 
+ import android.content.Context
+ import android.util.Base64
+ import java.security.cert.X509Certificate
+ import org.json.JSONObject
+-import org.lineageos.capivaconnect.protocol.DeviceType
+-import org.lineageos.capivaconnect.protocol.longOf
+-import org.lineageos.capivaconnect.protocol.stringOf
++import org.barqos.connect.pc.protocol.DeviceType
++import org.barqos.connect.pc.protocol.longOf
++import org.barqos.connect.pc.protocol.stringOf
+ 
+ /** A paired device, as stored. */
+ data class PairedDeviceRecord(
+diff --git a/src/org/lineageos/capivaconnect/device/Device.kt b/src/org/barqos/connect/pc/device/Device.kt
+similarity index 81%
+rename from src/org/lineageos/capivaconnect/device/Device.kt
+rename to src/org/barqos/connect/pc/device/Device.kt
+index 9036baa..cdc9f4c 100644
+--- a/src/org/lineageos/capivaconnect/device/Device.kt
++++ b/src/org/barqos/connect/pc/device/Device.kt
+@@ -1,16 +1,16 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo) by Mateus Seiboth.
+-package org.lineageos.capivaconnect.device
++package org.barqos.connect.pc.device
+ 
+ import java.security.cert.X509Certificate
+-import org.lineageos.capivaconnect.link.DeviceLink
+-import org.lineageos.capivaconnect.link.OutgoingPayload
+-import org.lineageos.capivaconnect.link.PayloadListener
+-import org.lineageos.capivaconnect.protocol.DeviceType
+-import org.lineageos.capivaconnect.protocol.Identity
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
+-import org.lineageos.capivaconnect.protocol.PairState
++import org.barqos.connect.pc.link.DeviceLink
++import org.barqos.connect.pc.link.OutgoingPayload
++import org.barqos.connect.pc.link.PayloadListener
++import org.barqos.connect.pc.protocol.DeviceType
++import org.barqos.connect.pc.protocol.Identity
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
++import org.barqos.connect.pc.protocol.PairState
+ 
+ /** A known device: paired, nearby or both. */
+ class Device(
+diff --git a/src/org/lineageos/capivaconnect/device/DeviceRegistry.kt b/src/org/barqos/connect/pc/device/DeviceRegistry.kt
+similarity index 90%
+rename from src/org/lineageos/capivaconnect/device/DeviceRegistry.kt
+rename to src/org/barqos/connect/pc/device/DeviceRegistry.kt
+index b12ddb8..b2a8c7b 100644
+--- a/src/org/lineageos/capivaconnect/device/DeviceRegistry.kt
++++ b/src/org/barqos/connect/pc/device/DeviceRegistry.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo) by Mateus Seiboth.
+-package org.lineageos.capivaconnect.device
++package org.barqos.connect.pc.device
+ 
+ import android.content.Context
+ import android.util.Log
+@@ -14,25 +14,25 @@ import kotlinx.coroutines.flow.MutableStateFlow
+ import kotlinx.coroutines.flow.StateFlow
+ import kotlinx.coroutines.flow.asStateFlow
+ import kotlinx.coroutines.launch
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.core.PairedDeviceRecord
+-import org.lineageos.capivaconnect.core.TrustStore
+-import org.lineageos.capivaconnect.link.DeviceLink
+-import org.lineageos.capivaconnect.link.IncomingPayload
+-import org.lineageos.capivaconnect.link.LinkListener
+-import org.lineageos.capivaconnect.link.LinkSink
+-import org.lineageos.capivaconnect.plugin.PluginHost
+-import org.lineageos.capivaconnect.protocol.Identity
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
+-import org.lineageos.capivaconnect.protocol.PairMessage
+-import org.lineageos.capivaconnect.protocol.PairOutcome
+-import org.lineageos.capivaconnect.protocol.PairState
+-import org.lineageos.capivaconnect.protocol.applyPairMessage
+-import org.lineageos.capivaconnect.protocol.buildPairRequest
+-import org.lineageos.capivaconnect.protocol.buildPairResponse
+-import org.lineageos.capivaconnect.protocol.verificationKey
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.core.PairedDeviceRecord
++import org.barqos.connect.pc.core.TrustStore
++import org.barqos.connect.pc.link.DeviceLink
++import org.barqos.connect.pc.link.IncomingPayload
++import org.barqos.connect.pc.link.LinkListener
++import org.barqos.connect.pc.link.LinkSink
++import org.barqos.connect.pc.plugin.PluginHost
++import org.barqos.connect.pc.protocol.Identity
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
++import org.barqos.connect.pc.protocol.PairMessage
++import org.barqos.connect.pc.protocol.PairOutcome
++import org.barqos.connect.pc.protocol.PairState
++import org.barqos.connect.pc.protocol.applyPairMessage
++import org.barqos.connect.pc.protocol.buildPairRequest
++import org.barqos.connect.pc.protocol.buildPairResponse
++import org.barqos.connect.pc.protocol.verificationKey
+ 
+ /**
+  * Every known device. Gets the ready connections from the LAN, runs the pairing and hands the
+@@ -289,7 +289,7 @@ class DeviceRegistry(
+         }
+ 
+     private companion object {
+-        const val TAG = "CapivaConnect/Registry"
++        const val TAG = "BarqConnect/Registry"
+         const val PAIR_TIMEOUT_MS = 30_000L
+     }
+ }
+diff --git a/src/org/lineageos/capivaconnect/device/PairingNotifier.kt b/src/org/barqos/connect/pc/device/PairingNotifier.kt
+similarity index 91%
+rename from src/org/lineageos/capivaconnect/device/PairingNotifier.kt
+rename to src/org/barqos/connect/pc/device/PairingNotifier.kt
+index bbe6316..36e88bd 100644
+--- a/src/org/lineageos/capivaconnect/device/PairingNotifier.kt
++++ b/src/org/barqos/connect/pc/device/PairingNotifier.kt
+@@ -1,16 +1,16 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo) by Mateus Seiboth.
+-package org.lineageos.capivaconnect.device
++package org.barqos.connect.pc.device
+ 
+ import android.app.Notification
+ import android.content.BroadcastReceiver
+ import android.content.Context
+ import android.content.Intent
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.core.NotificationChannels
+-import org.lineageos.capivaconnect.core.Notifier
+-import org.lineageos.capivaconnect.ui.SettingsActivity
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.core.NotificationChannels
++import org.barqos.connect.pc.core.Notifier
++import org.barqos.connect.pc.ui.SettingsActivity
+ 
+ /** The pairing request's notification, with the code and the accept and decline buttons. */
+ class PairingNotifier(private val context: Context) {
+diff --git a/src/org/lineageos/capivaconnect/hub/HubBundles.kt b/src/org/barqos/connect/pc/hub/HubBundles.kt
+similarity index 97%
+rename from src/org/lineageos/capivaconnect/hub/HubBundles.kt
+rename to src/org/barqos/connect/pc/hub/HubBundles.kt
+index 635216a..ac37cc0 100644
+--- a/src/org/lineageos/capivaconnect/hub/HubBundles.kt
++++ b/src/org/barqos/connect/pc/hub/HubBundles.kt
+@@ -1,8 +1,8 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.hub
++package org.barqos.connect.pc.hub
+ 
+ import android.os.Bundle
+-import org.lineageos.capivaconnect.hub.PhoneHubContract as C
++import org.barqos.connect.pc.hub.PhoneHubContract as C
+ 
+ /** [HubState] as the Bundles of [PhoneHubContract]. */
+ object HubBundles {
+diff --git a/src/org/lineageos/capivaconnect/hub/HubModels.kt b/src/org/barqos/connect/pc/hub/HubModels.kt
+similarity index 98%
+rename from src/org/lineageos/capivaconnect/hub/HubModels.kt
+rename to src/org/barqos/connect/pc/hub/HubModels.kt
+index c8584e9..c9aa0e9 100644
+--- a/src/org/lineageos/capivaconnect/hub/HubModels.kt
++++ b/src/org/barqos/connect/pc/hub/HubModels.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.hub
++package org.barqos.connect.pc.hub
+ 
+ import android.graphics.Bitmap
+ import android.graphics.BitmapFactory
+diff --git a/src/org/lineageos/capivaconnect/hub/PhoneHub.kt b/src/org/barqos/connect/pc/hub/PhoneHub.kt
+similarity index 85%
+rename from src/org/lineageos/capivaconnect/hub/PhoneHub.kt
+rename to src/org/barqos/connect/pc/hub/PhoneHub.kt
+index 3677541..8f718ac 100644
+--- a/src/org/lineageos/capivaconnect/hub/PhoneHub.kt
++++ b/src/org/barqos/connect/pc/hub/PhoneHub.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.hub
++package org.barqos.connect.pc.hub
+ 
+ import kotlinx.coroutines.CoroutineScope
+ import kotlinx.coroutines.Job
+@@ -10,18 +10,18 @@ import kotlinx.coroutines.flow.asStateFlow
+ import kotlinx.coroutines.flow.map
+ import kotlinx.coroutines.flow.merge
+ import kotlinx.coroutines.launch
+-import org.lineageos.capivaconnect.device.DeviceRegistry
+-import org.lineageos.capivaconnect.device.DeviceSnapshot
+-import org.lineageos.capivaconnect.plugin.DeviceStates
+-import org.lineageos.capivaconnect.plugin.PluginHost
+-import org.lineageos.capivaconnect.plugin.battery.BatteryPlugin
+-import org.lineageos.capivaconnect.plugin.connectivity.ConnectivityPlugin
+-import org.lineageos.capivaconnect.plugin.gallery.GalleryPlugin
+-import org.lineageos.capivaconnect.plugin.media.MediaPlugin
+-import org.lineageos.capivaconnect.plugin.notifications.NotificationsPlugin
+-import org.lineageos.capivaconnect.plugin.sms.SmsPlugin
+-import org.lineageos.capivaconnect.plugin.sms.SmsThread
+-import org.lineageos.capivaconnect.plugin.telephony.TelephonyPlugin
++import org.barqos.connect.pc.device.DeviceRegistry
++import org.barqos.connect.pc.device.DeviceSnapshot
++import org.barqos.connect.pc.plugin.DeviceStates
++import org.barqos.connect.pc.plugin.PluginHost
++import org.barqos.connect.pc.plugin.battery.BatteryPlugin
++import org.barqos.connect.pc.plugin.connectivity.ConnectivityPlugin
++import org.barqos.connect.pc.plugin.gallery.GalleryPlugin
++import org.barqos.connect.pc.plugin.media.MediaPlugin
++import org.barqos.connect.pc.plugin.notifications.NotificationsPlugin
++import org.barqos.connect.pc.plugin.sms.SmsPlugin
++import org.barqos.connect.pc.plugin.sms.SmsThread
++import org.barqos.connect.pc.plugin.telephony.TelephonyPlugin
+ 
+ /** The last link each phone sent or suggested, for the panel's "Open last link". */
+ object RecentLinks {
+diff --git a/src/org/lineageos/capivaconnect/hub/PhoneHubContract.kt b/src/org/barqos/connect/pc/hub/PhoneHubContract.kt
+similarity index 97%
+rename from src/org/lineageos/capivaconnect/hub/PhoneHubContract.kt
+rename to src/org/barqos/connect/pc/hub/PhoneHubContract.kt
+index db9e558..1b4a975 100644
+--- a/src/org/lineageos/capivaconnect/hub/PhoneHubContract.kt
++++ b/src/org/barqos/connect/pc/hub/PhoneHubContract.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.hub
++package org.barqos.connect.pc.hub
+ 
+ /**
+  * How SystemUI's phone panel talks to [PhoneHubService], by Messenger: one-way messages with
+@@ -10,7 +10,7 @@ package org.lineageos.capivaconnect.hub
+  * frequent state updates stay small.
+  */
+ object PhoneHubContract {
+-    const val PACKAGE = "org.lineageos.capivaconnect"
++    const val PACKAGE = "org.barqos.connect.pc"
+     const val SERVICE_CLASS = "$PACKAGE.hub.PhoneHubService"
+ 
+     /** To the service: replyTo gets [MSG_STATE], [MSG_ART] and [MSG_PHOTOS] now and after every change. */
+diff --git a/src/org/lineageos/capivaconnect/hub/PhoneHubService.kt b/src/org/barqos/connect/pc/hub/PhoneHubService.kt
+similarity index 87%
+rename from src/org/lineageos/capivaconnect/hub/PhoneHubService.kt
+rename to src/org/barqos/connect/pc/hub/PhoneHubService.kt
+index 682f4ae..ef09c75 100644
+--- a/src/org/lineageos/capivaconnect/hub/PhoneHubService.kt
++++ b/src/org/barqos/connect/pc/hub/PhoneHubService.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.hub
++package org.barqos.connect.pc.hub
+ 
+ import android.app.Service
+ import android.content.Intent
+@@ -17,22 +17,22 @@ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.SupervisorJob
+ import kotlinx.coroutines.cancel
+ import kotlinx.coroutines.launch
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.core.ConnectSettings
+-import org.lineageos.capivaconnect.hub.PhoneHubContract as C
+-import org.lineageos.capivaconnect.plugin.clipboard.ClipboardPlugin
+-import org.lineageos.capivaconnect.plugin.findmyphone.FindMyPhonePlugin
+-import org.lineageos.capivaconnect.plugin.gallery.GalleryPlugin
+-import org.lineageos.capivaconnect.plugin.media.MediaPlugin
+-import org.lineageos.capivaconnect.plugin.notifications.NotificationsPlugin
+-import org.lineageos.capivaconnect.plugin.telephony.TelephonyPlugin
+-import org.lineageos.capivaconnect.service.ConnectService
+-import org.lineageos.capivaconnect.ui.MessagesActivity
+-import org.lineageos.capivaconnect.ui.SendFilesActivity
+-import org.lineageos.capivaconnect.ui.SettingsActivity
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.core.ConnectSettings
++import org.barqos.connect.pc.hub.PhoneHubContract as C
++import org.barqos.connect.pc.plugin.clipboard.ClipboardPlugin
++import org.barqos.connect.pc.plugin.findmyphone.FindMyPhonePlugin
++import org.barqos.connect.pc.plugin.gallery.GalleryPlugin
++import org.barqos.connect.pc.plugin.media.MediaPlugin
++import org.barqos.connect.pc.plugin.notifications.NotificationsPlugin
++import org.barqos.connect.pc.plugin.telephony.TelephonyPlugin
++import org.barqos.connect.pc.service.ConnectService
++import org.barqos.connect.pc.ui.MessagesActivity
++import org.barqos.connect.pc.ui.SendFilesActivity
++import org.barqos.connect.pc.ui.SettingsActivity
+ 
+ /**
+- * The phone panel's side in this app: SystemUI binds it in the person's user while CapivaConnect is
++ * The phone panel's side in this app: SystemUI binds it in the person's user while Barq Connect is
+  * on, gets the [HubState] as Bundles and sends the panel's clicks back as commands. Main thread only.
+  */
+ class PhoneHubService : Service() {
+@@ -156,6 +156,6 @@ class PhoneHubService : Service() {
+     private fun notifications() = Connect.plugins.get<NotificationsPlugin>()
+ 
+     private companion object {
+-        const val TAG = "CapivaConnect/Hub"
++        const val TAG = "BarqConnect/Hub"
+     }
+ }
+diff --git a/src/org/lineageos/capivaconnect/link/DeviceLink.kt b/src/org/barqos/connect/pc/link/DeviceLink.kt
+similarity index 96%
+rename from src/org/lineageos/capivaconnect/link/DeviceLink.kt
+rename to src/org/barqos/connect/pc/link/DeviceLink.kt
+index 6bd140c..ce90a73 100644
+--- a/src/org/lineageos/capivaconnect/link/DeviceLink.kt
++++ b/src/org/barqos/connect/pc/link/DeviceLink.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo) by Mateus Seiboth.
+-package org.lineageos.capivaconnect.link
++package org.barqos.connect.pc.link
+ 
+ import android.util.Log
+ import java.io.BufferedInputStream
+@@ -13,9 +13,9 @@ import java.util.concurrent.Executors
+ import java.util.concurrent.atomic.AtomicBoolean
+ import javax.net.ssl.SSLSocket
+ import kotlin.concurrent.thread
+-import org.lineageos.capivaconnect.protocol.Identity
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.ProtocolException
++import org.barqos.connect.pc.protocol.Identity
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.ProtocolException
+ 
+ /** Who gets what arrives on a [DeviceLink]. */
+ interface LinkListener {
+@@ -174,7 +174,7 @@ class DeviceLink(
+     }
+ 
+     companion object {
+-        private const val TAG = "CapivaConnect/Link"
++        private const val TAG = "BarqConnect/Link"
+         const val MAX_PACKET_BYTES = 32 * 1024 * 1024
+         val PAYLOAD_PORTS = 1739..1764
+         private const val ACCEPT_TIMEOUT_MS = 10_000
+diff --git a/src/org/lineageos/capivaconnect/link/LanLinkProvider.kt b/src/org/barqos/connect/pc/link/LanLinkProvider.kt
+similarity index 96%
+rename from src/org/lineageos/capivaconnect/link/LanLinkProvider.kt
+rename to src/org/barqos/connect/pc/link/LanLinkProvider.kt
+index b1fdad1..227c746 100644
+--- a/src/org/lineageos/capivaconnect/link/LanLinkProvider.kt
++++ b/src/org/barqos/connect/pc/link/LanLinkProvider.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo) by Mateus Seiboth.
+-package org.lineageos.capivaconnect.link
++package org.barqos.connect.pc.link
+ 
+ import android.content.Context
+ import android.os.SystemClock
+@@ -16,13 +16,13 @@ import java.security.cert.X509Certificate
+ import java.util.concurrent.ConcurrentHashMap
+ import javax.net.ssl.SSLSocket
+ import kotlin.concurrent.thread
+-import org.lineageos.capivaconnect.core.CertificateManager
+-import org.lineageos.capivaconnect.core.LocalDevice
+-import org.lineageos.capivaconnect.core.TrustStore
+-import org.lineageos.capivaconnect.protocol.Announcement
+-import org.lineageos.capivaconnect.protocol.Identity
+-import org.lineageos.capivaconnect.protocol.PROTOCOL_VERSION
+-import org.lineageos.capivaconnect.protocol.Packet
++import org.barqos.connect.pc.core.CertificateManager
++import org.barqos.connect.pc.core.LocalDevice
++import org.barqos.connect.pc.core.TrustStore
++import org.barqos.connect.pc.protocol.Announcement
++import org.barqos.connect.pc.protocol.Identity
++import org.barqos.connect.pc.protocol.PROTOCOL_VERSION
++import org.barqos.connect.pc.protocol.Packet
+ 
+ /** Who gets the connections once ready (TLS done and identity checked). */
+ interface LinkSink {
+@@ -281,7 +281,7 @@ class LanLinkProvider(
+     }
+ 
+     companion object {
+-        private const val TAG = "CapivaConnect/Lan"
++        private const val TAG = "BarqConnect/Lan"
+         const val UDP_PORT = 1716
+         const val MIN_PORT = 1716
+         const val MAX_PORT = 1764
+diff --git a/src/org/lineageos/capivaconnect/link/MdnsDiscovery.kt b/src/org/barqos/connect/pc/link/MdnsDiscovery.kt
+similarity index 95%
+rename from src/org/lineageos/capivaconnect/link/MdnsDiscovery.kt
+rename to src/org/barqos/connect/pc/link/MdnsDiscovery.kt
+index ad391c9..5ac5c8e 100644
+--- a/src/org/lineageos/capivaconnect/link/MdnsDiscovery.kt
++++ b/src/org/barqos/connect/pc/link/MdnsDiscovery.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo) by Mateus Seiboth.
+-package org.lineageos.capivaconnect.link
++package org.barqos.connect.pc.link
+ 
+ import android.content.Context
+ import android.net.nsd.NsdManager
+@@ -8,8 +8,8 @@ import android.net.nsd.NsdServiceInfo
+ import android.util.Log
+ import java.net.InetAddress
+ import java.util.ArrayDeque
+-import org.lineageos.capivaconnect.core.runQuietly
+-import org.lineageos.capivaconnect.protocol.PROTOCOL_VERSION
++import org.barqos.connect.pc.core.runQuietly
++import org.barqos.connect.pc.protocol.PROTOCOL_VERSION
+ 
+ /**
+  * mDNS `_kdeconnect._udp`: registers this computer (TXT `id`, `protocol`) and looks for the others.
+@@ -130,7 +130,7 @@ class MdnsDiscovery(
+     }
+ 
+     private companion object {
+-        const val TAG = "CapivaConnect/Mdns"
++        const val TAG = "BarqConnect/Mdns"
+         const val SERVICE_TYPE = "_kdeconnect._udp"
+     }
+ }
+diff --git a/src/org/lineageos/capivaconnect/link/Payload.kt b/src/org/barqos/connect/pc/link/Payload.kt
+similarity index 97%
+rename from src/org/lineageos/capivaconnect/link/Payload.kt
+rename to src/org/barqos/connect/pc/link/Payload.kt
+index aec492a..50ba500 100644
+--- a/src/org/lineageos/capivaconnect/link/Payload.kt
++++ b/src/org/barqos/connect/pc/link/Payload.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo) by Mateus Seiboth.
+-package org.lineageos.capivaconnect.link
++package org.barqos.connect.pc.link
+ 
+ import java.io.FilterInputStream
+ import java.io.InputStream
+diff --git a/src/org/lineageos/capivaconnect/link/Sockets.kt b/src/org/barqos/connect/pc/link/Sockets.kt
+similarity index 95%
+rename from src/org/lineageos/capivaconnect/link/Sockets.kt
+rename to src/org/barqos/connect/pc/link/Sockets.kt
+index 0c3da6a..a75921b 100644
+--- a/src/org/lineageos/capivaconnect/link/Sockets.kt
++++ b/src/org/barqos/connect/pc/link/Sockets.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo) by Mateus Seiboth.
+-package org.lineageos.capivaconnect.link
++package org.barqos.connect.pc.link
+ 
+ import android.os.ParcelFileDescriptor
+ import android.system.Os
+@@ -13,7 +13,7 @@ import java.io.IOException
+ import java.io.InputStream
+ import java.net.ServerSocket
+ import java.net.Socket
+-import org.lineageos.capivaconnect.core.runQuietly
++import org.barqos.connect.pc.core.runQuietly
+ 
+ class LineTooLongException : IOException("line too long")
+ 
+@@ -47,7 +47,7 @@ fun Closeable.closeQuietly() {
+ }
+ 
+ object SocketTuning {
+-    private const val TAG = "CapivaConnect/Socket"
++    private const val TAG = "BarqConnect/Socket"
+ 
+     // Linux values; not all of them are in OsConstants.
+     private const val TCP_KEEPIDLE = 4
+diff --git a/src/org/lineageos/capivaconnect/link/Tls.kt b/src/org/barqos/connect/pc/link/Tls.kt
+similarity index 92%
+rename from src/org/lineageos/capivaconnect/link/Tls.kt
+rename to src/org/barqos/connect/pc/link/Tls.kt
+index ed6471e..b5301c4 100644
+--- a/src/org/lineageos/capivaconnect/link/Tls.kt
++++ b/src/org/barqos/connect/pc/link/Tls.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo) by Mateus Seiboth.
+-package org.lineageos.capivaconnect.link
++package org.barqos.connect.pc.link
+ 
+ import java.net.Socket
+ import java.security.KeyStore
+@@ -12,7 +12,7 @@ import javax.net.ssl.KeyManagerFactory
+ import javax.net.ssl.SSLContext
+ import javax.net.ssl.SSLSocket
+ import javax.net.ssl.X509TrustManager
+-import org.lineageos.capivaconnect.core.CertificateManager
++import org.barqos.connect.pc.core.CertificateManager
+ 
+ /** Role in TLS. Who opened the TCP connection is the server; who accepted it is the client. */
+ enum class TlsRole {
+@@ -29,7 +29,7 @@ class Tls(private val certificates: CertificateManager) {
+         val keyStore =
+             KeyStore.getInstance(KeyStore.getDefaultType()).apply {
+                 load(null, null)
+-                setKeyEntry("capivaconnect", certificates.privateKey, CharArray(0), arrayOf(certificates.certificate))
++                setKeyEntry("barqconnect", certificates.privateKey, CharArray(0), arrayOf(certificates.certificate))
+             }
+         KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
+             .apply { init(keyStore, CharArray(0)) }
+diff --git a/src/org/lineageos/capivaconnect/media/PhoneMediaSessions.kt b/src/org/barqos/connect/pc/media/PhoneMediaSessions.kt
+similarity index 93%
+rename from src/org/lineageos/capivaconnect/media/PhoneMediaSessions.kt
+rename to src/org/barqos/connect/pc/media/PhoneMediaSessions.kt
+index 699d3a9..ccda2ec 100644
+--- a/src/org/lineageos/capivaconnect/media/PhoneMediaSessions.kt
++++ b/src/org/barqos/connect/pc/media/PhoneMediaSessions.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.media
++package org.barqos.connect.pc.media
+ 
+ import android.app.Notification
+ import android.app.PendingIntent
+@@ -18,13 +18,13 @@ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.Job
+ import kotlinx.coroutines.flow.combine
+ import kotlinx.coroutines.launch
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.core.NotificationChannels
+-import org.lineageos.capivaconnect.core.Notifier
+-import org.lineageos.capivaconnect.hub.PhoneMedia
+-import org.lineageos.capivaconnect.hub.PhonePlayer
+-import org.lineageos.capivaconnect.plugin.media.MediaPlugin
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.core.NotificationChannels
++import org.barqos.connect.pc.core.Notifier
++import org.barqos.connect.pc.hub.PhoneMedia
++import org.barqos.connect.pc.hub.PhonePlayer
++import org.barqos.connect.pc.plugin.media.MediaPlugin
+ 
+ /**
+  * The phone's players as media sessions of this computer, one per player: the media keys, the
+@@ -168,9 +168,9 @@ class PhoneMediaSessions(private val context: Context) {
+         private const val TAG = "phone_media"
+         private const val NOTIFICATION_ID = 1
+         const val EXTRA_PLAYER = "player"
+-        const val ACTION_PREVIOUS = "org.lineageos.capivaconnect.MEDIA_PREVIOUS"
+-        const val ACTION_PLAY_PAUSE = "org.lineageos.capivaconnect.MEDIA_PLAY_PAUSE"
+-        const val ACTION_NEXT = "org.lineageos.capivaconnect.MEDIA_NEXT"
++        const val ACTION_PREVIOUS = "org.barqos.connect.pc.MEDIA_PREVIOUS"
++        const val ACTION_PLAY_PAUSE = "org.barqos.connect.pc.MEDIA_PLAY_PAUSE"
++        const val ACTION_NEXT = "org.barqos.connect.pc.MEDIA_NEXT"
+ 
+         private val MEDIA_BUTTONS =
+             listOf(
+diff --git a/src/org/lineageos/capivaconnect/notifications/NotificationFilter.kt b/src/org/barqos/connect/pc/notifications/NotificationFilter.kt
+similarity index 96%
+rename from src/org/lineageos/capivaconnect/notifications/NotificationFilter.kt
+rename to src/org/barqos/connect/pc/notifications/NotificationFilter.kt
+index c865691..a3a5255 100644
+--- a/src/org/lineageos/capivaconnect/notifications/NotificationFilter.kt
++++ b/src/org/barqos/connect/pc/notifications/NotificationFilter.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.notifications
++package org.barqos.connect.pc.notifications
+ 
+ import android.content.Context
+ import kotlinx.coroutines.flow.MutableStateFlow
+diff --git a/src/org/lineageos/capivaconnect/notifications/PcNotificationListener.kt b/src/org/barqos/connect/pc/notifications/PcNotificationListener.kt
+similarity index 90%
+rename from src/org/lineageos/capivaconnect/notifications/PcNotificationListener.kt
+rename to src/org/barqos/connect/pc/notifications/PcNotificationListener.kt
+index 19a7465..804f193 100644
+--- a/src/org/lineageos/capivaconnect/notifications/PcNotificationListener.kt
++++ b/src/org/barqos/connect/pc/notifications/PcNotificationListener.kt
+@@ -1,16 +1,16 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Adapted from CapivaConnect for Android's (formerly Elo) EloNotificationListener by Mateus Seiboth.
+-package org.lineageos.capivaconnect.notifications
++package org.barqos.connect.pc.notifications
+ 
+ import android.app.NotificationManager
+ import android.content.ComponentName
+ import android.content.Context
+ import android.service.notification.NotificationListenerService
+ import android.service.notification.StatusBarNotification
+-import org.lineageos.capivaconnect.core.runQuietly
++import org.barqos.connect.pc.core.runQuietly
+ 
+ /**
+- * This computer's notifications, for the phone. CapivaConnect grants itself the access (platform
++ * This computer's notifications, for the phone. Barq Connect grants itself the access (platform
+  * signed, MANAGE_NOTIFICATION_LISTENERS) while it is on and the forwarding is allowed, and takes it
+  * back when either goes off.
+  */
+diff --git a/src/org/lineageos/capivaconnect/plugin/Plugin.kt b/src/org/barqos/connect/pc/plugin/Plugin.kt
+similarity index 89%
+rename from src/org/lineageos/capivaconnect/plugin/Plugin.kt
+rename to src/org/barqos/connect/pc/plugin/Plugin.kt
+index 6fccdf7..f6ab52f 100644
+--- a/src/org/lineageos/capivaconnect/plugin/Plugin.kt
++++ b/src/org/barqos/connect/pc/plugin/Plugin.kt
+@@ -1,16 +1,16 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo) by Mateus Seiboth.
+-package org.lineageos.capivaconnect.plugin
++package org.barqos.connect.pc.plugin
+ 
+ import android.content.Context
+ import kotlinx.coroutines.flow.MutableStateFlow
+ import kotlinx.coroutines.flow.StateFlow
+ import kotlinx.coroutines.flow.asStateFlow
+ import kotlinx.coroutines.flow.update
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.link.IncomingPayload
+-import org.lineageos.capivaconnect.protocol.Packet
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.link.IncomingPayload
++import org.barqos.connect.pc.protocol.Packet
+ 
+ /** The strategy for one packet type. */
+ fun interface PacketHandler {
+diff --git a/src/org/lineageos/capivaconnect/plugin/PluginHost.kt b/src/org/barqos/connect/pc/plugin/PluginHost.kt
+similarity index 64%
+rename from src/org/lineageos/capivaconnect/plugin/PluginHost.kt
+rename to src/org/barqos/connect/pc/plugin/PluginHost.kt
+index 9f1b7f9..63dc1a3 100644
+--- a/src/org/lineageos/capivaconnect/plugin/PluginHost.kt
++++ b/src/org/barqos/connect/pc/plugin/PluginHost.kt
+@@ -1,27 +1,27 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo) by Mateus Seiboth.
+-package org.lineageos.capivaconnect.plugin
++package org.barqos.connect.pc.plugin
+ 
+ import android.content.Context
+ import android.util.Log
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.link.IncomingPayload
+-import org.lineageos.capivaconnect.plugin.battery.BatteryPlugin
+-import org.lineageos.capivaconnect.plugin.clipboard.ClipboardPlugin
+-import org.lineageos.capivaconnect.plugin.connectivity.ConnectivityPlugin
+-import org.lineageos.capivaconnect.plugin.findmyphone.FindMyPhonePlugin
+-import org.lineageos.capivaconnect.plugin.gallery.GalleryPlugin
+-import org.lineageos.capivaconnect.plugin.handoff.HandoffPlugin
+-import org.lineageos.capivaconnect.plugin.media.MediaPlugin
+-import org.lineageos.capivaconnect.plugin.media.MediaSourcePlugin
+-import org.lineageos.capivaconnect.plugin.notifications.NotificationSourcePlugin
+-import org.lineageos.capivaconnect.plugin.notifications.NotificationsPlugin
+-import org.lineageos.capivaconnect.plugin.ping.PingPlugin
+-import org.lineageos.capivaconnect.plugin.remoteinput.RemoteInputPlugin
+-import org.lineageos.capivaconnect.plugin.share.SharePlugin
+-import org.lineageos.capivaconnect.plugin.sms.SmsPlugin
+-import org.lineageos.capivaconnect.plugin.telephony.TelephonyPlugin
+-import org.lineageos.capivaconnect.protocol.Packet
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.link.IncomingPayload
++import org.barqos.connect.pc.plugin.battery.BatteryPlugin
++import org.barqos.connect.pc.plugin.clipboard.ClipboardPlugin
++import org.barqos.connect.pc.plugin.connectivity.ConnectivityPlugin
++import org.barqos.connect.pc.plugin.findmyphone.FindMyPhonePlugin
++import org.barqos.connect.pc.plugin.gallery.GalleryPlugin
++import org.barqos.connect.pc.plugin.handoff.HandoffPlugin
++import org.barqos.connect.pc.plugin.media.MediaPlugin
++import org.barqos.connect.pc.plugin.media.MediaSourcePlugin
++import org.barqos.connect.pc.plugin.notifications.NotificationSourcePlugin
++import org.barqos.connect.pc.plugin.notifications.NotificationsPlugin
++import org.barqos.connect.pc.plugin.ping.PingPlugin
++import org.barqos.connect.pc.plugin.remoteinput.RemoteInputPlugin
++import org.barqos.connect.pc.plugin.share.SharePlugin
++import org.barqos.connect.pc.plugin.sms.SmsPlugin
++import org.barqos.connect.pc.plugin.telephony.TelephonyPlugin
++import org.barqos.connect.pc.protocol.Packet
+ 
+ /** Builds every plugin of the computer's side. */
+ object PluginFactory {
+@@ -77,6 +77,6 @@ class PluginHost(private val context: Context, val all: List<Plugin>) {
+     }
+ 
+     private companion object {
+-        const val TAG = "CapivaConnect/Plugins"
++        const val TAG = "BarqConnect/Plugins"
+     }
+ }
+diff --git a/src/org/lineageos/capivaconnect/plugin/battery/BatteryPlugin.kt b/src/org/barqos/connect/pc/plugin/battery/BatteryPlugin.kt
+similarity index 84%
+rename from src/org/lineageos/capivaconnect/plugin/battery/BatteryPlugin.kt
+rename to src/org/barqos/connect/pc/plugin/battery/BatteryPlugin.kt
+index 9204c8c..d242572 100644
+--- a/src/org/lineageos/capivaconnect/plugin/battery/BatteryPlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/battery/BatteryPlugin.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.plugin.battery
++package org.barqos.connect.pc.plugin.battery
+ 
+ import android.app.Notification
+ import android.content.BroadcastReceiver
+@@ -7,18 +7,18 @@ import android.content.Context
+ import android.content.Intent
+ import android.content.IntentFilter
+ import android.os.BatteryManager
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.core.NotificationChannels
+-import org.lineageos.capivaconnect.core.Notifier
+-import org.lineageos.capivaconnect.core.runQuietly
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.hub.BatteryStatus
+-import org.lineageos.capivaconnect.plugin.DeviceStates
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.plugin.sendToAll
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.core.NotificationChannels
++import org.barqos.connect.pc.core.Notifier
++import org.barqos.connect.pc.core.runQuietly
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.hub.BatteryStatus
++import org.barqos.connect.pc.plugin.DeviceStates
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.plugin.sendToAll
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
+ 
+ /** Shows the phone's battery and, on a laptop, sends this computer's to the phone. */
+ class BatteryPlugin(private val context: Context) : Plugin() {
+diff --git a/src/org/lineageos/capivaconnect/plugin/clipboard/ClipboardPlugin.kt b/src/org/barqos/connect/pc/plugin/clipboard/ClipboardPlugin.kt
+similarity index 91%
+rename from src/org/lineageos/capivaconnect/plugin/clipboard/ClipboardPlugin.kt
+rename to src/org/barqos/connect/pc/plugin/clipboard/ClipboardPlugin.kt
+index f3a098d..d054344 100644
+--- a/src/org/lineageos/capivaconnect/plugin/clipboard/ClipboardPlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/clipboard/ClipboardPlugin.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Adapted from CapivaConnect for Android's (formerly Elo) ClipboardPlugin by Mateus Seiboth.
+-package org.lineageos.capivaconnect.plugin.clipboard
++package org.barqos.connect.pc.plugin.clipboard
+ 
+ import android.content.ClipData
+ import android.content.ClipboardManager
+@@ -12,17 +12,17 @@ import android.provider.OpenableColumns
+ import androidx.core.content.FileProvider
+ import java.io.File
+ import kotlinx.coroutines.launch
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.link.OutgoingPayload
+-import org.lineageos.capivaconnect.plugin.devicesAccepting
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.link.IncomingPayload
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.plugin.sendToAll
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.link.OutgoingPayload
++import org.barqos.connect.pc.plugin.devicesAccepting
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.link.IncomingPayload
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.plugin.sendToAll
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
+ 
+ /**
+  * One clipboard for both devices. Text copied here goes to the phone at once (this app may read
+diff --git a/src/org/lineageos/capivaconnect/plugin/connectivity/ConnectivityPlugin.kt b/src/org/barqos/connect/pc/plugin/connectivity/ConnectivityPlugin.kt
+similarity index 73%
+rename from src/org/lineageos/capivaconnect/plugin/connectivity/ConnectivityPlugin.kt
+rename to src/org/barqos/connect/pc/plugin/connectivity/ConnectivityPlugin.kt
+index 0f9eb25..1cbd703 100644
+--- a/src/org/lineageos/capivaconnect/plugin/connectivity/ConnectivityPlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/connectivity/ConnectivityPlugin.kt
+@@ -1,17 +1,17 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.plugin.connectivity
++package org.barqos.connect.pc.plugin.connectivity
+ 
+ import org.json.JSONObject
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.hub.SignalStatus
+-import org.lineageos.capivaconnect.plugin.DeviceStates
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
+-import org.lineageos.capivaconnect.protocol.entries
+-import org.lineageos.capivaconnect.protocol.longOf
+-import org.lineageos.capivaconnect.protocol.stringOf
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.hub.SignalStatus
++import org.barqos.connect.pc.plugin.DeviceStates
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
++import org.barqos.connect.pc.protocol.entries
++import org.barqos.connect.pc.protocol.longOf
++import org.barqos.connect.pc.protocol.stringOf
+ 
+ /**
+  * The phone's mobile signal (`connectivity_report`): `signalStrengths` has one entry per SIM, each
+diff --git a/src/org/lineageos/capivaconnect/plugin/findmyphone/FindMyPhonePlugin.kt b/src/org/barqos/connect/pc/plugin/findmyphone/FindMyPhonePlugin.kt
+similarity index 85%
+rename from src/org/lineageos/capivaconnect/plugin/findmyphone/FindMyPhonePlugin.kt
+rename to src/org/barqos/connect/pc/plugin/findmyphone/FindMyPhonePlugin.kt
+index 53b3646..bdf632e 100644
+--- a/src/org/lineageos/capivaconnect/plugin/findmyphone/FindMyPhonePlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/findmyphone/FindMyPhonePlugin.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.plugin.findmyphone
++package org.barqos.connect.pc.plugin.findmyphone
+ 
+ import android.app.Notification
+ import android.content.BroadcastReceiver
+@@ -10,15 +10,15 @@ import android.media.Ringtone
+ import android.media.RingtoneManager
+ import android.os.Handler
+ import android.os.Looper
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.core.NotificationChannels
+-import org.lineageos.capivaconnect.core.Notifier
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.core.NotificationChannels
++import org.barqos.connect.pc.core.Notifier
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
+ 
+ /** "Find my phone" both ways: this computer rings the phone, and the phone can ring this computer. */
+ class FindMyPhonePlugin(private val context: Context) : Plugin() {
+diff --git a/src/org/lineageos/capivaconnect/plugin/gallery/GalleryPlugin.kt b/src/org/barqos/connect/pc/plugin/gallery/GalleryPlugin.kt
+similarity index 85%
+rename from src/org/lineageos/capivaconnect/plugin/gallery/GalleryPlugin.kt
+rename to src/org/barqos/connect/pc/plugin/gallery/GalleryPlugin.kt
+index e66922e..7af739c 100644
+--- a/src/org/lineageos/capivaconnect/plugin/gallery/GalleryPlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/gallery/GalleryPlugin.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Adapted from CapivaConnect for Android's (formerly Elo) GalleryBrowserPlugin by Mateus Seiboth.
+-package org.lineageos.capivaconnect.plugin.gallery
++package org.barqos.connect.pc.plugin.gallery
+ 
+ import android.app.Notification
+ import android.content.Context
+@@ -9,26 +9,26 @@ import android.net.Uri
+ import java.util.concurrent.ConcurrentHashMap
+ import kotlinx.coroutines.launch
+ import org.json.JSONObject
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.core.Downloads
+-import org.lineageos.capivaconnect.core.NotificationChannels
+-import org.lineageos.capivaconnect.core.Notifier
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.hub.Images
+-import org.lineageos.capivaconnect.hub.PhonePhoto
+-import org.lineageos.capivaconnect.link.IncomingPayload
+-import org.lineageos.capivaconnect.plugin.DeviceStates
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
+-import org.lineageos.capivaconnect.protocol.longOf
+-import org.lineageos.capivaconnect.protocol.stringOf
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.core.Downloads
++import org.barqos.connect.pc.core.NotificationChannels
++import org.barqos.connect.pc.core.Notifier
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.hub.Images
++import org.barqos.connect.pc.hub.PhonePhoto
++import org.barqos.connect.pc.link.IncomingPayload
++import org.barqos.connect.pc.plugin.DeviceStates
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
++import org.barqos.connect.pc.protocol.longOf
++import org.barqos.connect.pc.protocol.stringOf
+ 
+ /**
+  * The phone's latest photos (`elo.gallery`): the newest items with thumbnails for the phone panel,
+- * and the full file on demand, saved in Downloads/CapivaConnect and opened in the viewer.
++ * and the full file on demand, saved in Downloads/Barq Connect and opened in the viewer.
+  */
+ class GalleryPlugin(private val context: Context) : Plugin() {
+     override val key = "gallery"
+diff --git a/src/org/lineageos/capivaconnect/plugin/handoff/HandoffPlugin.kt b/src/org/barqos/connect/pc/plugin/handoff/HandoffPlugin.kt
+similarity index 74%
+rename from src/org/lineageos/capivaconnect/plugin/handoff/HandoffPlugin.kt
+rename to src/org/barqos/connect/pc/plugin/handoff/HandoffPlugin.kt
+index 5ae19d2..687cffa 100644
+--- a/src/org/lineageos/capivaconnect/plugin/handoff/HandoffPlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/handoff/HandoffPlugin.kt
+@@ -1,20 +1,20 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.plugin.handoff
++package org.barqos.connect.pc.plugin.handoff
+ 
+ import android.app.Notification
+ import android.content.Context
+ import android.content.Intent
+ import android.net.Uri
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.core.NotificationChannels
+-import org.lineageos.capivaconnect.core.Notifier
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.hub.LinkInfo
+-import org.lineageos.capivaconnect.hub.RecentLinks
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.core.NotificationChannels
++import org.barqos.connect.pc.core.Notifier
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.hub.LinkInfo
++import org.barqos.connect.pc.hub.RecentLinks
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
+ 
+ /**
+  * Handoff (`elo.handoff`): the phone suggests continuing here. It only suggests: the link shows as
+diff --git a/src/org/lineageos/capivaconnect/plugin/media/MediaPlugin.kt b/src/org/barqos/connect/pc/plugin/media/MediaPlugin.kt
+similarity index 89%
+rename from src/org/lineageos/capivaconnect/plugin/media/MediaPlugin.kt
+rename to src/org/barqos/connect/pc/plugin/media/MediaPlugin.kt
+index ae2ea41..cfcc889 100644
+--- a/src/org/lineageos/capivaconnect/plugin/media/MediaPlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/media/MediaPlugin.kt
+@@ -1,22 +1,22 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Adapted from CapivaConnect for Android's (formerly Elo) MprisRemotePlugin by Mateus Seiboth.
+-package org.lineageos.capivaconnect.plugin.media
++package org.barqos.connect.pc.plugin.media
+ 
+ import android.graphics.Bitmap
+ import android.os.SystemClock
+ import kotlinx.coroutines.launch
+ import org.json.JSONObject
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.hub.Images
+-import org.lineageos.capivaconnect.hub.PhoneMedia
+-import org.lineageos.capivaconnect.hub.PhonePlayer
+-import org.lineageos.capivaconnect.link.IncomingPayload
+-import org.lineageos.capivaconnect.plugin.DeviceStates
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.hub.Images
++import org.barqos.connect.pc.hub.PhoneMedia
++import org.barqos.connect.pc.hub.PhonePlayer
++import org.barqos.connect.pc.link.IncomingPayload
++import org.barqos.connect.pc.plugin.DeviceStates
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
+ 
+ /** Controls the phone's media players (`mpris`), with their covers, from the phone panel. */
+ class MediaPlugin : Plugin() {
+diff --git a/src/org/lineageos/capivaconnect/plugin/media/MediaSourcePlugin.kt b/src/org/barqos/connect/pc/plugin/media/MediaSourcePlugin.kt
+similarity index 93%
+rename from src/org/lineageos/capivaconnect/plugin/media/MediaSourcePlugin.kt
+rename to src/org/barqos/connect/pc/plugin/media/MediaSourcePlugin.kt
+index 9342f02..4516ac3 100644
+--- a/src/org/lineageos/capivaconnect/plugin/media/MediaSourcePlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/media/MediaSourcePlugin.kt
+@@ -1,7 +1,7 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android's (formerly Elo) MprisReceiverPlugin by Mateus Seiboth: here the
+ // computer's media sessions are what the phone controls.
+-package org.lineageos.capivaconnect.plugin.media
++package org.barqos.connect.pc.plugin.media
+ 
+ import android.content.Context
+ import android.graphics.Bitmap
+@@ -15,15 +15,15 @@ import android.os.Looper
+ import android.os.SystemClock
+ import java.io.ByteArrayOutputStream
+ import java.util.concurrent.ConcurrentHashMap
+-import org.lineageos.capivaconnect.core.runQuietly
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.link.OutgoingPayload
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.plugin.devicesAccepting
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
+-import org.lineageos.capivaconnect.protocol.jsonArrayOf
++import org.barqos.connect.pc.core.runQuietly
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.link.OutgoingPayload
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.plugin.devicesAccepting
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
++import org.barqos.connect.pc.protocol.jsonArrayOf
+ 
+ /** An app of this computer that plays, as the phone sees it. */
+ private class LocalPlayer(val name: String, val controller: MediaController, onChange: (LocalPlayer) -> Unit) {
+@@ -51,7 +51,7 @@ private class LocalPlayer(val name: String, val controller: MediaController, onC
+             val track =
+                 listOf(MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_ARTIST, MediaMetadata.METADATA_KEY_ALBUM)
+                     .joinToString("|") { metadata?.getString(it).orEmpty() }
+-            return "file:///capivaconnect-album-art/${Integer.toHexString(track.hashCode())}-${bitmap.width}x${bitmap.height}.jpg"
++            return "file:///barqconnect-album-art/${Integer.toHexString(track.hashCode())}-${bitmap.width}x${bitmap.height}.jpg"
+         }
+ 
+     fun has(action: Long): Boolean = (controller.playbackState?.actions ?: 0L) and action != 0L
+@@ -60,7 +60,7 @@ private class LocalPlayer(val name: String, val controller: MediaController, onC
+ /**
+  * The media of this computer on the phone (`mpris` as the source): the phone lists the players,
+  * shows what plays with its cover and plays, pauses, skips and seeks. The sessions come from
+- * MediaSessionManager (MEDIA_CONTENT_CONTROL, platform signed); CapivaConnect's own sessions, the
++ * MediaSessionManager (MEDIA_CONTENT_CONTROL, platform signed); Barq Connect's own sessions, the
+  * phone's players, are left out so nothing goes back to where it came from.
+  */
+ class MediaSourcePlugin(private val context: Context) : Plugin() {
+diff --git a/src/org/lineageos/capivaconnect/plugin/notifications/NotificationSourcePlugin.kt b/src/org/barqos/connect/pc/plugin/notifications/NotificationSourcePlugin.kt
+similarity index 92%
+rename from src/org/lineageos/capivaconnect/plugin/notifications/NotificationSourcePlugin.kt
+rename to src/org/barqos/connect/pc/plugin/notifications/NotificationSourcePlugin.kt
+index 451edb5..ba53fe6 100644
+--- a/src/org/lineageos/capivaconnect/plugin/notifications/NotificationSourcePlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/notifications/NotificationSourcePlugin.kt
+@@ -1,7 +1,7 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android's (formerly Elo) NotificationsPlugin by Mateus Seiboth: here this
+ // computer's notifications go to the phone.
+-package org.lineageos.capivaconnect.plugin.notifications
++package org.barqos.connect.pc.plugin.notifications
+ 
+ import android.app.Notification
+ import android.app.PendingIntent
+@@ -21,17 +21,17 @@ import java.util.UUID
+ import java.util.concurrent.ConcurrentHashMap
+ import org.json.JSONArray
+ import org.json.JSONObject
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.core.runQuietly
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.link.OutgoingPayload
+-import org.lineageos.capivaconnect.notifications.PcNotificationListener
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.plugin.devicesAccepting
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
+-import org.lineageos.capivaconnect.protocol.jsonArrayOf
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.core.runQuietly
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.link.OutgoingPayload
++import org.barqos.connect.pc.notifications.PcNotificationListener
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.plugin.devicesAccepting
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
++import org.barqos.connect.pc.protocol.jsonArrayOf
+ 
+ /** A pending reply of a notification that takes text. */
+ private class Repliable(val intent: PendingIntent, val inputs: List<RemoteInput>)
+@@ -39,7 +39,7 @@ private class Repliable(val intent: PendingIntent, val inputs: List<RemoteInput>
+ /**
+  * This computer's notifications on the phone, with their actions, the reply and dismissal both
+  * ways. The phone app shows them only when its "PC notifications" function is on; here the
+- * [org.lineageos.capivaconnect.notifications.NotificationFilter] picks the apps.
++ * [org.barqos.connect.pc.notifications.NotificationFilter] picks the apps.
+  */
+ class NotificationSourcePlugin(private val context: Context) : Plugin(), PcNotificationListener.Sink {
+     override val key = "notification_source"
+@@ -223,7 +223,7 @@ class NotificationSourcePlugin(private val context: Context) : Plugin(), PcNotif
+     }
+ 
+     private companion object {
+-        const val TAG = "CapivaConnect/PcNotifications"
++        const val TAG = "BarqConnect/PcNotifications"
+         const val ICON_SIZE = 96
+     }
+ }
+diff --git a/src/org/lineageos/capivaconnect/plugin/notifications/NotificationsPlugin.kt b/src/org/barqos/connect/pc/plugin/notifications/NotificationsPlugin.kt
+similarity index 89%
+rename from src/org/lineageos/capivaconnect/plugin/notifications/NotificationsPlugin.kt
+rename to src/org/barqos/connect/pc/plugin/notifications/NotificationsPlugin.kt
+index 8deade4..8b52007 100644
+--- a/src/org/lineageos/capivaconnect/plugin/notifications/NotificationsPlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/notifications/NotificationsPlugin.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Adapted from CapivaConnect for Android's (formerly Elo) PcNotificationsPlugin by Mateus Seiboth.
+-package org.lineageos.capivaconnect.plugin.notifications
++package org.barqos.connect.pc.plugin.notifications
+ 
+ import android.app.Notification
+ import android.app.RemoteInput
+@@ -13,19 +13,19 @@ import android.graphics.drawable.Icon
+ import android.util.LruCache
+ import kotlinx.coroutines.launch
+ import org.json.JSONObject
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.core.NotificationChannels
+-import org.lineageos.capivaconnect.core.Notifier
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.hub.Images
+-import org.lineageos.capivaconnect.hub.PhoneNotification
+-import org.lineageos.capivaconnect.link.IncomingPayload
+-import org.lineageos.capivaconnect.plugin.DeviceStates
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.core.NotificationChannels
++import org.barqos.connect.pc.core.Notifier
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.hub.Images
++import org.barqos.connect.pc.hub.PhoneNotification
++import org.barqos.connect.pc.link.IncomingPayload
++import org.barqos.connect.pc.plugin.DeviceStates
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
+ 
+ /**
+  * The phone's notifications on the computer: kept for the phone panel and posted as notifications
+@@ -177,9 +177,9 @@ class NotificationActionReceiver : BroadcastReceiver() {
+         private const val EXTRA_ID = "id"
+         private const val EXTRA_ACTION = "action"
+         private const val EXTRA_REPLY_ID = "replyId"
+-        private const val ACTION_DISMISS = "org.lineageos.capivaconnect.NOTIFICATION_DISMISS"
+-        private const val ACTION_INVOKE = "org.lineageos.capivaconnect.NOTIFICATION_ACTION"
+-        private const val ACTION_REPLY = "org.lineageos.capivaconnect.NOTIFICATION_REPLY"
++        private const val ACTION_DISMISS = "org.barqos.connect.pc.NOTIFICATION_DISMISS"
++        private const val ACTION_INVOKE = "org.barqos.connect.pc.NOTIFICATION_ACTION"
++        private const val ACTION_REPLY = "org.barqos.connect.pc.NOTIFICATION_REPLY"
+ 
+         private fun base(context: Context, action: String, deviceId: String, id: String) =
+             Intent(context, NotificationActionReceiver::class.java).setAction(action).putExtra(EXTRA_DEVICE, deviceId).putExtra(EXTRA_ID, id)
+diff --git a/src/org/lineageos/capivaconnect/plugin/ping/PingPlugin.kt b/src/org/barqos/connect/pc/plugin/ping/PingPlugin.kt
+similarity index 66%
+rename from src/org/lineageos/capivaconnect/plugin/ping/PingPlugin.kt
+rename to src/org/barqos/connect/pc/plugin/ping/PingPlugin.kt
+index 6f9bb3b..e3491a6 100644
+--- a/src/org/lineageos/capivaconnect/plugin/ping/PingPlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/ping/PingPlugin.kt
+@@ -1,16 +1,16 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.plugin.ping
++package org.barqos.connect.pc.plugin.ping
+ 
+ import android.app.Notification
+ import android.content.Context
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.core.NotificationChannels
+-import org.lineageos.capivaconnect.core.Notifier
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.core.NotificationChannels
++import org.barqos.connect.pc.core.Notifier
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
+ 
+ /** A ping from the phone shows as a notification. */
+ class PingPlugin(private val context: Context) : Plugin() {
+diff --git a/src/org/lineageos/capivaconnect/plugin/remoteinput/RemoteInput.kt b/src/org/barqos/connect/pc/plugin/remoteinput/RemoteInput.kt
+similarity index 98%
+rename from src/org/lineageos/capivaconnect/plugin/remoteinput/RemoteInput.kt
+rename to src/org/barqos/connect/pc/plugin/remoteinput/RemoteInput.kt
+index 5939790..7ee9e96 100644
+--- a/src/org/lineageos/capivaconnect/plugin/remoteinput/RemoteInput.kt
++++ b/src/org/barqos/connect/pc/plugin/remoteinput/RemoteInput.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.plugin.remoteinput
++package org.barqos.connect.pc.plugin.remoteinput
+ 
+ import android.content.Context
+ import android.graphics.Point
+@@ -9,7 +9,7 @@ import android.view.InputEvent
+ import android.view.KeyCharacterMap
+ import android.view.KeyEvent
+ import android.view.MotionEvent
+-import org.lineageos.capivaconnect.protocol.Packet
++import org.barqos.connect.pc.protocol.Packet
+ 
+ /** Where the events of [RemoteInput] go; tests have their own. */
+ interface InputSink {
+diff --git a/src/org/lineageos/capivaconnect/plugin/remoteinput/RemoteInputPlugin.kt b/src/org/barqos/connect/pc/plugin/remoteinput/RemoteInputPlugin.kt
+similarity index 82%
+rename from src/org/lineageos/capivaconnect/plugin/remoteinput/RemoteInputPlugin.kt
+rename to src/org/barqos/connect/pc/plugin/remoteinput/RemoteInputPlugin.kt
+index ac1a9d4..8bb180d 100644
+--- a/src/org/lineageos/capivaconnect/plugin/remoteinput/RemoteInputPlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/remoteinput/RemoteInputPlugin.kt
+@@ -1,16 +1,16 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.plugin.remoteinput
++package org.barqos.connect.pc.plugin.remoteinput
+ 
+ import android.content.Context
+ import android.os.Handler
+ import android.os.Looper
+-import org.lineageos.capivaconnect.core.RemoteInputSettings
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.plugin.devicesAccepting
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
++import org.barqos.connect.pc.core.RemoteInputSettings
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.plugin.devicesAccepting
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
+ 
+ /**
+  * The phone as this computer's touchpad and keyboard: KDE Connect's mousepad packets become input events.
+diff --git a/src/org/lineageos/capivaconnect/plugin/remoteinput/SystemInputSink.kt b/src/org/barqos/connect/pc/plugin/remoteinput/SystemInputSink.kt
+similarity index 97%
+rename from src/org/lineageos/capivaconnect/plugin/remoteinput/SystemInputSink.kt
+rename to src/org/barqos/connect/pc/plugin/remoteinput/SystemInputSink.kt
+index f3656a1..aaf3691 100644
+--- a/src/org/lineageos/capivaconnect/plugin/remoteinput/SystemInputSink.kt
++++ b/src/org/barqos/connect/pc/plugin/remoteinput/SystemInputSink.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.plugin.remoteinput
++package org.barqos.connect.pc.plugin.remoteinput
+ 
+ import android.content.ClipData
+ import android.content.ClipDescription
+@@ -22,7 +22,7 @@ import android.view.KeyCharacterMap
+ import android.view.KeyEvent
+ import android.view.WindowManager
+ import android.widget.ImageView
+-import org.lineageos.capivaconnect.R
++import org.barqos.connect.pc.R
+ 
+ /** The real thing: events through InputManager (INJECT_EVENTS) and an arrow drawn over everything. */
+ class SystemInputSink(private val context: Context) : InputSink {
+@@ -101,7 +101,7 @@ class SystemInputSink(private val context: Context) : InputSink {
+     }
+ 
+     private companion object {
+-        const val TAG = "CapivaConnect/Input"
++        const val TAG = "BarqConnect/Input"
+         const val HIDE_AFTER_MS = 4_000L
+         /** The app reads the clipboard a moment after Ctrl+V. */
+         const val RESTORE_AFTER_MS = 1_500L
+diff --git a/src/org/lineageos/capivaconnect/plugin/share/SharePlugin.kt b/src/org/barqos/connect/pc/plugin/share/SharePlugin.kt
+similarity index 91%
+rename from src/org/lineageos/capivaconnect/plugin/share/SharePlugin.kt
+rename to src/org/barqos/connect/pc/plugin/share/SharePlugin.kt
+index a174bad..1ef79ea 100644
+--- a/src/org/lineageos/capivaconnect/plugin/share/SharePlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/share/SharePlugin.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Adapted from CapivaConnect for Android's (formerly Elo) SharePlugin and FileSender by Mateus Seiboth.
+-package org.lineageos.capivaconnect.plugin.share
++package org.barqos.connect.pc.plugin.share
+ 
+ import android.app.Notification
+ import android.content.ClipData
+@@ -16,27 +16,27 @@ import java.io.IOException
+ import java.io.InputStream
+ import kotlinx.coroutines.CompletableDeferred
+ import kotlinx.coroutines.launch
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.core.Downloads
+-import org.lineageos.capivaconnect.core.NotificationChannels
+-import org.lineageos.capivaconnect.core.Notifier
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.hub.LinkInfo
+-import org.lineageos.capivaconnect.hub.RecentLinks
+-import org.lineageos.capivaconnect.link.IncomingPayload
+-import org.lineageos.capivaconnect.link.OutgoingPayload
+-import org.lineageos.capivaconnect.link.PayloadListener
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.core.Downloads
++import org.barqos.connect.pc.core.NotificationChannels
++import org.barqos.connect.pc.core.Notifier
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.hub.LinkInfo
++import org.barqos.connect.pc.hub.RecentLinks
++import org.barqos.connect.pc.link.IncomingPayload
++import org.barqos.connect.pc.link.OutgoingPayload
++import org.barqos.connect.pc.link.PayloadListener
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
+ 
+ /** A file ready to send: its stream is opened while the permission to read it lasts. */
+ private class PendingFile(val name: String, val size: Long, val input: InputStream)
+ 
+ /**
+- * Files, links and text both ways. From the phone: files land in Downloads/CapivaConnect, a link
++ * Files, links and text both ways. From the phone: files land in Downloads/Barq Connect, a link
+  * opens in the browser of this computer ("open on PC") and text goes to the clipboard.
+  */
+ class SharePlugin(private val context: Context) : Plugin() {
+diff --git a/src/org/lineageos/capivaconnect/plugin/share/Transfer.kt b/src/org/barqos/connect/pc/plugin/share/Transfer.kt
+similarity index 97%
+rename from src/org/lineageos/capivaconnect/plugin/share/Transfer.kt
+rename to src/org/barqos/connect/pc/plugin/share/Transfer.kt
+index 02c36f5..be8f32a 100644
+--- a/src/org/lineageos/capivaconnect/plugin/share/Transfer.kt
++++ b/src/org/barqos/connect/pc/plugin/share/Transfer.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.plugin.share
++package org.barqos.connect.pc.plugin.share
+ 
+ import android.app.Notification
+ import android.content.BroadcastReceiver
+@@ -13,9 +13,9 @@ import java.net.ConnectException
+ import java.net.SocketTimeoutException
+ import java.util.concurrent.ConcurrentHashMap
+ import java.util.concurrent.atomic.AtomicBoolean
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.core.NotificationChannels
+-import org.lineageos.capivaconnect.core.Notifier
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.core.NotificationChannels
++import org.barqos.connect.pc.core.Notifier
+ 
+ /** The transfers in progress, by notification id, so the Cancel action finds its transfer. */
+ object Transfers {
+diff --git a/src/org/lineageos/capivaconnect/plugin/sms/SmsPlugin.kt b/src/org/barqos/connect/pc/plugin/sms/SmsPlugin.kt
+similarity index 89%
+rename from src/org/lineageos/capivaconnect/plugin/sms/SmsPlugin.kt
+rename to src/org/barqos/connect/pc/plugin/sms/SmsPlugin.kt
+index ff4a3b3..c7ec0aa 100644
+--- a/src/org/lineageos/capivaconnect/plugin/sms/SmsPlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/sms/SmsPlugin.kt
+@@ -1,18 +1,18 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.plugin.sms
++package org.barqos.connect.pc.plugin.sms
+ 
+ import org.json.JSONArray
+ import org.json.JSONObject
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.plugin.DeviceStates
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
+-import org.lineageos.capivaconnect.protocol.longOf
+-import org.lineageos.capivaconnect.protocol.objectsOf
+-import org.lineageos.capivaconnect.protocol.stringOf
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.plugin.DeviceStates
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
++import org.barqos.connect.pc.protocol.longOf
++import org.barqos.connect.pc.protocol.objectsOf
++import org.barqos.connect.pc.protocol.stringOf
+ 
+ /** One SMS or MMS of the phone. [isSent] when the phone sent it (Telephony's type 2). */
+ data class SmsMessage(
+diff --git a/src/org/lineageos/capivaconnect/plugin/telephony/TelephonyPlugin.kt b/src/org/barqos/connect/pc/plugin/telephony/TelephonyPlugin.kt
+similarity index 88%
+rename from src/org/lineageos/capivaconnect/plugin/telephony/TelephonyPlugin.kt
+rename to src/org/barqos/connect/pc/plugin/telephony/TelephonyPlugin.kt
+index 4911247..565bab9 100644
+--- a/src/org/lineageos/capivaconnect/plugin/telephony/TelephonyPlugin.kt
++++ b/src/org/barqos/connect/pc/plugin/telephony/TelephonyPlugin.kt
+@@ -1,21 +1,21 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.plugin.telephony
++package org.barqos.connect.pc.plugin.telephony
+ 
+ import android.app.Notification
+ import android.content.BroadcastReceiver
+ import android.content.Context
+ import android.content.Intent
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.core.NotificationChannels
+-import org.lineageos.capivaconnect.core.Notifier
+-import org.lineageos.capivaconnect.device.Device
+-import org.lineageos.capivaconnect.hub.PhoneCall
+-import org.lineageos.capivaconnect.plugin.DeviceStates
+-import org.lineageos.capivaconnect.plugin.PacketHandler
+-import org.lineageos.capivaconnect.plugin.Plugin
+-import org.lineageos.capivaconnect.protocol.Packet
+-import org.lineageos.capivaconnect.protocol.PacketTypes
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.core.NotificationChannels
++import org.barqos.connect.pc.core.Notifier
++import org.barqos.connect.pc.device.Device
++import org.barqos.connect.pc.hub.PhoneCall
++import org.barqos.connect.pc.plugin.DeviceStates
++import org.barqos.connect.pc.plugin.PacketHandler
++import org.barqos.connect.pc.plugin.Plugin
++import org.barqos.connect.pc.protocol.Packet
++import org.barqos.connect.pc.protocol.PacketTypes
+ 
+ /**
+  * Calls on the phone, read only: a ringing call shows with silence, answer and decline (the phone
+@@ -119,7 +119,7 @@ class CallActionReceiver : BroadcastReceiver() {
+         private const val EXTRA_ACTION = "action"
+ 
+         fun intent(context: Context, deviceId: String, action: String): Intent =
+-            Intent(context, CallActionReceiver::class.java).setAction("org.lineageos.capivaconnect.CALL_$action")
++            Intent(context, CallActionReceiver::class.java).setAction("org.barqos.connect.pc.CALL_$action")
+                 .putExtra(EXTRA_DEVICE, deviceId)
+                 .putExtra(EXTRA_ACTION, action)
+     }
+diff --git a/src/org/lineageos/capivaconnect/protocol/Identity.kt b/src/org/barqos/connect/pc/protocol/Identity.kt
+similarity index 99%
+rename from src/org/lineageos/capivaconnect/protocol/Identity.kt
+rename to src/org/barqos/connect/pc/protocol/Identity.kt
+index f0dda71..ec81b59 100644
+--- a/src/org/lineageos/capivaconnect/protocol/Identity.kt
++++ b/src/org/barqos/connect/pc/protocol/Identity.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo), protocol module, by Mateus Seiboth.
+-package org.lineageos.capivaconnect.protocol
++package org.barqos.connect.pc.protocol
+ 
+ import java.util.UUID
+ 
+diff --git a/src/org/lineageos/capivaconnect/protocol/Packet.kt b/src/org/barqos/connect/pc/protocol/Packet.kt
+similarity index 98%
+rename from src/org/lineageos/capivaconnect/protocol/Packet.kt
+rename to src/org/barqos/connect/pc/protocol/Packet.kt
+index e92ba50..1104874 100644
+--- a/src/org/lineageos/capivaconnect/protocol/Packet.kt
++++ b/src/org/barqos/connect/pc/protocol/Packet.kt
+@@ -1,7 +1,7 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo), protocol module, by Mateus Seiboth:
+ // kotlinx.serialization replaced by org.json, which the platform already has.
+-package org.lineageos.capivaconnect.protocol
++package org.barqos.connect.pc.protocol
+ 
+ import org.json.JSONArray
+ import org.json.JSONException
+diff --git a/src/org/lineageos/capivaconnect/protocol/PacketTypes.kt b/src/org/barqos/connect/pc/protocol/PacketTypes.kt
+similarity index 94%
+rename from src/org/lineageos/capivaconnect/protocol/PacketTypes.kt
+rename to src/org/barqos/connect/pc/protocol/PacketTypes.kt
+index 68270e8..89a7bae 100644
+--- a/src/org/lineageos/capivaconnect/protocol/PacketTypes.kt
++++ b/src/org/barqos/connect/pc/protocol/PacketTypes.kt
+@@ -1,10 +1,10 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo), protocol module, by Mateus Seiboth.
+-package org.lineageos.capivaconnect.protocol
++package org.barqos.connect.pc.protocol
+ 
+ /**
+  * Packet types this computer uses. The base is KDE Connect v8; `ELO_*` are the phone app's
+- * extensions (protocol/README.md of the CapivaConnect repository), whose wire names keep "elo".
++ * extensions (protocol/README.md of the phone app's repository), whose wire names keep "elo".
+  */
+ object PacketTypes {
+     const val IDENTITY = "kdeconnect.identity"
+diff --git a/src/org/lineageos/capivaconnect/protocol/Pairing.kt b/src/org/barqos/connect/pc/protocol/Pairing.kt
+similarity index 99%
+rename from src/org/lineageos/capivaconnect/protocol/Pairing.kt
+rename to src/org/barqos/connect/pc/protocol/Pairing.kt
+index 0edabc7..77ffc5f 100644
+--- a/src/org/lineageos/capivaconnect/protocol/Pairing.kt
++++ b/src/org/barqos/connect/pc/protocol/Pairing.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Ported from CapivaConnect for Android (formerly Elo), protocol module, by Mateus Seiboth.
+-package org.lineageos.capivaconnect.protocol
++package org.barqos.connect.pc.protocol
+ 
+ import java.security.MessageDigest
+ import kotlin.math.abs
+diff --git a/src/org/lineageos/capivaconnect/service/ConnectService.kt b/src/org/barqos/connect/pc/service/ConnectService.kt
+similarity index 90%
+rename from src/org/lineageos/capivaconnect/service/ConnectService.kt
+rename to src/org/barqos/connect/pc/service/ConnectService.kt
+index 2e22289..d9f7514 100644
+--- a/src/org/lineageos/capivaconnect/service/ConnectService.kt
++++ b/src/org/barqos/connect/pc/service/ConnectService.kt
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ // Adapted from CapivaConnect for Android's (formerly Elo) EloService by Mateus Seiboth.
+-package org.lineageos.capivaconnect.service
++package org.barqos.connect.pc.service
+ 
+ import android.app.Notification
+ import android.app.Service
+@@ -17,13 +17,13 @@ import android.os.IBinder
+ import kotlinx.coroutines.Job
+ import kotlinx.coroutines.delay
+ import kotlinx.coroutines.launch
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.core.ConnectSettings
+-import org.lineageos.capivaconnect.core.NotificationChannels
+-import org.lineageos.capivaconnect.core.Notifier
+-import org.lineageos.capivaconnect.core.runQuietly
+-import org.lineageos.capivaconnect.ui.SettingsActivity
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.core.ConnectSettings
++import org.barqos.connect.pc.core.NotificationChannels
++import org.barqos.connect.pc.core.Notifier
++import org.barqos.connect.pc.core.runQuietly
++import org.barqos.connect.pc.ui.SettingsActivity
+ 
+ /**
+  * Keeps the link up while the main switch is on: discovery (UDP 1716 and mDNS), the TCP server,
+@@ -52,7 +52,7 @@ class ConnectService : Service() {
+             return
+         }
+         multicastLock =
+-            getSystemService(WifiManager::class.java)?.createMulticastLock("capivaconnect")?.apply {
++            getSystemService(WifiManager::class.java)?.createMulticastLock("barqconnect")?.apply {
+                 setReferenceCounted(false)
+                 acquire()
+             }
+@@ -106,7 +106,7 @@ class ConnectService : Service() {
+     companion object {
+         private const val NOTIFICATION_ID = 1
+         private const val RETRY_INTERVAL_MS = 60_000L
+-        private const val ACTION_REFRESH = "org.lineageos.capivaconnect.REFRESH"
++        private const val ACTION_REFRESH = "org.barqos.connect.pc.REFRESH"
+ 
+         fun start(context: Context) {
+             runQuietly { context.startForegroundService(Intent(context, ConnectService::class.java)) }
+diff --git a/src/org/lineageos/capivaconnect/ui/MessagesActivity.kt b/src/org/barqos/connect/pc/ui/MessagesActivity.kt
+similarity index 97%
+rename from src/org/lineageos/capivaconnect/ui/MessagesActivity.kt
+rename to src/org/barqos/connect/pc/ui/MessagesActivity.kt
+index eeb2de0..954ca24 100644
+--- a/src/org/lineageos/capivaconnect/ui/MessagesActivity.kt
++++ b/src/org/barqos/connect/pc/ui/MessagesActivity.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.ui
++package org.barqos.connect.pc.ui
+ 
+ import android.content.Context
+ import android.content.Intent
+@@ -57,11 +57,11 @@ import androidx.compose.ui.text.input.ImeAction
+ import androidx.compose.ui.text.input.KeyboardType
+ import androidx.compose.ui.text.style.TextOverflow
+ import androidx.compose.ui.unit.dp
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.plugin.sms.SmsMessage
+-import org.lineageos.capivaconnect.plugin.sms.SmsPlugin
+-import org.lineageos.capivaconnect.plugin.sms.SmsThread
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.plugin.sms.SmsMessage
++import org.barqos.connect.pc.plugin.sms.SmsPlugin
++import org.barqos.connect.pc.plugin.sms.SmsThread
+ 
+ /**
+  * The phone's messages in a small window: the conversations at the left, the open one at the
+@@ -72,7 +72,7 @@ class MessagesActivity : ComponentActivity() {
+         super.onCreate(savedInstanceState)
+         val deviceId = intent.getStringExtra(EXTRA_DEVICE) ?: Connect.hub.state.value.deviceId
+         val threadId = intent.getLongExtra(EXTRA_THREAD, NO_THREAD)
+-        setContent { CapivaConnectTheme { MessagesScreen(deviceId, threadId) } }
++        setContent { BarqConnectTheme { MessagesScreen(deviceId, threadId) } }
+     }
+ 
+     companion object {
+diff --git a/src/org/lineageos/capivaconnect/ui/SendActivities.kt b/src/org/barqos/connect/pc/ui/SendActivities.kt
+similarity index 94%
+rename from src/org/lineageos/capivaconnect/ui/SendActivities.kt
+rename to src/org/barqos/connect/pc/ui/SendActivities.kt
+index bc7357a..1b91e3a 100644
+--- a/src/org/lineageos/capivaconnect/ui/SendActivities.kt
++++ b/src/org/barqos/connect/pc/ui/SendActivities.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.ui
++package org.barqos.connect.pc.ui
+ 
+ import android.app.Activity
+ import android.content.Context
+@@ -7,9 +7,9 @@ import android.content.Intent
+ import android.net.Uri
+ import android.os.Bundle
+ import android.widget.Toast
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.plugin.share.SharePlugin
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.plugin.share.SharePlugin
+ 
+ /** The phone panel's "Send files": the system's file picker, then the files go to the phone. */
+ class SendFilesActivity : Activity() {
+diff --git a/src/org/lineageos/capivaconnect/ui/SettingsActivity.kt b/src/org/barqos/connect/pc/ui/SettingsActivity.kt
+similarity index 96%
+rename from src/org/lineageos/capivaconnect/ui/SettingsActivity.kt
+rename to src/org/barqos/connect/pc/ui/SettingsActivity.kt
+index 6db5a55..3fb1d39 100644
+--- a/src/org/lineageos/capivaconnect/ui/SettingsActivity.kt
++++ b/src/org/barqos/connect/pc/ui/SettingsActivity.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.ui
++package org.barqos.connect.pc.ui
+ 
+ import android.Manifest
+ import android.content.pm.PackageManager
+@@ -57,24 +57,24 @@ import androidx.compose.ui.text.font.FontFamily
+ import androidx.compose.ui.text.font.FontWeight
+ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.unit.sp
+-import org.lineageos.capivaconnect.Connect
+-import org.lineageos.capivaconnect.R
+-import org.lineageos.capivaconnect.core.ConnectSettings
+-import org.lineageos.capivaconnect.core.RemoteInputSettings
+-import org.lineageos.capivaconnect.device.DeviceSnapshot
+-import org.lineageos.capivaconnect.device.PairingUi
+-import org.lineageos.capivaconnect.notifications.PcNotificationListener
+-import org.lineageos.capivaconnect.service.ConnectService
++import org.barqos.connect.pc.Connect
++import org.barqos.connect.pc.R
++import org.barqos.connect.pc.core.ConnectSettings
++import org.barqos.connect.pc.core.RemoteInputSettings
++import org.barqos.connect.pc.device.DeviceSnapshot
++import org.barqos.connect.pc.device.PairingUi
++import org.barqos.connect.pc.notifications.PcNotificationListener
++import org.barqos.connect.pc.service.ConnectService
+ 
+ /**
+- * CapivaConnect's settings, opened from Settings > Connected devices: the main switch, the phone
++ * Barq Connect's settings, opened from Settings > Connected devices: the main switch, the phone
+  * app's QR code while nothing is paired, the paired and nearby phones, pairing with the code and
+  * adding a phone by its address.
+  */
+ class SettingsActivity : ComponentActivity() {
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
+-        setContent { CapivaConnectTheme { SettingsScreen(onEnabled = ::requestMissingPermissions) } }
++        setContent { BarqConnectTheme { SettingsScreen(onEnabled = ::requestMissingPermissions) } }
+     }
+ 
+     /**
+diff --git a/src/org/lineageos/capivaconnect/ui/Theme.kt b/src/org/barqos/connect/pc/ui/Theme.kt
+similarity index 94%
+rename from src/org/lineageos/capivaconnect/ui/Theme.kt
+rename to src/org/barqos/connect/pc/ui/Theme.kt
+index 3a514cf..a1dc193 100644
+--- a/src/org/lineageos/capivaconnect/ui/Theme.kt
++++ b/src/org/barqos/connect/pc/ui/Theme.kt
+@@ -1,5 +1,5 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+-package org.lineageos.capivaconnect.ui
++package org.barqos.connect.pc.ui
+ 
+ import android.content.Context
+ import android.graphics.Bitmap
+@@ -19,7 +19,7 @@ import com.google.zxing.qrcode.QRCodeWriter
+ private val SCHEMES: Map<Boolean, (Context) -> ColorScheme> = mapOf(false to ::dynamicLightColorScheme, true to ::dynamicDarkColorScheme)
+ 
+ @Composable
+-fun CapivaConnectTheme(content: @Composable () -> Unit) {
++fun BarqConnectTheme(content: @Composable () -> Unit) {
+     val scheme = SCHEMES.getValue(isSystemInDarkTheme())(LocalContext.current)
+     MaterialTheme(colorScheme = scheme, content = content)
+ }
+diff --git a/tools/typecheck.sh b/tools/typecheck.sh
+index 3e97958..0ec7863 100755
+--- a/tools/typecheck.sh
++++ b/tools/typecheck.sh
+@@ -44,7 +44,7 @@ for kind, names in kinds.items():
+         n += 1
+         lines.append(f"        const val {name} = {n}")
+     body.append(f"    object {kind} {{\n" + "\n".join(lines) + "\n    }")
+-open(out, "w").write("package org.lineageos.capivaconnect\n\nobject R {\n" + "\n".join(body) + "\n}\n")
++open(out, "w").write("package org.barqos.connect.pc\n\nobject R {\n" + "\n".join(body) + "\n}\n")
+ PY
+ 
+ CP=$(ls "$WORK"/libs/*.jar | tr '\n' ':')

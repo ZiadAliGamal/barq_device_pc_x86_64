@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 02:59:56 +0200
+Subject: [PATCH] Taskbar: a system app can have a window minimized
+
+The App center opens apps in the background when the computer starts. The shell
+takes the word to minimize a window from the taskbar only.
+---
+ quickstep/AndroidManifest.xml                 | 10 +++++
+ .../com/android/quickstep/MinimizeReceiver.kt | 37 +++++++++++++++++++
+ 2 files changed, 47 insertions(+)
+ create mode 100644 quickstep/src/com/android/quickstep/MinimizeReceiver.kt
+
+diff --git a/quickstep/AndroidManifest.xml b/quickstep/AndroidManifest.xml
+index ad9ea9c..fc112a8 100644
+--- a/quickstep/AndroidManifest.xml
++++ b/quickstep/AndroidManifest.xml
+@@ -203,6 +203,16 @@
+                 <action android:name="android.content.pm.action.CONFIRM_PIN_APPWIDGET" />
+             </intent-filter>
+         </activity>
++        <!-- The App center puts the windows of apps that start in the background away. -->
++        <receiver
++            android:name="com.android.quickstep.MinimizeReceiver"
++            android:exported="true"
++            android:permission="android.permission.MANAGE_ACTIVITY_TASKS">
++            <intent-filter>
++                <action android:name="org.barqos.launcher.action.MINIMIZE" />
++            </intent-filter>
++        </receiver>
++
+     </application>
+ 
+ </manifest>
+diff --git a/quickstep/src/com/android/quickstep/MinimizeReceiver.kt b/quickstep/src/com/android/quickstep/MinimizeReceiver.kt
+new file mode 100644
+index 0000000..79a4b02
+--- /dev/null
++++ b/quickstep/src/com/android/quickstep/MinimizeReceiver.kt
+@@ -0,0 +1,37 @@
++/*
++ * Copyright (C) 2026 Barq OS
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.quickstep
++
++import android.content.BroadcastReceiver
++import android.content.Context
++import android.content.Intent
++
++/**
++ * Minimizes the desktop window of [EXTRA_TASK]. The shell takes that from the taskbar only; the App center
++ * asks for it, for the apps that start in the background with the computer. Its senders hold
++ * MANAGE_ACTIVITY_TASKS (AndroidManifest.xml).
++ */
++class MinimizeReceiver : BroadcastReceiver() {
++    override fun onReceive(context: Context, intent: Intent) {
++        val task = intent.getIntExtra(EXTRA_TASK, -1)
++        if (task >= 0) SystemUiProxy.INSTANCE.get(context).minimizeDesktopApp(task)
++    }
++
++    private companion object {
++        const val EXTRA_TASK = "org.barqos.launcher.extra.TASK"
++    }
++}

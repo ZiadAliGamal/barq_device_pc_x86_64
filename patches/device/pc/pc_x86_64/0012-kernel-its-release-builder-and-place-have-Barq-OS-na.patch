@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:52:06 +0200
+Subject: [PATCH] kernel: its release, builder and place have Barq OS' name
+
+7.2.15-barq-os-pc, built by barq-os-build@barq-os-pc, whoever builds it.
+---
+ kernel/build_kernel.sh | 4 ++--
+ kernel/pc.config       | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/kernel/build_kernel.sh b/kernel/build_kernel.sh
+index bcb7cfd..46a04e9 100755
+--- a/kernel/build_kernel.sh
++++ b/kernel/build_kernel.sh
+@@ -18,8 +18,8 @@ REQUIRED=${KERNEL_ANDROID_BASE:-$TOP/kernel/configs/b/android-6.12/android-base.
+ JOBS=${KERNEL_JOBS:-$(nproc)}
+ # Who built it, as /proc/version and Settings > About show it: the builder's git name as a user name
+ # (no spaces, lower case), on "lineage-pc".
+-export KBUILD_BUILD_USER=${KBUILD_BUILD_USER:-$( (git config user.name || id -un) | tr -d ' ' | tr '[:upper:]' '[:lower:]')}
+-export KBUILD_BUILD_HOST=${KBUILD_BUILD_HOST:-lineage-pc}
++export KBUILD_BUILD_USER=${KBUILD_BUILD_USER:-barq-os-build}
++export KBUILD_BUILD_HOST=${KBUILD_BUILD_HOST:-barq-os-pc}
+ # The release is the version plus CONFIG_LOCALVERSION only: kernel/patches/ leave the tree modified,
+ # and an unset LOCALVERSION makes setlocalversion append "-dirty".
+ export LOCALVERSION=
+diff --git a/kernel/pc.config b/kernel/pc.config
+index 62dbef7..906fd56 100644
+--- a/kernel/pc.config
++++ b/kernel/pc.config
+@@ -1,5 +1,5 @@
+ # PC kernel: applied after Fedora's config and Android's android-base.config.
+-CONFIG_LOCALVERSION="-lineage-pc"
++CONFIG_LOCALVERSION="-barq-os-pc"
+ # CONFIG_LOCALVERSION_AUTO is not set
+ 
+ # Secure Boot: with it on, IMA's architecture policy makes the kernel refuse unsigned modules, and ueventd

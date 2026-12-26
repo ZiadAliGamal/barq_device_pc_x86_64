@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:21:14 +0200
+Subject: [PATCH] Private DNS: the name of one's own provider stays
+
+Choosing Cloudflare put its name in the place of the one that somebody had entered, and the dialog then
+showed Cloudflare's as theirs: the own name had to be typed again.
+---
+ .../PrivateDnsModeDialogPreference.java        | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/src/com/android/settings/network/PrivateDnsModeDialogPreference.java b/src/com/android/settings/network/PrivateDnsModeDialogPreference.java
+index 1c5258d..75dd001 100644
+--- a/src/com/android/settings/network/PrivateDnsModeDialogPreference.java
++++ b/src/com/android/settings/network/PrivateDnsModeDialogPreference.java
+@@ -75,6 +75,10 @@ public class PrivateDnsModeDialogPreference extends CustomDialogPreferenceCompat
+     // Only used in Settings, update on additions to ConnectivitySettingsUtils
+     private static final int PRIVATE_DNS_MODE_CLOUDFLARE = 4;
+ 
++    // The system has room for one name: the person's own waits here while Cloudflare's is there.
++    private static final String PREFERENCES = "private_dns";
++    private static final String KEY_OWN_HOSTNAME = "own_hostname";
++
+     static {
+         PRIVATE_DNS_MAP = new HashMap<>();
+         PRIVATE_DNS_MAP.put(PRIVATE_DNS_MODE_OFF, R.id.private_dns_mode_off);
+@@ -170,7 +174,7 @@ public class PrivateDnsModeDialogPreference extends CustomDialogPreferenceCompat
+         mHostnameLayout = view.findViewById(R.id.private_dns_mode_provider_hostname_layout);
+         mHostnameText = view.findViewById(R.id.private_dns_mode_provider_hostname);
+         if (mHostnameText != null) {
+-            mHostnameText.setText(ConnectivitySettingsManager.getPrivateDnsHostname(context));
++            mHostnameText.setText(getOwnHostname(context));
+             mHostnameText.addTextChangedListener(this);
+         }
+ 
+@@ -265,6 +269,16 @@ public class PrivateDnsModeDialogPreference extends CustomDialogPreferenceCompat
+         setOnShowListener(onShowListener);
+     }
+ 
++    /** The name that the person entered, also while Cloudflare's is in use. */
++    private static String getOwnHostname(Context context) {
++        final String hostname = ConnectivitySettingsManager.getPrivateDnsHostname(context);
++        if (!context.getString(R.string.private_dns_hostname_cloudflare).equals(hostname)) {
++            return hostname;
++        }
++        return context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
++                .getString(KEY_OWN_HOSTNAME, "");
++    }
++
+     @VisibleForTesting
+     void doSaveButton() {
+         Context context = getContext();
+@@ -290,6 +304,8 @@ public class PrivateDnsModeDialogPreference extends CustomDialogPreferenceCompat
+         } else if (mMode == PRIVATE_DNS_MODE_CLOUDFLARE) {
+             final String cloudflareHostname =
+                     context.getString(R.string.private_dns_hostname_cloudflare);
++            context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit()
++                    .putString(KEY_OWN_HOSTNAME, getOwnHostname(context)).apply();
+             ConnectivitySettingsManager.setPrivateDnsHostname(context, cloudflareHostname);
+             modeToSet = PRIVATE_DNS_MODE_PROVIDER_HOSTNAME;
+         }

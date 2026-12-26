@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 22:50:55 +0200
+Subject: [PATCH] SystemUI: the phone panel's QR code leads to Barq Connect
+
+---
+ .../com/android/systemui/desktop/phonehub/PhoneHubContract.kt   | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/desktop/phonehub/PhoneHubContract.kt b/packages/SystemUI/src/com/android/systemui/desktop/phonehub/PhoneHubContract.kt
+index 48aa8f69..c4616522 100644
+--- a/packages/SystemUI/src/com/android/systemui/desktop/phonehub/PhoneHubContract.kt
++++ b/packages/SystemUI/src/com/android/systemui/desktop/phonehub/PhoneHubContract.kt
+@@ -31,7 +31,7 @@ internal object PhoneHubContract {
+     const val SETTING_ENABLED = "capiva_connect_enabled"
+ 
+     /** Where the phone app is installed from, shown as a QR code while no phone is paired. */
+-    const val PHONE_APP_URL = "https://play.google.com/store/apps/details?id=br.com.capivapp.connect"
++    const val PHONE_APP_URL = "https://github.com/ZiadAliGamal/barq_connect_android/releases/latest"
+ 
+     const val MSG_REGISTER = 1
+     const val MSG_UNREGISTER = 2

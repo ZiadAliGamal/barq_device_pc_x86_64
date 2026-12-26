@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:14:55 +0200
+Subject: [PATCH] Dialogs of the system: right to left in Arabic, Hebrew and
+ Persian
+
+What asks before a VPN connects or a backup is restored, and what takes a bug report, lacked the mark: they
+stayed left to right in these languages, with only the letters turned.
+---
+ packages/BackupRestoreConfirmation/AndroidManifest.xml | 1 +
+ packages/Shell/AndroidManifest.xml                     | 3 ++-
+ packages/VpnDialogs/AndroidManifest.xml                | 3 ++-
+ 3 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/packages/BackupRestoreConfirmation/AndroidManifest.xml b/packages/BackupRestoreConfirmation/AndroidManifest.xml
+index fee46576..6dfaae1d 100644
+--- a/packages/BackupRestoreConfirmation/AndroidManifest.xml
++++ b/packages/BackupRestoreConfirmation/AndroidManifest.xml
+@@ -24,6 +24,7 @@
+ 
+     <application android:allowClearUserData="false"
+                  android:allowBackup="false"
++                 android:supportsRtl="true"
+                  android:permission="android.permission.CONFIRM_FULL_BACKUP" >
+ 
+         <activity android:name=".BackupRestoreConfirmation"
+diff --git a/packages/Shell/AndroidManifest.xml b/packages/Shell/AndroidManifest.xml
+index 7f207f83..05f50fe1 100644
+--- a/packages/Shell/AndroidManifest.xml
++++ b/packages/Shell/AndroidManifest.xml
+@@ -1164,7 +1164,8 @@
+         android:label="@string/app_label"
+         android:theme="@android:style/Theme.DeviceDefault.DayNight"
+         android:defaultToDeviceProtectedStorage="true"
+-        android:directBootAware="true">
++        android:directBootAware="true"
++        android:supportsRtl="true">
+ 
+         <provider
+             android:name="androidx.core.content.FileProvider"
+diff --git a/packages/VpnDialogs/AndroidManifest.xml b/packages/VpnDialogs/AndroidManifest.xml
+index 6ccfaf3e..7b281aec 100644
+--- a/packages/VpnDialogs/AndroidManifest.xml
++++ b/packages/VpnDialogs/AndroidManifest.xml
+@@ -27,7 +27,8 @@
+     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+ 
+     <application android:label="VpnDialogs"
+-                 android:allowBackup="false">
++                 android:allowBackup="false"
++                 android:supportsRtl="true">
+ 
+         <activity android:name=".ConfirmDialog"
+                   android:theme="@*android:style/Theme.DeviceDefault.Dialog.Alert.DayNight"

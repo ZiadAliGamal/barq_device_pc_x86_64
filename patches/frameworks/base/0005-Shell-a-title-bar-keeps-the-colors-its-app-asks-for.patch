@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:15:08 +0200
+Subject: [PATCH] Shell: a title bar keeps the colors its app asks for
+
+An app that asks for dark buttons on its own light bar got white ones when
+the dark theme is on for all apps: force-dark turned them once more (#417).
+---
+ .../wm/shell/windowdecor/viewholder/AppHeaderViewHolder.kt     | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/viewholder/AppHeaderViewHolder.kt b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/viewholder/AppHeaderViewHolder.kt
+index 747f5f78..99bcf48b 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/viewholder/AppHeaderViewHolder.kt
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/viewholder/AppHeaderViewHolder.kt
+@@ -163,6 +163,9 @@ class AppHeaderViewHolder(
+     private var isTaskInFullImmersiveState: Boolean = false
+ 
+     init {
++        // The title bar takes the colors its app asks for. "Override force-dark" and "Make more apps dark" turned the
++        // dark buttons that a light app asks for white again, on its white bar.
++        rootView.isForceDarkAllowed = false
+         if (Flags.interceptTouchEventForAppHeaderDragMove()) {
+             captionView.setGestureInterceptor(gestureInterceptor)
+             val onTouch =

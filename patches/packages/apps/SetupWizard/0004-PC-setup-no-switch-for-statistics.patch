@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:43:48 +0200
+Subject: [PATCH] PC setup: no switch for statistics
+
+They would go to the makers of the base, who have no use for Barq OS' numbers.
+They were off already and stay off.
+---
+ .../java/org/lineageos/setupwizard/pc/ui/InfoPages.kt     | 8 +-------
+ 1 file changed, 1 insertion(+), 7 deletions(-)
+
+diff --git a/app/src/main/java/org/lineageos/setupwizard/pc/ui/InfoPages.kt b/app/src/main/java/org/lineageos/setupwizard/pc/ui/InfoPages.kt
+index 1da1414..f766a66 100644
+--- a/app/src/main/java/org/lineageos/setupwizard/pc/ui/InfoPages.kt
++++ b/app/src/main/java/org/lineageos/setupwizard/pc/ui/InfoPages.kt
+@@ -143,7 +143,7 @@ private fun PageNote(text: String) {
+     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+ }
+ 
+-/** The location and diagnostics choices of the classic setup, on one page. */
++/** The location choices of the classic setup. Its statistics would go to the makers of the base: no switch for them, they stay off. */
+ @Composable
+ fun PrivacyPage(viewModel: PcSetupViewModel) {
+     PageColumn {
+@@ -161,12 +161,6 @@ fun PrivacyPage(viewModel: PcSetupViewModel) {
+                 onCheckedChange = { viewModel.isAccuracyOn = it },
+             )
+         }
+-        SwitchRow(
+-            title = stringResource(R.string.services_metrics_title),
+-            summary = stringResource(R.string.pc_privacy_metrics_summary, stringResource(R.string.os_name)),
+-            isChecked = viewModel.isMetricsOn,
+-            onCheckedChange = { viewModel.isMetricsOn = it },
+-        )
+     }
+ }
+ 

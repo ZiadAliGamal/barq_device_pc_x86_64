@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:15:09 +0200
+Subject: [PATCH] Languages: a search that fails must not close the page
+
+Typing before the list of languages is there makes the filter give a result
+without values, and the page took it for a list.
+---
+ .../settings/localepicker/SystemLocalePickerFragment.java    | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/com/android/settings/localepicker/SystemLocalePickerFragment.java b/src/com/android/settings/localepicker/SystemLocalePickerFragment.java
+index b00f06e..bd9c153 100644
+--- a/src/com/android/settings/localepicker/SystemLocalePickerFragment.java
++++ b/src/com/android/settings/localepicker/SystemLocalePickerFragment.java
+@@ -253,6 +253,11 @@ public class SystemLocalePickerFragment extends DashboardFragment implements
+                 return;
+             }
+ 
++            // What performFiltering() threw (the list was not loaded yet) comes here as a result without values.
++            if (results.values == null) {
++                return;
++            }
++
+             mLocaleOptions = (ArrayList<LocaleStore.LocaleInfo>) results.values;
+             // Need to scroll to first preference when searching.
+             if (mRecyclerView != null) {

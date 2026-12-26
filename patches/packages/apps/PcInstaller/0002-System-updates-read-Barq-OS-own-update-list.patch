@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 18:13:34 +0200
+Subject: [PATCH] System updates: read Barq OS' own update list
+
+The base's list offers the base: "Check for updates" on a Barq OS PC would
+have put that system in the place of this one. Until barq_updates has an
+updates.json the app says that the list cannot be reached, and updates from a
+file go on working.
+---
+ src/org/lineageos/pcinstaller/OnlineUpdates.kt | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/org/lineageos/pcinstaller/OnlineUpdates.kt b/src/org/lineageos/pcinstaller/OnlineUpdates.kt
+index 9f6f5b5..920ddb5 100644
+--- a/src/org/lineageos/pcinstaller/OnlineUpdates.kt
++++ b/src/org/lineageos/pcinstaller/OnlineUpdates.kt
+@@ -15,9 +15,9 @@ import org.lineageos.pcinstaller.core.DaemonResult
+ import org.lineageos.pcinstaller.core.InstallError
+ import org.lineageos.pcinstaller.core.SystemFeed
+ 
+-/** The online update list (github.com/mateusseiboth/lineage-pc-updates); PackageDownload fetches its files. */
++/** The online update list (github.com/ZiadAliGamal/barq_updates); PackageDownload fetches its files. */
+ object OnlineUpdates {
+-    private const val REPOSITORY_URL = "https://raw.githubusercontent.com/mateusseiboth/lineage-pc-updates/main/"
++    private const val REPOSITORY_URL = "https://raw.githubusercontent.com/ZiadAliGamal/barq_updates/main/"
+     private const val CATALOG_URL = REPOSITORY_URL + "updates.json"
+     /** Its "## Changelog" is the one changelog of the releases. */
+     private const val README_URL = REPOSITORY_URL + "README.md"

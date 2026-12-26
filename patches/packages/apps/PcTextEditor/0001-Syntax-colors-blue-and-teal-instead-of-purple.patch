@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 23:31:48 +0200
+Subject: [PATCH] Syntax colors: blue and teal instead of purple
+
+---
+ src/org/lineageos/pctexteditor/ui/SyntaxStyles.kt | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/src/org/lineageos/pctexteditor/ui/SyntaxStyles.kt b/src/org/lineageos/pctexteditor/ui/SyntaxStyles.kt
+index d086e6c..9e5c932 100644
+--- a/src/org/lineageos/pctexteditor/ui/SyntaxStyles.kt
++++ b/src/org/lineageos/pctexteditor/ui/SyntaxStyles.kt
+@@ -16,18 +16,18 @@ import org.lineageos.pctexteditor.core.TokenType
+ private fun palette(vararg colors: Pair<TokenType, Long>) = colors.associate { (type, argb) -> type to Color(argb) }
+ 
+ private val LIGHT = palette(
+-    TokenType.KEYWORD to 0xFF8E24AA, TokenType.TYPE to 0xFF00796B, TokenType.STRING to 0xFF2E7D32,
++    TokenType.KEYWORD to 0xFF0B57D0, TokenType.TYPE to 0xFF00796B, TokenType.STRING to 0xFF2E7D32,
+     TokenType.NUMBER to 0xFF1565C0, TokenType.COMMENT to 0xFF757575, TokenType.META to 0xFFAD1457,
+     TokenType.TAG to 0xFF1565C0, TokenType.ATTRIBUTE to 0xFF8D6E00, TokenType.PROPERTY to 0xFF0277BD,
+-    TokenType.HEADING to 0xFF1565C0, TokenType.EMPHASIS to 0xFF6A1B9A, TokenType.CODE to 0xFF5D4037,
++    TokenType.HEADING to 0xFF1565C0, TokenType.EMPHASIS to 0xFF00838F, TokenType.CODE to 0xFF5D4037,
+     TokenType.LINK to 0xFF0277BD, TokenType.VARIABLE to 0xFFC62828, TokenType.CONSTANT to 0xFFE65100,
+ )
+ 
+ private val DARK = palette(
+-    TokenType.KEYWORD to 0xFFCE93D8, TokenType.TYPE to 0xFF80CBC4, TokenType.STRING to 0xFFA5D6A7,
++    TokenType.KEYWORD to 0xFF7CC4FF, TokenType.TYPE to 0xFF80CBC4, TokenType.STRING to 0xFFA5D6A7,
+     TokenType.NUMBER to 0xFF90CAF9, TokenType.COMMENT to 0xFF9E9E9E, TokenType.META to 0xFFF48FB1,
+     TokenType.TAG to 0xFF90CAF9, TokenType.ATTRIBUTE to 0xFFFFCC80, TokenType.PROPERTY to 0xFF81D4FA,
+-    TokenType.HEADING to 0xFF90CAF9, TokenType.EMPHASIS to 0xFFE1BEE7, TokenType.CODE to 0xFFBCAAA4,
++    TokenType.HEADING to 0xFF90CAF9, TokenType.EMPHASIS to 0xFF80DEEA, TokenType.CODE to 0xFFBCAAA4,
+     TokenType.LINK to 0xFF81D4FA, TokenType.VARIABLE to 0xFFEF9A9A, TokenType.CONSTANT to 0xFFFFB74D,
+ )
+ 

@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 23:31:48 +0200
+Subject: [PATCH] PC setup: the system keeps its own colors, and red instead of
+ purple among the choices
+
+The colors were set back to the wallpaper's when setup ended, unless one was picked. Barq OS comes with a color of
+its own (theming_defaults); the wallpaper's stay one tap away on the appearance page.
+---
+ .../pc/backend/AppearanceBackend.kt           |  2 +-
+ .../setupwizard/util/SetupWizardUtils.kt      | 29 +------------------
+ 2 files changed, 2 insertions(+), 29 deletions(-)
+
+diff --git a/app/src/main/java/org/lineageos/setupwizard/pc/backend/AppearanceBackend.kt b/app/src/main/java/org/lineageos/setupwizard/pc/backend/AppearanceBackend.kt
+index 14442ac..b1d0810 100644
+--- a/app/src/main/java/org/lineageos/setupwizard/pc/backend/AppearanceBackend.kt
++++ b/app/src/main/java/org/lineageos/setupwizard/pc/backend/AppearanceBackend.kt
+@@ -33,7 +33,7 @@ object AppearanceBackend {
+         listOf(
+             AccentChoice(1, 0xFF167C80.toInt()),
+             AccentChoice(2, 0xFF1A73E8.toInt()),
+-            AccentChoice(3, 0xFF7B1FA2.toInt()),
++            AccentChoice(3, 0xFFC62828.toInt()),
+             AccentChoice(4, 0xFFC2185B.toInt()),
+             AccentChoice(5, 0xFFE65100.toInt()),
+             AccentChoice(6, 0xFF2E7D32.toInt()),
+diff --git a/app/src/main/java/org/lineageos/setupwizard/util/SetupWizardUtils.kt b/app/src/main/java/org/lineageos/setupwizard/util/SetupWizardUtils.kt
+index 9c95a30..2c1cf98 100644
+--- a/app/src/main/java/org/lineageos/setupwizard/util/SetupWizardUtils.kt
++++ b/app/src/main/java/org/lineageos/setupwizard/util/SetupWizardUtils.kt
+@@ -188,31 +188,6 @@ object SetupWizardUtils {
+         }
+     }
+ 
+-    private fun restoreWallpaperColorSource(contentResolver: ContentResolver) {
+-        val overlayPackages =
+-            Settings.Secure.getString(
+-                contentResolver,
+-                Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES,
+-            ) ?: return
+-
+-        runCatching {
+-                val json = JSONObject(overlayPackages)
+-                if (json.optString(OVERLAY_COLOR_SOURCE) != COLOR_SOURCE_PRESET) {
+-                    return
+-                }
+-                json.remove(OVERLAY_CATEGORY_SYSTEM_PALETTE)
+-                json.remove(OVERLAY_CATEGORY_ACCENT_COLOR)
+-                json.remove(OVERLAY_COLOR_INDEX)
+-                json.put(OVERLAY_COLOR_SOURCE, COLOR_SOURCE_HOME)
+-                Settings.Secure.putString(
+-                    contentResolver,
+-                    Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES,
+-                    json.toString(),
+-                )
+-            }
+-            .onFailure { Log.w(TAG, "Could not restore the wallpaper color source", it) }
+-    }
+-
+     fun finishSetupWizard(context: BaseSetupWizardActivity) {
+         completeProvisioning(context)
+         context.finishAffinity()
+@@ -226,6 +201,7 @@ object SetupWizardUtils {
+      * Ready page and the live session's skip all end here. [keepPresetColors] keeps a color the
+      * person picked in the wizard instead of going back to the wallpaper's colors.
+      */
++    @Suppress("UNUSED_PARAMETER")
+     fun completeProvisioning(context: Context, keepPresetColors: Boolean = false) {
+         if (LOGV) {
+             Log.v(TAG, "completeProvisioning")
+@@ -241,9 +217,6 @@ object SetupWizardUtils {
+                     "This should not happen!",
+             )
+         }
+-        if (!keepPresetColors) {
+-            restoreWallpaperColorSource(contentResolver)
+-        }
+         Settings.Secure.putInt(contentResolver, Settings.Secure.USER_SETUP_COMPLETE, 1)
+         if (hasLeanback(context)) {
+             Settings.Secure.putInt(contentResolver, Settings.Secure.TV_USER_SETUP_COMPLETE, 1)

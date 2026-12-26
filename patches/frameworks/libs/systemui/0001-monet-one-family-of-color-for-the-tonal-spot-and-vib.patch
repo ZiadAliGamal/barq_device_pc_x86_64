@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 00:09:20 +0200
+Subject: [PATCH] monet: one family of color for the tonal spot and vibrant
+ styles
+
+Both derive two more colors from the chosen one. For a blue that means lavender surfaces and purple accents
+in every panel. The CMF style keeps the hue of what was chosen, lighter, darker and grayer.
+---
+ monet/src/com/android/systemui/monet/ColorScheme.java | 10 +++-------
+ 1 file changed, 3 insertions(+), 7 deletions(-)
+
+diff --git a/monet/src/com/android/systemui/monet/ColorScheme.java b/monet/src/com/android/systemui/monet/ColorScheme.java
+index bf10d8a..43608ff 100644
+--- a/monet/src/com/android/systemui/monet/ColorScheme.java
++++ b/monet/src/com/android/systemui/monet/ColorScheme.java
+@@ -37,8 +37,6 @@ import com.google.ux.material.libmonet.scheme.SchemeFruitSalad;
+ import com.google.ux.material.libmonet.scheme.SchemeMonochrome;
+ import com.google.ux.material.libmonet.scheme.SchemeNeutral;
+ import com.google.ux.material.libmonet.scheme.SchemeRainbow;
+-import com.google.ux.material.libmonet.scheme.SchemeTonalSpot;
+-import com.google.ux.material.libmonet.scheme.SchemeVibrant;
+ 
+ import java.util.AbstractMap;
+ import java.util.ArrayList;
+@@ -105,10 +103,6 @@ public class ColorScheme {
+             case ThemeStyle.SPRITZ -> new SchemeNeutral(seedHcts, isDark, contrastLevel,
+                     specVersion,
+                     platform);
+-            case ThemeStyle.TONAL_SPOT -> new SchemeTonalSpot(seedHcts, isDark, contrastLevel,
+-                    specVersion, platform);
+-            case ThemeStyle.VIBRANT -> new SchemeVibrant(seedHcts, isDark, contrastLevel,
+-                    specVersion, platform);
+             case ThemeStyle.EXPRESSIVE -> new SchemeExpressive(seedHcts, isDark, contrastLevel,
+                     specVersion, platform);
+             case ThemeStyle.RAINBOW -> new SchemeRainbow(seedHcts, isDark, contrastLevel,
+@@ -119,7 +113,9 @@ public class ColorScheme {
+                     specVersion, platform);
+             case ThemeStyle.MONOCHROMATIC -> new SchemeMonochrome(seedHcts, isDark, contrastLevel,
+                     specVersion, platform);
+-            case ThemeStyle.CMF -> new SchemeCmf(seedHcts, isDark, contrastLevel,
++            // One family of color. These two add colors of their own beside the chosen one, and beside a blue
++            // that is purple.
++            case ThemeStyle.TONAL_SPOT, ThemeStyle.VIBRANT, ThemeStyle.CMF -> new SchemeCmf(seedHcts, isDark, contrastLevel,
+                     specVersion, platform);
+ 
+ 

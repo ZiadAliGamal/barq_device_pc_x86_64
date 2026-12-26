@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 18:24:43 +0200
+Subject: [PATCH] PC setup: the App center installs Google's apps
+
+Our list of updates has no add-on with them, as nobody but Google may hand them on. The App center answers to the
+installer's words for add-ons, and brings them from their makers to this computer.
+---
+ .../org/lineageos/setupwizard/pc/backend/GoogleAppsBackend.kt | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/app/src/main/java/org/lineageos/setupwizard/pc/backend/GoogleAppsBackend.kt b/app/src/main/java/org/lineageos/setupwizard/pc/backend/GoogleAppsBackend.kt
+index a98962f..cd40520 100644
+--- a/app/src/main/java/org/lineageos/setupwizard/pc/backend/GoogleAppsBackend.kt
++++ b/app/src/main/java/org/lineageos/setupwizard/pc/backend/GoogleAppsBackend.kt
+@@ -27,6 +27,8 @@ object PcInstallerContract {
+     /** Installs an add-on: size, download, apply, "Restart now". Answers RESULT_OK, or RESULT_CANCELED with [EXTRA_ERROR]. */
+     const val ACTION_INSTALL_ADDON = "org.lineageos.pcinstaller.action.INSTALL_ADDON"
+     const val ACTION_ADDON_STATUS = "org.lineageos.pcinstaller.action.ADDON_STATUS"
++    /** Barq OS' App center does it: it makes the add-on on this computer, out of the files of those who package Google's apps. */
++    const val INSTALLS_IT = "org.barqos.apps"
+     const val EXTRA_NAME = "name"
+     const val EXTRA_ERROR = "error"
+ 
+@@ -136,7 +138,7 @@ object GoogleAppsBackend {
+ 
+     fun installIntent(): Intent =
+         Intent(PcInstallerContract.ACTION_INSTALL_ADDON)
+-            .setPackage(PcInstallerContract.PACKAGE)
++            .setPackage(PcInstallerContract.INSTALLS_IT)
+             .putExtra(PcInstallerContract.EXTRA_NAME, PcInstallerContract.GOOGLE_APPS)
+ 
+     /** The microG edition without the add-on, and a PcInstaller that has the install screen. */

@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 23:41:47 +0200
+Subject: [PATCH] Title bars of Linux windows follow the light or dark theme
+
+They took the color of the window's black backdrop and were dark on a light desktop.
+---
+ src/org/lineageos/pcwayland/WindowActivity.kt | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/src/org/lineageos/pcwayland/WindowActivity.kt b/src/org/lineageos/pcwayland/WindowActivity.kt
+index d3ed4bb..f8ef4c7 100644
+--- a/src/org/lineageos/pcwayland/WindowActivity.kt
++++ b/src/org/lineageos/pcwayland/WindowActivity.kt
+@@ -102,6 +102,7 @@ open class WindowActivity : Activity() {
+         super.onConfigurationChanged(newConfig)
+         sendDisplay()
+         sendStates()
++        updateTaskDescription()
+     }
+ 
+     override fun onDestroy() {
+@@ -121,7 +122,11 @@ open class WindowActivity : Activity() {
+         val label = record.title.ifEmpty { record.appId }
+         val icon = AppCatalog(this).bitmapForAppId(record.appId) ?: ProgramPictures.of(this, record.appId)
+         @Suppress("DEPRECATION")
+-        setTaskDescription(ActivityManager.TaskDescription(label, icon))
++        val description = ActivityManager.TaskDescription(label, icon)
++        // The title bar fits this color: light or dark, as those of all other apps are.
++        val isNight = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
++        description.backgroundColor = if (isNight) CAPTION_DARK else CAPTION_LIGHT
++        setTaskDescription(description)
+     }
+ 
+     /** The client did not answer a close in time: Close app ends it, Wait asks again later. */
+@@ -272,6 +277,8 @@ open class WindowActivity : Activity() {
+ 
+     companion object {
+         const val EXTRA_WINDOW = "org.lineageos.pcwayland.extra.WINDOW"
++        private const val CAPTION_LIGHT = 0xFFF8FAFC.toInt()
++        private const val CAPTION_DARK = 0xFF0F172A.toInt()
+ 
+         // Print Screen is Android's screenshot: KeyGestureController takes it after the app (its unhandled
+         // stage), so a Linux window that passed it on to its client left the screenshot key dead (#476).

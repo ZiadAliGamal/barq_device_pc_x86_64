@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:14:55 +0200
+Subject: [PATCH] Arabic, Hebrew and Persian: right to left
+
+Without this mark the app's pages stay left to right in these languages, with only the letters turned.
+---
+ AndroidManifest.xml | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 886b7ca..9edd356 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -14,7 +14,8 @@
+     <uses-permission android:name="android.permission.HIDE_NON_SYSTEM_OVERLAY_WINDOWS"/>
+ 
+     <application android:label="@string/app_name"
+-         android:allowBackup="false">
++         android:allowBackup="false"
++         android:supportsRtl="true">
+         <activity android:name=".CertInstallerMain"
+              android:theme="@style/Transparent"
+              android:configChanges="orientation|keyboardHidden|screenSize"

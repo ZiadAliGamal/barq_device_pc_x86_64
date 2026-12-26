@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 08:31:40 +0200
+Subject: [PATCH] The live session starts on the desktop on a slow computer too
+
+Skipping the setup turns its home screen off, but does not find it while the
+person's storage is still locked. On a slow computer or stick that is when it
+runs, and the setup came up anyway, again at every press of the home key.
+---
+ .../lineageos/setupwizard/SetupWizardActivity.kt   | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/app/src/main/java/org/lineageos/setupwizard/SetupWizardActivity.kt b/app/src/main/java/org/lineageos/setupwizard/SetupWizardActivity.kt
+index 71c7677..81e74b1 100644
+--- a/app/src/main/java/org/lineageos/setupwizard/SetupWizardActivity.kt
++++ b/app/src/main/java/org/lineageos/setupwizard/SetupWizardActivity.kt
+@@ -11,6 +11,7 @@ import android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+ import android.os.Bundle
+ import android.util.Log
+ import androidx.appcompat.app.AppCompatActivity
++import org.lineageos.setupwizard.pc.LiveSession
+ import org.lineageos.setupwizard.util.SetupWizardUtils
+ import org.lineageos.setupwizard.wizardmanager.WizardManager
+ 
+@@ -21,6 +22,19 @@ class SetupWizardActivity : AppCompatActivity() {
+         if (LOGV) {
+             Log.v(TAG, "onCreate savedInstanceState=$savedInstanceState")
+         }
++        // The live session starts on the desktop. Skipping the setup turns this home screen off, but does not
++        // find it while the person's storage is still locked, which is when it runs on a slow computer: the
++        // setup showed anyway, at every press of the home key.
++        if (LiveSession.skipSetup(this)) {
++            SetupWizardUtils.disableComponent(this, SetupWizardActivity::class.java)
++            startActivity(
++                Intent(Intent.ACTION_MAIN)
++                    .addCategory(Intent.CATEGORY_HOME)
++                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
++            )
++            finish()
++            return
++        }
+         if (SetupWizardUtils.hasLeanback(this) && SetupWizardUtils.hasGMS(this)) {
+             finish()
+             return

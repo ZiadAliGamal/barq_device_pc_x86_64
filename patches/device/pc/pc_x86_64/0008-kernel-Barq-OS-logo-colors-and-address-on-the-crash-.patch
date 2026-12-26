@@ -1,0 +1,296 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 23:42:47 +0200
+Subject: [PATCH] kernel: Barq OS' logo, colors and address on the crash screen
+
+Made with scripts/image/kernel_screen.py --source of barq-os, which makes the same change in a finished
+kernel.
+---
+ ...panic-a-screen-for-LineageOS-for-PCs.patch | 238 +++++++++---------
+ 1 file changed, 119 insertions(+), 119 deletions(-)
+
+diff --git a/kernel/patches/0007-drm-panic-a-screen-for-LineageOS-for-PCs.patch b/kernel/patches/0007-drm-panic-a-screen-for-LineageOS-for-PCs.patch
+index 3d25ea7..9d0ec70 100644
+--- a/kernel/patches/0007-drm-panic-a-screen-for-LineageOS-for-PCs.patch
++++ b/kernel/patches/0007-drm-panic-a-screen-for-LineageOS-for-PCs.patch
+@@ -1,4 +1,4 @@
+-drm/panic: the "pc" screen: the reason in plain words, the facts, the log in colors and a capybara
++drm/panic: the "pc" screen: the reason in plain words, the facts, the log in colors and the logo
+ 
+ Selected with CONFIG_DRM_PANIC_SCREEN="pc" or drm.panic_screen=pc. Characters of the kernel's font only:
+ nothing to decode, nothing to allocate.
+@@ -94,26 +94,26 @@ index 000000000..1c2f8c612
+ @@ -0,0 +1,328 @@
+ +/* SPDX-License-Identifier: GPL-2.0 or MIT */
+ +/*
+-+ * The "pc" panic screen of LineageOS for PCs: what happened in plain words, what is known about it, the
+-+ * computer it happened on, the kernel's last messages and, when there is room, a capybara drawn with text.
+++ * The "pc" panic screen of Barq OS: what happened in plain words, what is known about it, the
+++ * computer it happened on, the kernel's last messages and, when there is room, the logo drawn with text.
+ + * No picture to decode and no memory to allocate: characters of the kernel's font only.
+ + */
+ +
+ +#include "drm_panic_pc_art.h"
+ +
+-+#define PC_BACKGROUND	0x0b031b
+++#define PC_BACKGROUND	0x0f172a
+ +#define PC_TITLE	0xff5f6e
+-+#define PC_TEXT		0xe6e0f5
+-+#define PC_LABEL	0xb094ff
+-+#define PC_REASON	0xf59836
+-+#define PC_LOG		0x9a93b0
+-+#define PC_LOG_MARK	0xffc85a
+++#define PC_TEXT		0xe2e8f0
+++#define PC_LABEL	0x38bdf8
+++#define PC_REASON	0x67e8f9
+++#define PC_LOG		0x94a3b8
+++#define PC_LOG_MARK	0xfbbf24
+ +#define PC_LOG_BAD	0xff5f6e
+-+#define PC_RULE		0x301782
+-+#define PC_ART_TOP	0xc29bff
+-+#define PC_ART_BOTTOM	0xf59836
+++#define PC_RULE		0x2563eb
+++#define PC_ART_TOP	0x22d3ee
+++#define PC_ART_BOTTOM	0x2563eb
+ +
+-+#define PC_MIN_COLS	64	/* the text is worth more than the capybara */
+++#define PC_MIN_COLS	64	/* the text is worth more than the logo */
+ +#define PC_LABEL_COLS	11
+ +#define PC_TITLE_SCALE	3
+ +#define PC_SCAN_MAX	(128 * 1024)
+@@ -354,7 +354,7 @@ index 000000000..1c2f8c612
+ +	return cols;
+ +}
+ +
+-+/* The biggest capybara that leaves the text its columns, on the right; returns the columns left. */
+++/* The biggest logo that leaves the text its columns, on the right; returns the columns left. */
+ +static int pc_art(struct pc_screen *s)
+ +{
+ +	static const struct {
+@@ -386,7 +386,7 @@ index 000000000..1c2f8c612
+ +	static const char * const footer[] = {
+ +		"Hold the power button to turn the computer off. Please take a photo of this screen.",
+ +		"After the next start, Diagnostics > Logs usually has this log too. Report it at:",
+-+		"github.com/mateusseiboth/android_device_pc_x86_64/issues",
+++		"github.com/ZiadAliGamal/barq-os/issues",
+ +	};
+ +	/* Too big for the stack; only one panic draws, under the panic lock. */
+ +	static struct pc_screen s;
+@@ -427,113 +427,113 @@ index 000000000..ef165523b
+ +++ b/drivers/gpu/drm/drm_panic_pc_art.h
+ @@ -0,0 +1,111 @@
+ +/* SPDX-License-Identifier: GPL-2.0 or MIT */
+-+/* The capybara of the "pc" panic screen, in two sizes (characters). */
+++/* Barq OS' B on the "pc" panic screen, in two sizes (characters). */
+ +
+ +static const char * const pc_art_big[] = {
+-+	"                                                           +{\?!`               .",
+-+	"                                                         (Un\\(*xt\?,       .,~-\?\?+i!.",
+-+	"                                                       ILU{--\?-\?{\\*{~\"^^\"l~_-_i;\"`'l^",
+-+	"                                                      {m*_]]]]]\?-++_\?\?\?\?\?-+ii;\"\",,^ ,'",
+-+	"                                                     +rI,!~+------_++~~ii!!ll\"\"\"\"^^` ,   \"i]}+\"",
+-+	"                                                   \"I1}\\ruvvuxj/(}-iI,^^\",:II^^^``'  \"/Ca@$WqQJn-",
+-+	"                                            \"-*XmoB$$$$$$$$$$$$$$@8#kZUx)+;^'      ]CMB%WQ|1fzJQ0f",
+-+	"                                      `+*Jk%$$$$$$$$$$@@@$$$$@%8M**oaahhbdq0Yx|]l\\wMoahcil\\XJJCLLw\\",
+-+	"                                 \"[nmW$$$$$$$$$@@$$$$$$$@%W#ohddkhbqmmdkkddbkhhkbabppY~'[nvvXJLQ0ZX",
+-+	"                             !fQh8B%8M#*#M&B$$$$$$$$B&#akdddddhhX]\"   .ixdbpppppdpdbw_ ^{fuvzYJLQQt",
+-+	"                          .rdhwLznrjrnuzYLOmqa%$BW*hbddbbbbbbhU\" \"}tnr\\i ,wbdbdddbdddkQ{ .\?rcXYYYr\"",
+-+	"                         ]aY[I,,;IIIIIl!i+]jJYJZdbdbkkkbbbbbbk-}0haahhaawzqbdddddddddpbhmt+]funt]'",
+-+	"                        {B[  ^;;;;;:::^  '\".rLYzUphbkkkbbkkkkbhahbddddddbhbddddddddddddpbhpn_,^.",
+-+	"                       :8O\?`  ^I;;;;;     \"\?XJYYzzqkbkkbbbkbbbbdbbbbbdddddddbdddbbddbbdddpbhmri",
+-+	"                       xWYQ/!`',::::\" .^!1uCJYXXXcXbkkkkkkkbbbbbbbbbdddbbbbddddbbbddpppdddddh*#Z('",
+-+	"                       Y*YLQUr}!,,,,![/vJQLUYYXXzzuZhbkkkkkbbbbbbbbbbbbbbbbbdddddbbaM#ahbdpOQ0waMk*.",
+-+	"                       \\8YCJCQQLx.!YCQQLCJJUUYYXXzvQhbbbkkkkbkkbbbbbbbbbbbbbbddddddda8@B8W#hZn\?l]u0Y+",
+-+	"                       `*wULCJJLQ\",0LCJJJJJUUYYYXXcZhbkkkkkkbbbbbbbbbbbbbbbbbbdbbbbdddo8B@$@&k0t`  ,i.",
+-+	" :{]I'                  \?8LJCCCJ0{ vQJCCCJJUUUYYXXXdkbkkkkkkkkbbbbbbbbbbbbbbbbbbbbbkkdpdhoM8BB*bpt.",
+-+	"\"ZLzzvnf|]i,             )MQUCCJCJ^!O0LCJUUUUUUUYzZhbbkkkkkkkbbbbbbbbbbbbbddbbbdbbbk#8Mokdppba*dbhC\"",
+-+	" uQ)xnttfrnccn*{i\"        -kpJULQUI ;*XLQQQLUUUYXOhkkkkkkkbbkkbbbbbbbbbbbbbbbbbhbdddda8$$8MobqpwXUpO,",
+-+	" lkfXZOOJXur**trccvxt)~\"   'ndmz};+n\\!;!-]{)fYYYmhkkkkbkkkkbkbbbbbbbbbbbbbbbbbba&MokdpbdaB$B8#mZL*\\uj   ..",
+-+	"  Y0(rn/vYCLQ0Lc}*|\\trvXznt(I;xQQQ0LQQYvrrncYYLdhkkbbbbkkkkbbbbbbkkbbbbbbbbdddbdhB$%#bppXzqW@$Wvrr1[1,   :1;",
+-+	"  {kfvO{UQXvutnv{nxxrf){(*rv0c^:}xYLQQQ0QLCCQqhkbbbbbbbbbbbbbbbbbbbbbbbddddddbbbQU*$$@ow0(\?\?|\\)-;li~~_-\?]]-:",
+-+	"  \"Q0*dvf0Q0C|nunf*((t|]1{[1(dx    \"i[(tnzQdaaaaaaahhhhhhkkkkkkkkkkkbddddbkhkpmJz{-\\r(]!III;,,,;llllI;:,^.,",
+-+	"   (#jXz*wqCUc\\\\/tr\\{}1JJJU*(ubl        .`\"I-|fuzYJQ0OZmmwwqqqqwmmZZwbbbdwLcf1-~lI;,::;;;;;:::,,,,\"\"^^`' \"!",
+-+	"   'qZfXuXmCZZxjft/\\|{CMzjpk\\\\dc      \"_'    :~_})(||||||||||\\/*trvYQLvt{+lIIIIIIIII;;:::,,,,,,,,,,\"^'.  I",
+-+	"    |%uQJndbqO0QJrjf/[wkz0cBx)zai     /i     `|jjffffffffjxnnuzUCUu\\]iIIIlllI;;:::::,,,\"\"^`````''`````^^'';",
+-+	"    '#bvwYZpmwmznt*t(Y$x*j(w%n\\hX     }lI,`  `|rzYXvvczXXXXYJQYf}~lllllI;::;;;:,\"^`'.                ...`^-+",
+-+	"     r$0k0Yhohp0zvrtU$m{*\\*)a$XzMl   l-iIlllI:`^l]fUQCYUUCmZc)~li!lI;:,::;,\"^'         .'`^^`''''         !\?",
+-+	"     ^mu}]_+~upZ00vn@8Wn|**(w$$X*J   .`'\",,:;Il\"`^'\"]Jhbhbn_I!!\"^,::;:,\"`.       .`^,:;;;:\"`;i; .`. ..  '\"~'",
+-+	"     .+_i!lI  0pQLXuvfL$Zzvhoz#&L@+\"iI'     .\" \"!.;;' }mcl,ll, ;; \"^'       '`'`,,;I;;;;,\?XCLQX(](}' .\". ^",
+-+	"     \?[Ill:\",\"!!i1LwLJLbdZdBLvxYX%Q__;:\" .'    f|  \"I;  `I;^` ^n\?      '^\",::`^,,I,\":::;l[vhZX*\\\\*f{,\" :\"",
+-+	"     ]Iil;~++~ll; _hwmOzzcvvUYcvXw$];I;,.`:;, ,x~    \"I\"I^    _n; .`\",:::::,`'\"',';~l;I\"/pm0U:'^^\"i\\//i :l",
+-+	"     ~~lli!lllI,` u$8MhqOLCUczzYJL$b,I;` .I:I _x: ,:::;;::::; ]x, ,;::::::,^    .-\?I;;;:!~1QLf~,^`^(t}\"' \"i",
+-+	"      ~!lllll;\"^^^:+fYOhMWWModm0Q0d$1\";  ,;:I {f. ;;;;;;;;;;; ]/\" ,:::::::^^   '{!`\",,:;;:\\LQYzujtxxrti ' ,~",
+-+	"       lillIIIIlII^     1f(fJwaM8%8$p.\"  I:;',j|\" ;;;;;;;;;I'\"nj[ ^;:::;,^^^'  l,^;lll;\"^' ^;'\"|uc(;\?}:''' ;!",
+-+	"        ^;llII;;;;\"\"^\" `(\\` ''\",-\\rv-'  \";:I +f\\! ;;IIII;;;;\" I!' ,::;;\"'   'i}(/jruczzcnf|\?;`   ^'  .`^`.' ~,",
+-+	"          .\";;;;;:,^\"  \?*t'^:,,' .   '  ;:::: .^ ,lIIllIIII;I  . ,;:;^ ^I+\?[{1}-~I,^''\"i[\\rvzn*\?,  ^^`''``. `-",
+-+	"          `^ '^\"\"^^`  ~|*l ,\"\"\"\"  :`   \":;;;I^^,^!iii~~~~~~~~~!l!!i!'~*rf*|1{}}{{{}[\?~;.  :+1funr(:  ^^^``'. ~,",
+-+	"          )I         _(\\i ^\"\"\",`  '\"'  IIl~_-\?-\?[}1)||||\\|||(||(11[\"fc\\{}++][[[[]]]\?\?\?\?\?l'  :~[tjjr[  .'``.. I!",
+-+	"         '/,      'l}({, ^\"\"\"\"\"  '`,^.~__----\?]]\?][}[}{{1((|/tttfj:fr\?}]I]1}[}]-\?\?\?--___-l\"  \"i~\\t*f|    '.  I!",
+-+	"          -|l``,l\?{)[I  \"\"\"\"\"\"^`:;Il:l-___-+~i!!i!lli-_+illii!I!~I'|-}+^}1][[~l~----__+~!:,\". :~i|*\\*)       +,",
+-+	"           :-][[[-!\"  ^,,:;;;;;!i~+_--+_++\?*nLCvfxcY$$$$$cf(1*uf(]\" ,, -{-\?_\"I-\?--_+III;:,,^'  ii-/\\|\\\"     \"i",
+-+	"               .'  '\",::Il!~++--_+~!ll!IIi\?Z$$$$$Wabpmwph#%$$$$$b1i,`' I~+l ,\?_+~!;' ````'..'. ;~i1){{;    `;",
+-+	"                 `^I!~+_\?]\?-_~!lIIIlliiQ@@@$$$L\?+!ll!llllli-r$$$$BB%f!\"     '^^^.      `\"\"\"    i~~}}}{.",
+-+	"                  jOOXj(]+!III;IIIllli+xJJQB$$$qUuj*()(\\tvLb$$$$#LJU{!!I,\"\"\"'   .^;!i~ilI,:.  'l!\?11{,",
+-+	"              \"-+ lI_[(/t**\\({[-+ilI;;I::I\\h$$$$M8%$$$$$$$BMaB$$q1I;l!I;;;:;!+\?}}[\?~;^    .^|QJ~i+lI",
+-+	"           (r\\zaY_l^'     ',I~-[{)()))}]\?__-\?}~;;l~\?LwmmC-ill~]-+~ilIIl~-[1)}\?~;^     `;+{\\frtt}]\?",
+-+	"          `-lIli\?}][{1{[\?+l:^.    .`,!+]{)|\\|((1}]_~;:::;~+++~!l!~\?}|**|}_I^     ^I+[1)1{\?+l,'   \"",
+-+	"          '`\"~:.   '`'\"Ii-][}{1{]-~I\"'     `,l+]1\\tjrrjt\\){[]}\\jnnr|]!^    .,!\?{((1]+l,`.     !/l",
+-+	"           .p8} rm(.^+I`    ^^^;!_]}{11{}\?+!:^.    .\"I+}|fuYUXr)~\"    `;+[)||)]+l\"`       lu( +Q(",
+-+	"           ^zv^ Lb- r%U `JJ_ \"l,`   .\":I!+]1)(((1}\?~I\"'    `l`   \"l-{|/\\([+l,^'   .`\" ^vC`'uf ^*[",
+-+	"           'UJ, zYI /C] lbm; Y%z.`cu_..^``'  `;!+]{)|*tt/||1{{\\tjjt|}_l,^`'   .;_ ^umi (u, \\t ,t_",
+-+	"            :!  |uI tm( IQn` nL- lhb~ \\W0\" |*+'   `^'`:~])rYmwCf}i:^'.'    if- *q- -ri 1v, )\?",
+-+	"                    `_: ,vx' cm} IJn^ |O/ ^h#{ )hLI +{~\"'^\"I}/~\"`'''`. iXf ~Ox lx- ]v~ _-",
+-+	"                             ;}; ;Xz, /w* ^Uv; tpu  pBz  \"^`\"I ''' im0 `zu `t* +z_ ;l",
+-+	"                                   '  I\\_ ^YJl tmt  XU-  `^^;~''.  'fv` tr \"f{ '\"",
+-+	"                                            \"  ~j{  XO}     ',     'tc` 1-",
+-+	"                                                    ^!`             _!",
+++	"",
+++	"",
+++	"",
+++	"",
+++	"",
+++	"",
+++	"",
+++	"aoMoMoMMMMMMMMMMM#M#MM#M#M######W####W#W#WW#WMooom- vj\?~",
+++	"ooMMMMMMMMMMM#M#M##M#M###########W#W#WWWW#WWWW&&O~ v88&#hqUt+",
+++	"aMoMMoMoMMMMMM#MMMM#M#M##M#M######W#W##W#W##&&d<  >&#WWW&&88WkY>",
+++	"oooooMoMoMMMMMMMMMMM#M#M##M#M####M#W####W##Wox    a&WWWWWW#W&&8&kn",
+++	"aMooooMoMoMMoMoMMMMMM#M#MM#M#M##M#M######W#J:    0&WWWWW&WWWWW#W&&Mv",
+++	"aoMooooMoMoMMoMoMMMMMMMMMMM#M#M####M##M#Wq>     t&#WWWWWWWWWWW&WW#&8k<",
+++	"aaooooooMoMooMoMoMMoMooMoMoMMMMMMMMMM#Wax      ~##W#WWWW#WWWWWW&W&WW&Wt",
+++	"aoaooooooMooooMoMoM#M#M###########W#W#J-       qW##W#WWWW#WWWWWW&WWWW&&1",
+++	"aaoaooooooMooooMoa1\?\?\?\?i\?\?\?\?i\?\?\?\?\?\?\?1<        z&M#W####W#W#WWWWWWWWWWW&M-",
+++	"aoaoaooooaooooooMk                    ~~     >WM########W#W#WWWWWWWWWW#8U",
+++	"haoaoaooooaoooooMh                  >ni      k####M######W#W#WW#W#WWWW#Wa",
+++	"aaaoaoaooaoaoooooh                iOY~      0WM####M######W####W#W#WWWWWW+",
+++	"haaaoaoaaoaoaooaMk              1qqi       fWM#M##M#M###########W#W#WWWWW=",
+++	"haaaaoaoaaoaoaoooh           :nhox        ~aMMM#MM#M#M####M######W#W#WWW#-",
+++	"haaaaaoaaaaoaoaaok         +Ya#O:         w#oM#MMMM#M#M##M#M######W#W##Wd",
+++	"kaaaahaaaaaaoaaaoh       iOM#d>          v#oMMMMMMMM#M#M##M#M######W#WM&j",
+++	"hhaahahaaaaaaoaaak     fwoMan           >MoMMMoMMMMMM#M#MM#M#M######WMWq",
+++	"kahaahahaaaaaaaaok  -vboMo0~            bMaoMooooMoMoMMoMMM#M#M####MMWk-",
+++	"hhahhahahaaaahaaak<Uhoood1             O#MMMM#M#MM#M#M####MM#M#M##M#Wq-",
+++	"khhhhhahahaahahaahooaoaz              <wmwwwwwwwwwwqwwwwmk#MM#MMo#Wov",
+++	"khhhhhhahahhahahaahaaZ=                                 jhMMMM###hY~",
+++	"khhhhhhhahhhhahahhobf                                 <qMMMMMokOt",
+++	"khkhhhhhhahhhhahaaY-                                 YMMooMMMkv=",
+++	"kkhkhhhhhhahhkhaw>                                 tkMoooMoMMM#Mamx+",
+++	"khkhkhhhhhhahakx                                 +ZMooooMoMooMoMM##owt",
+++	"bhhkhkhhhhkhhJ~                                 naoaoaoooMooooMooooMM#bj",
+++	"kkkhkhkhhhhkkZOmZmmmmZmmmmmmwmwz              iqMaooMMooaoMooooMoMooMoMMq<",
+++	"bkkkhkhkhhkhkhahahaaaahaaaaaaoh+            ~JoooMwnzwaoMaooooooMooooMooMo1",
+++	"kkkkkhkhkkhkhkkhkhkhhkhkhhhhka1            fkMoa0i    -jqMaoooooooooooMoooMi",
+++	"bkkkkkhkhkkhkhkhhhhkhhhhhhahaU           <ZookY+         noaooooaooooooMooMh",
+++	"bkkkkkkhkkkkhkhkkhkhkhhhhhhaq           zooqx:            zMaooooaooooooMooMz",
+++	"bbkkkkkkkkkkkhkhkkhkhkhhhhkh<         tkoZ\?               -hoaooaoaooooooooMd",
+++	"bkbkkkkbkkkkkkhkkkkhkhkhhkax        =ZaJ=                  koaaaoaoaooooooooa",
+++	"bbkbkkkkbkkkkkkhkkkkhkhkkaO        zdY-                   =aaaaaaoaoaooooaooa",
+++	"bkbkbkkbkbkkkkkkkkkkkhkkkb-      1Jx                      maaaaaaaoaoaooaoaok",
+++	"dbkbkbkkbkbkkkkkkkkkkkhkh\?     ~f1                      <waaaaaaaaaoaoaaoaoo0",
+++	"bbbkbkbbkbkbkkkkbkkkkkbhz      ~                     +fZaaaaahaaaaaaoaoaaoao<",
+++	"dkbbkbkbbkbkbkkkkbkkkkkw         iiiiii\?iiii\?i\?1fnYZqhoaahaahahaaaaaaoaaaaMY",
+++	"bbkbbkbkbbkbkbkkbkbkkbk+       \?qhhahhhhahahaahahaaaahhhhahaahahaaaaaaaaaom",
+++	"bkbkbbkbkbkkbkbkkbkbbhf      ~JhkkkkkkkkkhkkkkhkkkkhhhhhahahhahahaaaahhaoO",
+++	"dbkbkbbkbkbbkbkbkkbbkJ      xkkkkkkkkhkhkhhkhkhhhhkhhhhhhahhhhahahaahaahx",
+++	"bbbkbkbbkbkbbkbkbbkbq:    iwhkkkkkkkkkhkhkkhkhkhhkhkhhhhhhahhhhahhhaohU~",
+++	"dkbbkbkbbkbkbkkbkbbk>   ~Ukkbkkkbkkkkkkhkkkkhkhkhhkhkhhhhhhhhhkhaaaqv+",
+++	"bbkbbkbkbkkbkbbkbbkv   jbhbkbkkbkbkkkkkkhkkkkhkhkkhkkkkhkhhhaaakwz>",
+++	"bkbkbbkbkbkkbkbkkkZ  iZkbbkbkbkkkkbkkkkkkkkkkkhkhkhhhhhhahkw0v\?~",
+++	"dbbbbbbbbbbbbbbbbb+ zkkdbbbkbbbbkbbbbkbkbkkbkbbbddwmOJzj1<-",
+++	"",
+++	"",
+++	"",
+++	"",
+++	"",
+++	"",
+++	"",
+ +};
+ +
+ +static const char * const pc_art_small[] = {
+-+	"                                         :1{]i.        `,\".",
+-+	"                                        *v|}1/\\}I   `l-\?+I::",
+-+	"                                      ,ct+_\?-_-][\?\?--+~;\"\"^.,",
+-+	"                                      [_!]}}[\?+!;:::;II\"\"\"\"  \"l\\XYr{,",
+-+	"                               .l{rUwa#&BB%&WobwLv*}i:^    lrb@WLcUQL|",
+-+	"                          ;}uZ#$$$$$$$$$$$$@8WWWM##apmLvt1Xa*kt~)vUJLw{",
+-+	"                     :1uZ#$$$$$$$$$$$@%W#akdkbX|\?\?)zbbbkhhkbL^ *zcYCQZ\\",
+-+	"                   \\C0QJzunncUOda%BWohbddddhJl;]|\\};]bddpdddqJ(,+rYUJx\"",
+-+	"                 \"Qf!,\"\",,;:,:!tJUObbbbkkkbhcchaaaak0ddddddddbhZf{1{+",
+-+	"                 qJ  'I;;I\"   ^\\LXzLhkkkbkkbhhbdddpdkbddddddddpbhmt:",
+-+	"                ]*Uu_^^,,^'^~|zCYXXvOhbkkkbbbdbbbdbbbbddbbdbbdppqpa*0[",
+-+	"                ]oYQLzfi,|rXLQCYYXXvYhbbkkbbbbbbbbbbbbbddddk#8WohmYfvmYi",
+-+	"                'qZUCLZ*`OQLJJJUYYXzJkbkkkkbbbbbbbbbbbbbdbbdpa8B@BaX- :_.",
+-+	",f/]!\"           ~hQUJJU`jZLCJUJUUYzmkbkkkkkbbbbbbbbbbbbbbbkokdbh*8MkQI",
+-+	"iZjzvnrt\\}+;'     lmmJUQ+ tXJCCUUUX0hbkkkkbkbbbbbbbbbbbbkbdda&%8obqdO0q-",
+-+	" ucvUYzXcvunxt\\1_I \"t0C(}r{-[1|fXYZhkkbkkkbbbbbbbbbbbbbdbWWappdh@$%bQxtn.  '",
+-+	" _Z*z*JYXzU\\*fjrjxnx\\_|XOZZ0CYYJ0dhbbbbbbbbbbbbbbbbddddbkq#$@*dcfUwC1}--i\";\?-",
+-+	"  LzQnU0C*jrjt\\/[1({XU  ^i[|fvLphhhhhahhhhhhhhhhbbbkkkbqQn}jc*[+;,,,;;lIl!I,^",
+-+	"  {pnnzwJU**t*1{JJUX1m)     ' .\"\?(txvzXYYUUUUYULZdwQzf)-il;\"\"\",:;;:::,\"^`. :",
+-+	"   mJUumwZUYrf\\\\#YY#fxZ    ];   `(//\\\\\\\\\\/*txvcnf(-!I:;;;;;;;:,\"^^^^^^^^``'\".",
+-+	"   (WCZZadZcft|bQ**Uo*w)   [l,^ ^(rzYXczzYLLc/]iI;;;II;:,^'.             '',\?",
+-+	"    bQufv0pLUfq$u)\\}M$Cw  `I:;IlI\"^l[nmwqZr[!,;I;;:,^'      '^^,^'^`       ,i",
+-+	"    --lI.'QQQXUz*Ouwphha/`I.   .^`l'\"^+Cv~::'I'`^.     .'^:;;;;:\\vYn]{_  ' `",
+-+	"   ,\?llIl;!!~J0J0OLbCxcZo+!;`.`' ~\\ '\"` ^\"` \"r    '^,:,^\",\";;;:(Cdu[[{\\\?!^,",
+-+	"   \"+lliiiI\" Q%owLUzccvXBx^I..;I |\? ^^;;;\"^ i* `:;;;;,.. ^+~II:|nOj,' lf(^ I.",
+-+	"    IilllI,\",~|uJpkaakdq*$l, `;: t; I;;;;;l'\?/ ^;::;,\"'  i,'^^\".~zvrnrft\\\" .l",
+-+	"     \"lllIII;    }1I1fv0d#+  ;I'~xi I;;;;;;.]1'^;;:^.  '~][(\\|1]i,  ~1!\"l^' '!",
+-+	"       ',;;;:,, ,t\? `'  ^ . `;:,.;.^IIII;;I\"  .;;`^;~+-1{]-+~+]\\rnf{;  ''``` ,;",
+-+	"       :' '^`' ^((.^,:\" `'  :;I!;:I+-\?\?\?\?\?\?-_~++:[**(11}[[]-+l^ 'i(xn*~ .^^`..i",
+-+	"       (`    .i(]''\"\"\"  ', :~+-\?][}}{}{1(\\/tttf_/t{+_][}\?\?\?\?\?\?]i' `~1fj{  .'  i",
+-+	"       ~]::I-{]: `\"\"\"^`:Ill----~~ili~1*\\}lll!~~:{-l+{}\?!~---_+~l;^ \"i{/t}    .i",
+-+	"        `IliI` .,:;l!i+++++iI;]w$$hppB$$Bwwd#p|^ ` ]\?!\"+\?-+I\",\"^^`' i~(().   :",
+-+	"             ;++~~+++~illll+0ba$$Zt)]+i~-(r%$$*kJl''^  :\"`   .^\"\"   ~+}{[",
+-+	"            .fXut(}\?+ilI;II~juZ$$@wQCCCQZwh$$$Outil,^^``\";l~iI,`` i+l+}\?`",
+-+	"        -]xU!\"^\";li+-\?][[]]-il{zLvfxcW$$#uftzu],,Il~-]]\?_l,' .`;_(Xv\?-'",
+-+	"       ^_;_\?~+-_~iiI:,\"^\",Ii+\?]\?\?]]\?_+~iIIII;!-1((1\?i:' .^;~\?][]+;^' ^",
+-+	"        lv;'\?, ^,:\"I+~_-\?_ilI,\"\",;l~\?{(\\tfrrxf(\?I^.'\"l_[{{-!,^  .l _r",
+-+	"        1p')a^-wl`r+ I;^'^l!l_]]\?--~l:,\"\";+\?,'`,i\?{)1\?i;`  ^` \\['YI:x\"",
+-+	"        +u }J }Z.ia_'kj nz':},.^,;:i]]{)(|*tjf*([+I. .' I( )z |* tI`\?",
+-+	"           .l I* IJ:^Z] LX /k\"lp[ t{ ,l;;+(Xj+,`   \?+ X]\"J^Ix -\? \"",
+-+	"                     \?; */ (C _pI`hj Jp\" ^';` ' )U /u f{ f`^I",
+-+	"                           .I \"*^`U[ Xz  .'I^   +X._( ~\"",
+-+	"                                  .  ~]         :}",
+++	"",
+++	"",
+++	"",
+++	"",
+++	"",
+++	"aMMoMMMMMMMM#M#M######W####W#W####Mx 0Uj>-",
+++	"ooMMMMoM#MMMM#M#M######W#W#WWW#W&k\? v8&&&odU\?",
+++	"aoooMoMoMMMMMM#M#M##M#M#######WMx  >&#WWW&&&8aJ+",
+++	"oooooMoMoMMMMoMMMMMM#M#M##M##WO-   aWWWWWWW#W&&WJ",
+++	"aoooooMoMoMMMMMM#M#M######WWbi    O&WWW#WWWWWWWW8h+",
+++	"aooooooMoMoMokhkhhkhkhhhhhhn     tWM#W#W#WWWWWWW#&o-",
+++	"aaooooooMoood                   ~M####W#W#WWWWWW&#8O",
+++	"aoaooooaoooMq            :1<    wW#####W#W#WW#W#WWWW-",
+++	"aaoaaoaoaoooq          ~zY+    vWM##M########W#W#WW&i",
+++	"hoaaaaoaoaaMq        =0q1     >#MMMM#M#M######W#W##&<",
+++	"haaaaaaoaoaoq      imoY       bMMMMMM#M#M######W###o",
+++	"hhaaaaaaoaaoq    tdMw+       J#oMMMMMM#M#M######WM&v",
+++	"kahaaaaaaahow ~nbMkt        1#oMoMMoMoMMM#MM#M#MM&Z",
+++	"hhahaahahaaadYhMoY         +aMMMMMMMMMMMoMMMMMMW#U",
+++	"khhhhhahahaaaoom<          -<==<=<==<<=+YMMMM##mi",
+++	"khhhhhhahahhobj                       -0oMMoqx~",
+++	"kkhhhhhhahaaJ~                       noMMoMMqY1~",
+++	"khkhhhhhham>                       >qooooMoM###owj",
+++	"kkhkhhhhhO>+<==<=<==<==          :YMMooooooooooMM#kf",
+++	"khkhkhhhhbhahahaaaaaaot         tkMowmhoooooooMooaM#Z",
+++	"bkhkkkkhkhkhhkhkhhhhaU        +mMaJ<   1Zooooooooooo#m",
+++	"bkkkkkkkhkhkhhhhhhhhq        zokv~       zooooaoooooo#n",
+++	"bkbkkkkkkhkhkhhhhkha<      \?bbf           booaoaooooaok",
+++	"kbkbkkkkkkhkkkkhkkhx     =JZ\?             qoaoaoaoooooo",
+++	"bkbkbkkkkkkkkkkkkhZ     fYi              iaaaaoaoaooooh",
+++	"bbkbkbkkbkbkkkkkkb-   +\?+               fkaaaaaoaoaooom",
+++	"bbbkbkbbkbkbkkkkk\?                :~<tUdohaaaaaaoaaaao>",
+++	"bkbbkbkbkkbkbkkkY     <mdqdqdddddbkhaaaahahaaaaaaahaov",
+++	"bbkbbkbkbkkbkbkw    -Yhkhhhhhhhhhhhhkhkhahahaaaahhoan",
+++	"bkbkbbkbkbkkbbb=   tdhbkkkkkkkkhkhkhhhhhhahhhhhaaam>",
+++	"bbkbkbbkbkbbbkj  <OkbbkkkkkhkhkkhkhkkhkhkhhhaaakJi",
+++	"bbbkbkbkkbkbk0 -vkkbkbkkkkbkkkkkkhkhkhhhhhhbmY\?:",
+++	"dbbbbbbbbkbbq-\?qkdbkbbbbkbkbkkbkbbbdqmOJnt<-",
+++	"",
+++	"",
+++	"",
+++	"",
+++	"",
+ +};

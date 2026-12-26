@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 10:40:23 +0200
+Subject: [PATCH] Saved logs have the system's name
+
+---
+ core/src/org/lineageos/pcdiagnostics/core/LogBundle.kt       | 2 +-
+ core/tests/org/lineageos/pcdiagnostics/core/LogBundleTest.kt | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/core/src/org/lineageos/pcdiagnostics/core/LogBundle.kt b/core/src/org/lineageos/pcdiagnostics/core/LogBundle.kt
+index d477ad5..45b2ebc 100644
+--- a/core/src/org/lineageos/pcdiagnostics/core/LogBundle.kt
++++ b/core/src/org/lineageos/pcdiagnostics/core/LogBundle.kt
+@@ -22,7 +22,7 @@ object LogBundle {
+ 
+     private val STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmm")
+ 
+-    fun buildFileName(time: LocalDateTime) = "lineage-pc-logs-${STAMP.format(time)}.zip"
++    fun buildFileName(time: LocalDateTime) = "barq-os-logs-${STAMP.format(time)}.zip"
+ 
+     /**
+      * Writes [parts] as a zip into [destination] (left open) and returns the files whose part failed.
+diff --git a/core/tests/org/lineageos/pcdiagnostics/core/LogBundleTest.kt b/core/tests/org/lineageos/pcdiagnostics/core/LogBundleTest.kt
+index fa9031a..f85c4c8 100644
+--- a/core/tests/org/lineageos/pcdiagnostics/core/LogBundleTest.kt
++++ b/core/tests/org/lineageos/pcdiagnostics/core/LogBundleTest.kt
+@@ -82,7 +82,7 @@ class LogBundleTest {
+ 
+     @Test
+     fun `the file name carries the date and time`() {
+-        assertEquals("lineage-pc-logs-20261126-0905.zip", LogBundle.buildFileName(LocalDateTime.of(2026, 11, 26, 9, 5)))
++        assertEquals("barq-os-logs-20261126-0905.zip", LogBundle.buildFileName(LocalDateTime.of(2026, 11, 26, 9, 5)))
+     }
+ 
+     @Test

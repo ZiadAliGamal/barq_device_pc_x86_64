@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 23:09:14 +0200
+Subject: [PATCH] X11 windows show in a virtual machine
+
+Its 3D card has no format modifiers. Xwayland starts with glamor on it, then
+cannot make one buffer that the compositor takes: every X11 program, and with
+them every Windows one, ran without a window. It draws in shared memory there.
+---
+ x11/build_in_container.sh | 20 ++++++++++++++++++--
+ 1 file changed, 18 insertions(+), 2 deletions(-)
+
+diff --git a/x11/build_in_container.sh b/x11/build_in_container.sh
+index 570826c..954968f 100755
+--- a/x11/build_in_container.sh
++++ b/x11/build_in_container.sh
+@@ -32,17 +32,33 @@ build_xwayland() {
+ 
+ # Xwayland's entry: points the bundle's Mesa at its own drivers, then runs the real Xwayland. The paths
+ # stay in Xwayland's environment only; the container's apps keep their distro's Mesa.
++# A virtual machine's 3D card knows no format modifiers: glamor starts on it, then makes no buffer that the
++# compositor takes, and no X11 window ever shows. There Xwayland draws in shared memory.
+ build_launcher() {
+ 	cat > /build/launcher.c <<EOF
+ #include <stdlib.h>
++#include <string.h>
+ #include <unistd.h>
++static int is_virtual_gpu(void)
++{
++	char path[256];
++	ssize_t length = readlink("/sys/class/drm/renderD128/device/driver", path, sizeof path - 1);
++	if (length < 0) return 0;
++	path[length] = 0;
++	const char *driver = strrchr(path, '/');
++	driver = driver ? driver + 1 : path;
++	return !strcmp(driver, "virtio-pci") || !strcmp(driver, "vmwgfx");
++}
+ int main(int argc, char **argv)
+ {
+-	(void)argc;
++	char **args = calloc((size_t)argc + 2, sizeof *args);
++	if (!args) return 127;
++	memcpy(args, argv, (size_t)argc * sizeof *args);
++	if (is_virtual_gpu()) args[argc] = "-shm";
+ 	setenv("LIBGL_DRIVERS_PATH", "$ROOT/lib/dri", 1);
+ 	setenv("GBM_BACKENDS_PATH", "$ROOT/lib/gbm", 1);
+ 	setenv("__EGL_VENDOR_LIBRARY_DIRS", "$ROOT/share/glvnd/egl_vendor.d", 1);
+-	execv("$ROOT/bin/Xwayland.bin", argv);
++	execv("$ROOT/bin/Xwayland.bin", args);
+ 	return 127;
+ }
+ EOF

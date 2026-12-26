@@ -1,0 +1,99 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 18:03:45 +0200
+Subject: [PATCH] installd: take add-ons that are EROFS images
+
+pc-init mounts them as well as ext4 ones, and an image that is made on the computer itself is best made so: from a tar
+stream, compressed, with owners and labels, without mounting anything.
+---
+ README.md            |  2 +-
+ installd/src/addon.c | 28 +++++++++++++++++++---------
+ installd/src/addon.h |  4 ++--
+ 3 files changed, 22 insertions(+), 12 deletions(-)
+
+diff --git a/README.md b/README.md
+index 948de60..b6db460 100644
+--- a/README.md
++++ b/README.md
+@@ -468,7 +468,7 @@ compression, as `device/pc/pc_x86_64/addons/make_addon.py` writes it), told by i
+ `OK type=addon name= description=<title> size=`, and `APPLY_PACKAGE` writes `addons/<NN>-<name>.img` (NN above every
+ existing one, or the same file when the name is already there) with a `.json` next to it (name, title and the optional `version` of `addon.json`; `ADDONS` reports it, empty when there is none), then `OK reboot=1`. An add-on
+ is not signed: `bad_package` unless `addon.json` says format 1, Android 17, arch x86_64 and a name of `a-z0-9-`, and the
+-image is ext4; `bad_request` for the names `google` and `none`. Updates keep `addons/`.
++image is ext4 or EROFS; `bad_request` for the names `google` and `none`. Updates keep `addons/`.
+ The add-on `google-apps` (everything of the Google apps edition, Chrome included, over the microG edition: Google Play services, Play Store, the Googlebook apps; it replaces the `chrome` add-on: installing it removes that one, and `chrome` is refused with `addon_included` while it is in; see the
+ device README) is the one case where the edition is not told by Phonesky: its image carries the folder
+ `product/etc/pc-addons/google-apps`, which `find_running_flavor` (and `Updates.findEdition`) read first as `microg`, so
+diff --git a/installd/src/addon.c b/installd/src/addon.c
+index 3185e47..a9a3ac4 100644
+--- a/installd/src/addon.c
++++ b/installd/src/addon.c
+@@ -28,8 +28,7 @@
+ #define ZIP_DIR_MAX (64 * 1024)
+ #define ZIP_TAIL_MAX (ZIP_DIR_MAX + 22)
+ #define ZIP_MAX_ENTRIES 16
+-#define EXT4_MAGIC_OFFSET 1080
+-#define EXT4_MIN_BYTES 4096
++#define IMAGE_MIN_BYTES 4096
+ #define COPY_CHUNK (1 << 20)
+ #define MAX_ADDONS 64
+ #define FIRST_PREFIX 10
+@@ -185,12 +184,23 @@ static int read_addon_json(const char *text, size_t len, struct addon_zip *z)
+ 	return 0;
+ }
+ 
+-static int is_ext4_image(int fd, const struct zip_entry *image)
+-{
+-	unsigned char magic[2];
+-	return image->size >= EXT4_MIN_BYTES &&
+-	       pread(fd, magic, sizeof magic, (off_t)(image->offset + EXT4_MAGIC_OFFSET)) == (ssize_t)sizeof magic &&
+-	       magic[0] == 0x53 && magic[1] == 0xEF;
++/* The two kinds of images that pc-init mounts for an add-on: ext4, and EROFS, which is compressed. */
++static int is_system_image(int fd, const struct zip_entry *image)
++{
++	static const struct {
++		off_t offset;
++		unsigned char magic[4];
++		size_t size;
++	} KINDS[] = {
++		{ 1080, { 0x53, 0xEF }, 2 },
++		{ 1024, { 0xE2, 0xE1, 0xF5, 0xE0 }, 4 },
++	};
++	unsigned char found[sizeof KINDS[0].magic];
++	for (size_t i = 0; image->size >= IMAGE_MIN_BYTES && i < sizeof KINDS / sizeof *KINDS; i++)
++		if (pread(fd, found, KINDS[i].size, (off_t)image->offset + KINDS[i].offset) == (ssize_t)KINDS[i].size &&
++		    !memcmp(found, KINDS[i].magic, KINDS[i].size))
++			return 1;
++	return 0;
+ }
+ 
+ const char *open_addon_zip(struct addon_zip *z, int fd)
+@@ -202,7 +212,7 @@ const char *open_addon_zip(struct addon_zip *z, int fd)
+ 	if (fstat(fd, &st) || !S_ISREG(st.st_mode) || find_members(fd, (unsigned long long)st.st_size, &image, &json) ||
+ 	    !json.size || json.size > ADDON_JSON_MAX ||
+ 	    pread(fd, text, json.size, (off_t)json.offset) != (ssize_t)json.size ||
+-	    read_addon_json(text, json.size, z) || !is_ext4_image(fd, &image))
++	    read_addon_json(text, json.size, z) || !is_system_image(fd, &image))
+ 		return "bad_package";
+ 	z->image_offset = image.offset;
+ 	z->image_size = image.size;
+diff --git a/installd/src/addon.h b/installd/src/addon.h
+index 746cb8e..6683cac 100644
+--- a/installd/src/addon.h
++++ b/installd/src/addon.h
+@@ -1,5 +1,5 @@
+ /*
+- * Add-ons for the running install: an ext4 image laid over the system by pc-init at boot (the .img files of addons/, see
++ * Add-ons for the running install: an ext4 or EROFS image laid over the system by pc-init at boot (the .img files of addons/, see
+  * device/pc/pc_x86_64/addons/make_addon.py). The app hands over the add-on zip (addon.img and addon.json,
+  * stored without compression); the image goes into addons/<NN>-<name>.img with a <NN>-<name>.json next to it
+  * that says who added it. Updates keep addons/ (patches/ goes away); a restart applies a change.
+@@ -54,7 +54,7 @@ struct addon_info {
+ 
+ /* The file starts like a zip (a seekable regular file only). */
+ int is_addon_zip(int fd);
+-/* Errors: bad_package (not a stored zip, wrong format, Android or architecture, not an ext4 image). */
++/* Errors: bad_package (not a stored zip, wrong format, Android or architecture, not an ext4 or EROFS image). */
+ const char *open_addon_zip(struct addon_zip *z, int fd);
+ /* Installing google-apps removes the chrome add-on in the same call (its files are in google-apps).
+  * Errors: not_installed, mount_failed, bad_request (a name the installer keeps), addon_included (chrome while

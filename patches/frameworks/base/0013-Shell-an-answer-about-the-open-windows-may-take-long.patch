@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 23:41:48 +0200
+Subject: [PATCH] Shell: an answer about the open windows may take longer than
+ two seconds
+
+On a slow computer that was opening a window, the taskbar got an empty list
+and all open apps left it until the next change.
+---
+ .../android/wm/shell/common/ExternalInterfaceBinder.java | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/common/ExternalInterfaceBinder.java b/libs/WindowManager/Shell/src/com/android/wm/shell/common/ExternalInterfaceBinder.java
+index d6f4d81b..3666af40 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/common/ExternalInterfaceBinder.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/common/ExternalInterfaceBinder.java
+@@ -20,12 +20,19 @@ import android.Manifest;
+ import android.os.IBinder;
+ import android.util.Slog;
+ 
++import java.util.concurrent.TimeUnit;
+ import java.util.function.Consumer;
+ 
+ /**
+  * An interface for binders which can be registered to be sent to other processes.
+  */
+ public interface ExternalInterfaceBinder {
++    /**
++     * On a slow computer the shell's thread needs more than ShellExecutor's two seconds while a window
++     * opens. The launcher then got an empty list of tasks, and every open app left the taskbar.
++     */
++    int REMOTE_CALL_TIMEOUT_SECONDS = 10;
++
+     /**
+      * Invalidates this binder (detaches it from the controller it would call).
+      */
+@@ -61,7 +68,7 @@ public interface ExternalInterfaceBinder {
+             try {
+                 controllerInstance.getRemoteCallExecutor().executeBlocking(() -> {
+                     callback.accept((T) controller);
+-                });
++                }, REMOTE_CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+             } catch (InterruptedException e) {
+                 Slog.e("ExternalInterfaceBinder", "Remote call failed", e);
+             }

@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:14:08 +0200
+Subject: [PATCH] rootdir: b43 takes the Broadcom cards that only wl had
+
+Broadcom's wl module is not in the image: its license makes whoever hands it
+on answer for it. The bcma and ssb bridges leave the cards on wl's list alone,
+so a BCM4331, BCM4311, BCM4312, BCM4321, BCM4322, BCM43131 or BCM43217 had no
+driver at all. b43 runs all of these, so its bridges are told to take them,
+and the firmware is fetched as for its other cards.
+---
+ rootdir/pc-b43-firmware.sh | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/rootdir/pc-b43-firmware.sh b/rootdir/pc-b43-firmware.sh
+index 6bd0e57..799d60c 100755
+--- a/rootdir/pc-b43-firmware.sh
++++ b/rootdir/pc-b43-firmware.sh
+@@ -329,6 +329,26 @@ bind_store() {
+ 
+ load_b43() { /system/bin/modprobe -d $modules b43 || note "cannot load b43"; }
+ 
++# An image without Broadcom's wl module: the bridges leave these cards to it (kernel/patches/0011), so they would have no
++# driver at all. b43 runs them (802.11g), so its bridges are told to take them. Nothing else runs the 802.11ac cards
++# (BCM4352, BCM4360) and the BCM43142.
++adopt_cards() {
++    [ ! -e "$modules/wl.ko" ] || return 0
++    for dev in /sys/bus/pci/devices/*; do
++        [ "$(cat "$dev/vendor" 2> /dev/null)" = 0x14e4 ] && [ ! -e "$dev/driver" ] || continue
++        id=$(cat "$dev/device")
++        id=${id#0x}
++        case $id in
++            4331 | 43a9 | 43aa) bus=bcma bridge=bcma-pci-bridge ;;
++            4311 | 4312 | 4315 | 4328 | 4329 | 432b | 432c) bus=ssb bridge=b43-pci-bridge ;;
++            *) continue ;;
++        esac
++        /system/bin/modprobe -d $modules $bus
++        echo "14e4 $id" > "/sys/bus/pci/drivers/$bridge/new_id" 2> /dev/null && note "14e4:$id is for b43"
++    done
++}
++
++[ "$mode" = download ] || adopt_cards
+ cores=$(b43_cores)
+ [ -n "$cores" ] || exit 0
+ if ! needs_download "$cores"; then

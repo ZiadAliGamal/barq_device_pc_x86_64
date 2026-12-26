@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 07:43:49 +0200
+Subject: [PATCH] Printers get to know the system as Barq OS
+
+---
+ core/src/org/lineageos/pcprint/core/http/Http.kt | 2 +-
+ src/org/lineageos/pcprint/PrintApplication.kt    | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/core/src/org/lineageos/pcprint/core/http/Http.kt b/core/src/org/lineageos/pcprint/core/http/Http.kt
+index 157cbe6..ea8eee2 100644
+--- a/core/src/org/lineageos/pcprint/core/http/Http.kt
++++ b/core/src/org/lineageos/pcprint/core/http/Http.kt
+@@ -55,7 +55,7 @@ object HttpWire {
+         val head = StringBuilder()
+         head.append("${request.method} ${request.path} HTTP/1.1\r\n")
+         head.append("Host: $authority\r\n")
+-        head.append("User-Agent: LineageOS-PcPrint/1.0\r\n")
++        head.append("User-Agent: BarqOS-PcPrint/1.0\r\n")
+         head.append("Connection: ${if (keepAlive) "keep-alive" else "close"}\r\n")
+         request.headers.forEach { (k, v) -> head.append("$k: $v\r\n") }
+         request.body?.let {
+diff --git a/src/org/lineageos/pcprint/PrintApplication.kt b/src/org/lineageos/pcprint/PrintApplication.kt
+index b55801e..f5a8933 100644
+--- a/src/org/lineageos/pcprint/PrintApplication.kt
++++ b/src/org/lineageos/pcprint/PrintApplication.kt
+@@ -135,7 +135,7 @@ class PrintServices(val app: Application) {
+     }
+ 
+     /** The computer's name: printers show it as the owner of each job. */
+-    fun userName(): String = Settings.Global.getString(app.contentResolver, Settings.Global.DEVICE_NAME)?.takeIf { it.isNotBlank() } ?: "LineageOS"
++    fun userName(): String = Settings.Global.getString(app.contentResolver, Settings.Global.DEVICE_NAME)?.takeIf { it.isNotBlank() } ?: "Barq OS"
+ 
+     fun language(): String = Locale.getDefault().toLanguageTag().lowercase()
+ }

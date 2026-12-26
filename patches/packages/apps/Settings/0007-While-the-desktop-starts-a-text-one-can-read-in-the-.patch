@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 14:34:17 +0200
+Subject: [PATCH] While the desktop starts: a text one can read in the light
+ theme too
+
+The layout darkens the wallpaper, and wrote on it in the color of text on a light surface.
+---
+ res/layout/fallback_home_finishing_boot.xml | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/res/layout/fallback_home_finishing_boot.xml b/res/layout/fallback_home_finishing_boot.xml
+index 154913e..32dfd35 100644
+--- a/res/layout/fallback_home_finishing_boot.xml
++++ b/res/layout/fallback_home_finishing_boot.xml
+@@ -34,7 +34,7 @@
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"
+             android:textSize="20sp"
+-            android:textColor="@color/materialColorOnSurface"
++            android:textColor="@android:color/white"
+             android:text="@*android:string/android_start_title"/>
+ 
+         <ProgressBar
+@@ -42,7 +42,7 @@
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:layout_marginTop="12.75dp"
+-            android:colorControlActivated="@color/materialColorOnSurface"
++            android:colorControlActivated="@android:color/white"
+             android:indeterminate="true"/>
+ 
+     </LinearLayout>
