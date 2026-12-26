@@ -1,0 +1,111 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 20:25:35 +0200
+Subject: [PATCH] iconloader: the day on the calendar's icon in the digits of
+ the system
+
+---
+ .../com/android/launcher3/icons/DayIcon.java  | 77 +++++++++++++++++++
+ .../android/launcher3/icons/IconProvider.java |  2 +-
+ 2 files changed, 78 insertions(+), 1 deletion(-)
+ create mode 100644 iconloaderlib/src/com/android/launcher3/icons/DayIcon.java
+
+diff --git a/iconloaderlib/src/com/android/launcher3/icons/DayIcon.java b/iconloaderlib/src/com/android/launcher3/icons/DayIcon.java
+new file mode 100644
+index 0000000..8395198
+--- /dev/null
++++ b/iconloaderlib/src/com/android/launcher3/icons/DayIcon.java
+@@ -0,0 +1,77 @@
++package com.android.launcher3.icons;
++
++import android.graphics.Canvas;
++import android.graphics.ColorFilter;
++import android.graphics.Paint;
++import android.graphics.PixelFormat;
++import android.graphics.Rect;
++import android.graphics.Typeface;
++import android.graphics.drawable.AdaptiveIconDrawable;
++import android.graphics.drawable.Drawable;
++import android.icu.text.NumberFormat;
++import android.icu.text.NumberingSystem;
++import android.icu.util.ULocale;
++
++import java.util.Calendar;
++
++/**
++ * The day on the calendar's icon is a picture with 123 in it. With other digits (٢٦) it is written
++ * here instead, in the same place.
++ */
++final class DayIcon extends Drawable {
++    private static final float SIZE = 108f, MIDDLE = 63.3f, WIDTH = 44f;
++    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
++    private final String day;
++    private final boolean isColored;
++
++    private DayIcon(String day, boolean isColored) {
++        this.day = day;
++        this.isColored = isColored;
++        paint.setTypeface(Typeface.create(Typeface.DEFAULT, 700, false));
++        paint.setTextAlign(Paint.Align.CENTER);
++    }
++
++    static Drawable withDigits(Drawable icon) {
++        ULocale locale = ULocale.getDefault();
++        NumberingSystem digits = NumberingSystem.getInstance(locale);
++        if (!(icon instanceof AdaptiveIconDrawable) || digits.isAlgorithmic() || digits.getName().equals("latn")) return icon;
++        String day = NumberFormat.getIntegerInstance(locale).format(Calendar.getInstance().get(Calendar.DAY_OF_MONTH));
++        return new AdaptiveIconDrawable(((AdaptiveIconDrawable) icon).getBackground(), new DayIcon(day, true), new DayIcon(day, false));
++    }
++
++    @Override
++    public void draw(Canvas canvas) {
++        Rect bounds = getBounds();
++        canvas.save();
++        canvas.translate(bounds.left, bounds.top);
++        canvas.scale(bounds.width() / SIZE, bounds.height() / SIZE);
++        paint.setColor(0xFFFFFFFF);
++        if (isColored) {
++            canvas.drawCircle(44, 31.5f, 3, paint);
++            canvas.drawCircle(64, 31.5f, 3, paint);
++            paint.setColor(0xFF1E293B);
++        }
++        paint.setTextSize(42);
++        float width = paint.measureText(day);
++        if (width > WIDTH) paint.setTextSize(42 * WIDTH / width);
++        Rect letters = new Rect();
++        paint.getTextBounds(day, 0, day.length(), letters);
++        canvas.drawText(day, SIZE / 2, MIDDLE - letters.exactCenterY(), paint);
++        canvas.restore();
++    }
++
++    @Override
++    public void setAlpha(int alpha) {
++    }
++
++    @Override
++    public void setColorFilter(ColorFilter filter) {
++        paint.setColorFilter(filter);
++    }
++
++    @Override
++    @SuppressWarnings("deprecation")
++    public int getOpacity() {
++        return PixelFormat.TRANSLUCENT;
++    }
++}
+diff --git a/iconloaderlib/src/com/android/launcher3/icons/IconProvider.java b/iconloaderlib/src/com/android/launcher3/icons/IconProvider.java
+index c79bedd..aee3164 100644
+--- a/iconloaderlib/src/com/android/launcher3/icons/IconProvider.java
++++ b/iconloaderlib/src/com/android/launcher3/icons/IconProvider.java
+@@ -201,7 +201,7 @@ public class IconProvider {
+             final int id = getDynamicIconId(metadata, resources);
+             if (id != ID_NULL) {
+                 if (DEBUG) Log.d(TAG, "Got icon #" + id);
+-                Drawable drawable = resources.getDrawableForDensity(id, iconDpi, null /* theme */);
++                Drawable drawable = DayIcon.withDigits(resources.getDrawableForDensity(id, iconDpi, null /* theme */));
+                 if (ATLEAST_T && drawable instanceof AdaptiveIconDrawable && td != null) {
+                     AdaptiveIconDrawable aid = (AdaptiveIconDrawable) drawable;
+                     if  (aid.getMonochrome() != null) {
+-- 
+2.43.0
+

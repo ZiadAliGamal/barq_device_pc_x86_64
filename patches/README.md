@@ -39,11 +39,16 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0010 | A damaged file about the use of apps does not make the computer start again and again |
 | | 0012 | The tool for screenshots no longer shows up in its own pictures on slow computers |
 | | 0013 | The open programs stay in the taskbar while a slow computer opens another |
+| | 0014 | The date in the bar changes with the language, also on a busy computer |
 | `frameworks/libs/systemui` | 0001 | One family of color for the usual styles, which add purple beside any blue |
+| | 0002 | The day on the calendar's icon in the numerals of the system |
 | `packages/apps/Launcher3` | 0001 | The switch of Barq Connect under its own name |
 | | 0002 | A Linux or Windows program's window has its own icon in the taskbar from the first moment |
 | | 0003 | The icon of a Linux or Windows program has no second, small one on it |
 | | 0004 | The taskbar minimizes the windows of apps that start in the background with the computer |
+| | 0005 | The icons and widgets of the desktop begin at the right in a language from right to left |
+| | 0006 | The first pinned app of the taskbar is beside the Start button there too |
+| | 0007 | The names under the desktop's icons change with the language, also on a busy computer |
 | `packages/apps/Settings` | 0001 | The Bluetooth page finds headphones, keyboards and phones on older Intel chips |
 | | 0002 | A search among the languages that comes too early does not close the page |
 | | 0003 | One's own private DNS name is not replaced by a provider's |
@@ -62,6 +67,7 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0009 | Our name in the scripts |
 | | 0010 | The online location service, which sends the Wi-Fi networks around to a company, is off until one turns it on |
 | | 0011 | The page about Google Play leads to our App center, which gets it from Google |
+| | 0012 | A language stays the chosen one with either kind of numerals |
 | `packages/apps/LineageParts` | 0001 | What counted and sent statistics is taken out |
 | | 0002 | Three taps on the version show our own page |
 | | 0003 | The page about the people behind the base is gone; [licenses](https://github.com/ZiadAliGamal/barq-os/blob/main/docs/licenses.md) names the projects |
@@ -76,6 +82,7 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0003 | Windows of X11 and Windows programs show in a virtual machine too |
 | | 0004 | Installers for Windows have a picture in the title bar and the taskbar |
 | | 0005 | The title bar of a Linux or Windows program is light or dark like all others; it was always dark |
+| | 0006 | Windows and Mac programs get to know the dark theme, the color, the scale and the numerals of the system |
 | `packages/apps/PcTaskManager` | 0001 | The system's own programs under our name |
 | | 0002 | The details show the names on a small screen too |
 | `packages/apps/PcTextEditor` | 0001 | Teal and blue where the app has purple in its code |
@@ -98,6 +105,7 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0004 | What the phone sends goes to `Downloads/Barq Connect` |
 | | 0005 | A package of its own, so it is no other app's update |
 | | 0006 | The phone's Win key opens the start menu |
+| | 0007 | The phone app learns which language the PC speaks, and offers it |
 
 Arabic for every other app, icons, names and colors that are resources need no patch: they are overlays in
 `barq_vendor_pc_ui/overlay`. `scripts/image` of the main repository makes the changes in code inside a finished image.

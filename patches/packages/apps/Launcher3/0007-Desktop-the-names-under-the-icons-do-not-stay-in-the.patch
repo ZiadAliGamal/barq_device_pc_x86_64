@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 21:30:07 +0200
+Subject: [PATCH] Desktop: the names under the icons do not stay in the old
+ language
+
+---
+ src/com/android/launcher3/Launcher.java | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/src/com/android/launcher3/Launcher.java b/src/com/android/launcher3/Launcher.java
+index f777733..14eb325 100644
+--- a/src/com/android/launcher3/Launcher.java
++++ b/src/com/android/launcher3/Launcher.java
+@@ -2206,8 +2206,19 @@ public class Launcher extends StatefulActivity<LauncherState>
+                 && !LauncherPrefs.get(this).get(DesktopTrashIcon.PREF_TRASH_ADDED)) {
+             mModel.enqueueModelUpdateTask(new AddTrashToDesktopTask());
+         }
++        // The names under the icons are made again when the news of another language comes, but on a
++        // busy computer that is before the locale of this process has changed.
++        String languages = getResources().getConfiguration().getLocales().toLanguageTags();
++        String before = sBoundLanguages;
++        sBoundLanguages = languages;
++        if (before != null && !before.equals(languages)) {
++            mModel.forceReload("language");
++        }
+     }
+ 
++    /** What the system spoke when the desktop was bound last. */
++    private static String sBoundLanguages;
++
+     private boolean canAnimatePageChange() {
+         if (mDragController.isDragging()) {
+             return false;
+-- 
+2.43.0
+

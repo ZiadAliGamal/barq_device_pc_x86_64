@@ -1,0 +1,82 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:23:06 +0200
+Subject: [PATCH] Taskbar: the first pinned app is beside the Start button in
+ every language
+
+The Start button moved to the right with Arabic, the pinned apps kept their
+places, so the first one was the last from the button.
+---
+ .../launcher3/taskbar/TaskbarView.java        | 26 ++++++++++++++++---
+ 1 file changed, 22 insertions(+), 4 deletions(-)
+
+diff --git a/quickstep/src/com/android/launcher3/taskbar/TaskbarView.java b/quickstep/src/com/android/launcher3/taskbar/TaskbarView.java
+index 652f932..0c3b66a 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/TaskbarView.java
++++ b/quickstep/src/com/android/launcher3/taskbar/TaskbarView.java
+@@ -511,8 +511,7 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
+             @Override
+             public int calculateGhostViewIndex(int onScreenLocationX) {
+                 getHitRectForPinRelativeToDragLayer(sTmpRect);
+-                // RTL in HotseatIconsContainer has different logic in TaskbarView.
+-                int direction = (mIsRtl && mHotseatIconsContainer != null) ? -1 : 1;
++                int direction = mIsRtl ? -1 : 1;
+ 
+                 int iconAreaStartX = direction == -1 ? (sTmpRect.right - mPinnedHitRectBuffer)
+                         : (sTmpRect.left + mPinnedHitRectBuffer);
+@@ -536,6 +535,7 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
+ 
+             @Override
+             public int calculateDropIndexInContainer(int dropIndex, int hiddenChildIndex) {
++                if (mIsRtl) return childIndexFromEnd(dropIndex, hiddenChildIndex);
+                 int dropSpotOffset =
+                         mActivityContext.getDeviceProfile().getHotseatProfile().isQsbInline()
+                                 ? 2 : 1;
+@@ -605,11 +605,24 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
+         return null;
+     }
+ 
++    /** Where the app number [dropIndex] from the Start button goes when that is at the right. */
++    private int childIndexFromEnd(int dropIndex, int hiddenChildIndex) {
++        int end = -1;
++        for (int i = getChildCount() - 1, count = 0; i >= 0; i--) {
++            if (!(getChildAt(i).getTag() instanceof ItemInfo)) continue;
++            end = i;
++            if (i != hiddenChildIndex && count++ == dropIndex) return i + 1;
++        }
++        return end >= 0 ? end : getChildCount() - 1;
++    }
++
+     protected void rearrangeItemsForDrag() {
+         if (mHotseatIconsContainer != null) {
+             mHotseatIconsContainer.rearrangeItemsForDrag();
+             return;
+         }
++        // The menu at the end takes and gives apps on the left side only: with the drop it is right.
++        if (mIsRtl) return;
+ 
+         if (getNumOfVisibleIconsInPinnedSection()
+                 == mActivityContext.getTaskbarSpecsEvaluator().getNumShownHotseatIcons()) {
+@@ -719,6 +732,10 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
+         hotseatItemInfos = Arrays.stream(hotseatItemInfos)
+                 .filter(Objects::nonNull)
+                 .toArray(ItemInfo[]::new);
++        // The views run from left to right, the apps from the Start button.
++        if (mIsRtl && mHotseatIconsContainer == null) {
++            Collections.reverse(Arrays.asList(hotseatItemInfos));
++        }
+         recentTasks = recentTasks.stream()
+                 .filter(it -> it instanceof SingleTask || it instanceof SplitTask)
+                 .toList();
+@@ -910,8 +927,9 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
+ 
+             final int overflownStartIndex = mIsRtl ? 0 : onTaskbarEndIdx;
+             final int overflownEndIndex = mIsRtl ? onTaskbarStartIdx : hotseatLength;
+-            final List<ItemInfo> overflownItems = Arrays.asList(hotseatItemInfos).subList(
+-                    overflownStartIndex, overflownEndIndex);
++            final List<ItemInfo> overflownItems = new ArrayList<>(Arrays.asList(hotseatItemInfos)
++                    .subList(overflownStartIndex, overflownEndIndex));
++            if (mIsRtl) Collections.reverse(overflownItems);
+             mTaskbarPinnedOverflowView.setItems(
+                     overflownItems.stream().map(
+                             iteminfo -> new ItemInfoWrapper(iteminfo, mActivityContext)).toList());

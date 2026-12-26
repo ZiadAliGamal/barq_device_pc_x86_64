@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 20:25:25 +0200
+Subject: [PATCH] PC setup: a language stays the chosen one with either kind of
+ digits
+
+---
+ .../org/lineageos/setupwizard/pc/backend/LanguageBackend.kt    | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/app/src/main/java/org/lineageos/setupwizard/pc/backend/LanguageBackend.kt b/app/src/main/java/org/lineageos/setupwizard/pc/backend/LanguageBackend.kt
+index 2a2b26d..9d9b645 100644
+--- a/app/src/main/java/org/lineageos/setupwizard/pc/backend/LanguageBackend.kt
++++ b/app/src/main/java/org/lineageos/setupwizard/pc/backend/LanguageBackend.kt
+@@ -46,7 +46,8 @@ object LanguageBackend {
+             .filterNot { LocaleList.isPseudoLocale(it.locale) }
+             .sortedBy { it.fullNameNative }
+ 
+-    fun readCurrentTag(): String = Locale.getDefault().toLanguageTag()
++    // With either kind of digits it is the same language in the list: ar-EG-u-nu-latn.
++    fun readCurrentTag(): String = Locale.getDefault().stripExtensions().toLanguageTag()
+ 
+     fun saveLanguage(tag: String) {
+         LocalePicker.updateLocale(Locale.forLanguageTag(tag))
+-- 
+2.43.0
+

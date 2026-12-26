@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 21:30:07 +0200
+Subject: [PATCH] SystemUI: the date in the bar does not stay in the old
+ language
+
+---
+ .../systemui/statusbar/policy/VariableDateViewController.kt | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/policy/VariableDateViewController.kt b/packages/SystemUI/src/com/android/systemui/statusbar/policy/VariableDateViewController.kt
+index 9f8759c5..b415121b 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/policy/VariableDateViewController.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/policy/VariableDateViewController.kt
+@@ -124,9 +124,11 @@ class VariableDateViewController(
+                 val action = intent.action
+                 if (
+                     Intent.ACTION_LOCALE_CHANGED == action ||
+-                        Intent.ACTION_TIMEZONE_CHANGED == action
++                        Intent.ACTION_TIMEZONE_CHANGED == action ||
++                        Intent.ACTION_TIME_TICK == action
+                 ) {
+-                    // need to get a fresh date format
++                    // need to get a fresh date format. Every minute as well: the news of another
++                    // language can come before the locale of this process has changed.
+                     dateFormat = null
+                     shadeLogger.d(
+                         "VariableDateViewController received intent to refresh date format"
+-- 
+2.43.0
+

@@ -1,0 +1,100 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:23:06 +0200
+Subject: [PATCH] Desktop: icons begin at the right in a language from right to
+ left
+
+Android keeps the pages of the home screen as they are in every language. On a
+desktop the first icon is beside the edge where reading begins, and dragging,
+widgets and their frames follow.
+---
+ src/com/android/launcher3/CellLayout.java     | 12 ++++++++++++
+ .../launcher3/widget/resize/ResizeManager.kt  | 19 ++++++++++++++++---
+ 2 files changed, 28 insertions(+), 3 deletions(-)
+
+diff --git a/src/com/android/launcher3/CellLayout.java b/src/com/android/launcher3/CellLayout.java
+index 2fd4bff..6b899ca 100644
+--- a/src/com/android/launcher3/CellLayout.java
++++ b/src/com/android/launcher3/CellLayout.java
+@@ -317,6 +317,8 @@ public class CellLayout extends ViewGroup {
+         }
+ 
+         mShortcutsAndWidgets = new ShortcutAndWidgetContainer(context, mContainerType);
++        // In a language from right to left the desktop's icons begin at the right.
++        if (mContainerType == WORKSPACE) mShortcutsAndWidgets.setInvertIfRtl(true);
+         mShortcutsAndWidgets.setCellDimensions(mCellWidth, mCellHeight, mCountX, mCountY,
+                 mBorderSpace);
+         addView(mShortcutsAndWidgets);
+@@ -855,6 +857,14 @@ public class CellLayout extends ViewGroup {
+         mShortcutsAndWidgets.removeViewsInLayout(start, count);
+     }
+ 
++    /**
++     * Whether the cells of this page run from right to left. Those of a folder do too, but it
++     * counts them the other way around itself.
++     */
++    private boolean isMirrored() {
++        return mContainerType == WORKSPACE && mShortcutsAndWidgets.invertLayoutHorizontally();
++    }
++
+     /**
+      * Given a point, return the cell that strictly encloses that point
+      * @param x X coordinate of the point
+@@ -862,6 +872,7 @@ public class CellLayout extends ViewGroup {
+      * @param result Array of 2 ints to hold the x and y coordinate of the cell
+      */
+     public void pointToCellExact(int x, int y, int[] result) {
++        if (isMirrored()) x = getWidth() - x;
+         final int hStartPadding = getPaddingLeft();
+         final int vStartPadding = getPaddingTop();
+ 
+@@ -1860,6 +1871,7 @@ public class CellLayout extends ViewGroup {
+      * @param resultRect Rect into which to put the results
+      */
+     public void cellToRect(int cellX, int cellY, int cellHSpan, int cellVSpan, Rect resultRect) {
++        if (isMirrored()) cellX = mCountX - cellX - cellHSpan;
+         final int cellWidth = mCellWidth;
+         final int cellHeight = mCellHeight;
+ 
+diff --git a/src/com/android/launcher3/widget/resize/ResizeManager.kt b/src/com/android/launcher3/widget/resize/ResizeManager.kt
+index 3b60e7d..7ca889b 100644
+--- a/src/com/android/launcher3/widget/resize/ResizeManager.kt
++++ b/src/com/android/launcher3/widget/resize/ResizeManager.kt
+@@ -374,13 +374,25 @@ class ResizeManager(
+             .log(LauncherEvent.LAUNCHER_WIDGET_RESIZE_COMPLETED)
+     }
+ 
++    /** On a page from right to left, the left edge of a widget is the end of its cells. */
++    private val isMirrored: Boolean
++        get() = cellLayout.shortcutsAndWidgets.invertLayoutHorizontally()
++
+     private fun resizeWidgetIfNeeded(
+-        horizontal: Edge?,
++        horizontalOnScreen: Edge?,
+         vertical: Edge?,
+-        deltaX: Int,
++        deltaXOnScreen: Int,
+         deltaY: Int,
+         commit: Boolean,
+     ) {
++        val deltaX = if (isMirrored) -deltaXOnScreen else deltaXOnScreen
++        val horizontal =
++            when {
++                !isMirrored -> horizontalOnScreen
++                horizontalOnScreen == Edge.Left -> Edge.Right
++                horizontalOnScreen == Edge.Right -> Edge.Left
++                else -> horizontalOnScreen
++            }
+         val wlp: ViewGroup.LayoutParams? = widgetView.layoutParams
+         if (wlp == null || wlp !is CellLayoutLayoutParams) return
+ 
+@@ -511,7 +523,8 @@ class ResizeManager(
+      *
+      * This requires us to check the surrounding area to see if we can really expand.
+      */
+-    fun canExpandInDirection(dirX: Int, dirY: Int): Boolean {
++    fun canExpandInDirection(dirXOnScreen: Int, dirY: Int): Boolean {
++        val dirX = if (isMirrored) -dirXOnScreen else dirXOnScreen
+         if (dirX == DIRECTION_NONE && dirY == DIRECTION_NONE) return false // no resize
+         check(dirX == DIRECTION_NONE || dirY == DIRECTION_NONE) {
+             "Can resize in only one direction"
