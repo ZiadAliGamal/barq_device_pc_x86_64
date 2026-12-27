@@ -18,7 +18,7 @@ and its startup menu.
  7 files changed, 69 insertions(+), 69 deletions(-)
 
 diff --git a/initrd/pc_init.c b/initrd/pc_init.c
-index 7899fa5..83162b2 100644
+index d127563..b8159a3 100644
 --- a/initrd/pc_init.c
 +++ b/initrd/pc_init.c
 @@ -9,18 +9,18 @@
@@ -43,7 +43,7 @@ index 7899fa5..83162b2 100644
   *   pc.ksu=0        start without KernelSU, whose module (the system's /vendor/lib/modules/kernelsu.ko) is
   *                   otherwise loaded before Android starts unless Settings turned it off (/metadata/pc-ksu.off);
   *                   the boot entry "without KernelSU" has it, the way back when a KernelSU module stops the start;
-@@ -69,7 +69,7 @@
+@@ -70,7 +70,7 @@
  #include <termios.h>
  #include <unistd.h>
  
@@ -52,7 +52,7 @@ index 7899fa5..83162b2 100644
  #define SRC_MOUNT "/mnt/src"
  #define ISO_MOUNT "/mnt/iso"
  #define ANDROID_ROOT "/android"
-@@ -80,11 +80,11 @@
+@@ -81,11 +81,11 @@
  #define MAX_ADDONS 8
  #define FIND_TRIES 60
  /* The live ISO's boot logs: this folder at the root of the partition holding the ISO. */
@@ -66,7 +66,7 @@ index 7899fa5..83162b2 100644
  #define PERSIST_IMAGE SRC_MOUNT "/" PERSIST_DIR "/userdata.img"
  #define PERSIST_TEMPLATE "/persist/userdata.pcx"
  #define PERSIST_MAGIC "PCX1"
-@@ -159,7 +159,7 @@ static void parse_cmdline(const char *cmdline, struct options *o)
+@@ -160,7 +160,7 @@ static void parse_cmdline(const char *cmdline, struct options *o)
  
  /* ---- plan ------------------------------------------------------------------------------ */
  
@@ -75,7 +75,7 @@ index 7899fa5..83162b2 100644
   * ro.system.build.date.utc its addon.json names (empty when none). */
  struct slice {
  	unsigned long long offset, size;
-@@ -1831,7 +1831,7 @@ static void mount_metadata(const struct options *o, struct plan *p)
+@@ -1832,7 +1832,7 @@ static void mount_metadata(const struct options *o, struct plan *p)
   * (fstab's /misc), then restarts into recovery, which formats /data and /metadata. This system has neither: without
   * /misc uncrypt failed and system_server stopped at "failed to setup BCB", so the button did nothing (#531).
   *
@@ -84,7 +84,7 @@ index 7899fa5..83162b2 100644
   * on the live ISO (its data is in RAM, gone with the restart anyway). pc-init makes it when it is missing, attaches it
   * to a loop device and makes MISC_NODE for it before Android starts. On the next boot it reads the
   * message before anything mounts the data and does what recovery would: --wipe_data (and --wipe_ab) formats the user
-@@ -2618,7 +2618,7 @@ static void show_first_start_text(int quiet)
+@@ -2619,7 +2619,7 @@ static void show_first_start_text(int quiet)
  }
  
  #define LOG_STICK_TRIES 2
@@ -93,7 +93,7 @@ index 7899fa5..83162b2 100644
  
  /* The disk a block device belongs to: its own name, or the parent of a partition. */
  static int disk_of(const char *name, char *disk, size_t len)
-@@ -3024,7 +3024,7 @@ static void keep_live_logs(const struct plan *p)
+@@ -3025,7 +3025,7 @@ static void keep_live_logs(const struct plan *p)
   * and Android takes in the add-on's apps; with pc.persist=1 the layers' fingerprint (describe_layers) makes adding or
   * removing a zip an upgrade, as on an install. An add-on made for another build is left out (mount_root). The
   * installer copies the same zip into a new install (PcInstaller, pc-installd stick_google_apps). */
@@ -102,7 +102,7 @@ index 7899fa5..83162b2 100644
  #define ADDON_STICK_MOUNT "/mnt/addon-stick"
  #define ZIP_DIR_MAX (64 * 1024)
  #define ZIP_TAIL_MAX (ZIP_DIR_MAX + 22)
-@@ -3121,7 +3121,7 @@ static void add_stick_addon(const char *path, struct plan *p)
+@@ -3122,7 +3122,7 @@ static void add_stick_addon(const char *path, struct plan *p)
  		close(fd);
  }
  
@@ -111,7 +111,7 @@ index 7899fa5..83162b2 100644
  static int add_stick_folder(const char *root, struct plan *p)
  {
  	char dir[PATH_MAX / 2], names[MAX_ADDONS][NAME_MAX + 1];
-@@ -3176,7 +3176,7 @@ static void add_second_stick_addons(struct plan *p)
+@@ -3177,7 +3177,7 @@ static void add_second_stick_addons(struct plan *p)
  		closedir(dir);
  }
  

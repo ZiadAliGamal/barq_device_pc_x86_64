@@ -26,6 +26,3 @@ index 9f8759c5..b415121b 100644
                      dateFormat = null
                      shadeLogger.d(
                          "VariableDateViewController received intent to refresh date format"
--- 
-2.43.0
-

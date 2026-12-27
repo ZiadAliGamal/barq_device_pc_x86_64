@@ -1,0 +1,75 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 14:15:32 +0200
+Subject: [PATCH] Tour: Barq OS' name and colors, and its page for reports
+
+---
+ src/org/lineageos/pcinstaller/tour/TourArt.kt  | 18 +++++++++---------
+ .../lineageos/pcinstaller/tour/TourPages.kt    |  2 +-
+ 2 files changed, 10 insertions(+), 10 deletions(-)
+
+diff --git a/src/org/lineageos/pcinstaller/tour/TourArt.kt b/src/org/lineageos/pcinstaller/tour/TourArt.kt
+index 62672b5..03b156e 100644
+--- a/src/org/lineageos/pcinstaller/tour/TourArt.kt
++++ b/src/org/lineageos/pcinstaller/tour/TourArt.kt
+@@ -59,7 +59,7 @@ private val INKS: Map<Ink, (ColorScheme, Boolean) -> Color> = mapOf(
+     Ink.ACCENT_SOFT to { c, _ -> c.tertiaryContainer },
+     Ink.TEXT to { c, _ -> c.onSurfaceVariant },
+     Ink.OK to { _, isDark -> Color(0xFF7FD3A0.takeIf { isDark } ?: 0xFF2F7D4F) },
+-    Ink.TERMINAL to { _, _ -> Color(0xFF23202B) },
++    Ink.TERMINAL to { _, _ -> Color(0xFF0F172A) },
+     Ink.TERMINAL_TEXT to { _, _ -> Color(0xFF9EF0B8) },
+ )
+ 
+@@ -224,12 +224,12 @@ private val GOOGLE_ART: ArtScope.() -> Unit = {
+ private val LINUX_ART: ArtScope.() -> Unit = {
+     circle(200f, 175f, 150f, fill(Ink.BACKDROP))
+     rect(46f, 78f, 210f, 150f, 16f, fill(Ink.TERMINAL))
+-    circle(66f, 96f, 5f, fill(0xFF3A3644))
+-    circle(82f, 96f, 5f, fill(0xFF3A3644))
++    circle(66f, 96f, 5f, fill(0xFF1E293B))
++    circle(82f, 96f, 5f, fill(0xFF1E293B))
+     path("M66 126l14 10-14 10", stroke(Ink.TERMINAL_TEXT, 4f))
+     rect(90f, 142f, 96f, 6f, 3f, fill(Ink.TERMINAL_TEXT))
+-    rect(66f, 162f, 140f, 6f, 3f, fill(0xFF6F6A7A))
+-    rect(66f, 178f, 110f, 6f, 3f, fill(0xFF6F6A7A))
++    rect(66f, 162f, 140f, 6f, 3f, fill(0xFF64748B))
++    rect(66f, 178f, 110f, 6f, 3f, fill(0xFF64748B))
+     rect(66f, 198f, 14f, 10f, 2f, fill(Ink.TERMINAL_TEXT))
+     rect(176f, 150f, 190f, 136f, 16f, fill(Ink.SURFACE))
+     rect(176f, 150f, 190f, 30f, 16f, fill(Ink.SURFACE_2))
+@@ -258,7 +258,7 @@ private val INSTALL_ART: ArtScope.() -> Unit = {
+     text("Windows", 118f, 135f, 14f, fill(Ink.ON_PRIMARY_SOFT), weight = 600)
+     group(transform = { translate(250f, 116f) }) {
+         path("M0 6a4 4 0 0 1 4-4h12l5 5h25a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4z", fill(Ink.ACCENT))
+-        text("lineage", 25f, 22f, 10f, fill(0xFFFFFFFF), weight = 700, centered = true)
++        text("barq", 25f, 22f, 10f, fill(0xFFFFFFFF), weight = 700, centered = true)
+     }
+     text(label("disk2"), 62f, 200f, 15f, fill(Ink.TEXT), weight = 600)
+     rect(60f, 210f, 280f, 56f, 12f, fill(Ink.SURFACE))
+@@ -267,9 +267,9 @@ private val INSTALL_ART: ArtScope.() -> Unit = {
+     path("M277 228v20M267 238h20", stroke(Ink.ACCENT, 4f))
+     group(transform = { translate(130f, 282f) }) {
+         rect(0f, 0f, 140f, 58f, 12f, fill(Ink.TERMINAL))
+-        rect(8f, 9f, 124f, 18f, 5f, fill(0xFF3D3550))
+-        text("LineageOS", 18f, 22f, 11f, fill(0xFFE8DEFD), weight = 700)
+-        text("Windows", 18f, 45f, 11f, fill(0xFF9D96AA))
++        rect(8f, 9f, 124f, 18f, 5f, fill(0xFF334155))
++        text("Barq OS", 18f, 22f, 11f, fill(0xFFE0F2FE), weight = 700)
++        text("Windows", 18f, 45f, 11f, fill(0xFF94A3B8))
+     }
+     path("M200 160v18M200 268v10", stroke(Ink.TEXT, 3f, dash = floatArrayOf(3f, 6f)))
+ }
+diff --git a/src/org/lineageos/pcinstaller/tour/TourPages.kt b/src/org/lineageos/pcinstaller/tour/TourPages.kt
+index bc0e170..50650da 100644
+--- a/src/org/lineageos/pcinstaller/tour/TourPages.kt
++++ b/src/org/lineageos/pcinstaller/tour/TourPages.kt
+@@ -26,7 +26,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
+ import org.lineageos.pcinstaller.R
+ 
+ /** Where the help page sends a report. */
+-const val ISSUES_URL = "https://github.com/mateusseiboth/android_device_pc_x86_64/issues"
++const val ISSUES_URL = "https://github.com/ZiadAliGamal/barq-os/issues"
+ 
+ /** A line of a page: its icon and its text, which may name a screen in <b> and a shortcut in <tt>. */
+ class TourPoint(val icon: ImageVector, val text: Int, val link: String? = null)

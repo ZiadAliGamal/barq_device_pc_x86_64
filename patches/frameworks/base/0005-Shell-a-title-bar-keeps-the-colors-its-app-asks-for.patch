@@ -10,10 +10,10 @@ the dark theme is on for all apps: force-dark turned them once more (#417).
  1 file changed, 3 insertions(+)
 
 diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/viewholder/AppHeaderViewHolder.kt b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/viewholder/AppHeaderViewHolder.kt
-index 747f5f78..99bcf48b 100644
+index 3b5210dc..5573c8de 100644
 --- a/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/viewholder/AppHeaderViewHolder.kt
 +++ b/libs/WindowManager/Shell/src/com/android/wm/shell/windowdecor/viewholder/AppHeaderViewHolder.kt
-@@ -163,6 +163,9 @@ class AppHeaderViewHolder(
+@@ -164,6 +164,9 @@ class AppHeaderViewHolder(
      private var isTaskInFullImmersiveState: Boolean = false
  
      init {

@@ -9,10 +9,10 @@ Subject: [PATCH] initrd: Barq OS' logo and colors on the update screen
  2 files changed, 7 insertions(+), 7 deletions(-)
 
 diff --git a/initrd/pc_init.c b/initrd/pc_init.c
-index 9753c90..29bebf6 100644
+index 5b8aa10..0e611e3 100644
 --- a/initrd/pc_init.c
 +++ b/initrd/pc_init.c
-@@ -672,7 +672,7 @@ static void read_file(const char *path, char *out, size_t len);
+@@ -673,7 +673,7 @@ static void read_file(const char *path, char *out, size_t len);
   * language the person used when they applied it (update-locale, written by pc-installd). The images are
   * rendered by the build into the initrd (update_screen.py): "PCIM", width, height, straight RGBA. */
  #define UPDATE_ASSETS "/update"

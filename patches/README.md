@@ -40,6 +40,8 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0012 | The tool for screenshots no longer shows up in its own pictures on slow computers |
 | | 0013 | The open programs stay in the taskbar while a slow computer opens another |
 | | 0014 | The date in the bar changes with the language, also on a busy computer |
+| | 0015 | The battery's statistics find the processor in languages with numerals of their own |
+| | 0016 | New notifications come from the left in a language from right to left |
 | `frameworks/libs/systemui` | 0001 | One family of color for the usual styles, which add purple beside any blue |
 | | 0002 | The day on the calendar's icon in the numerals of the system |
 | `packages/apps/Launcher3` | 0001 | The switch of Barq Connect under its own name |
@@ -73,8 +75,7 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0003 | The page about the people behind the base is gone; [licenses](https://github.com/ZiadAliGamal/barq-os/blob/main/docs/licenses.md) names the projects |
 | | 0004 | No heading without anything under it on the page about security |
 | `packages/apps/PcFiles` | 0001 | Teal where the app has purple in its code |
-| | 0002 | Files no longer stops at sign-in when a network folder connects by itself |
-| | 0003, 0004 | A double click on `.exe`, `.msi`, `.deb`, `.dmg` and `.pkg` files opens them in the App center |
+| | 0002, 0003 | A double click on `.exe`, `.msi`, `.deb`, `.dmg` and `.pkg` files opens them in the App center |
 | `packages/apps/PcDisks` | 0001 | Files can be copied to partitions and memory cards that were formatted as root |
 | `packages/apps/PcLogin` | 0001 | No empty panes stay on the sign-in screen when an account is chosen |
 | `packages/apps/PcWayland` | 0001 | GTK 4 programs of the Linux part show their window |
@@ -96,6 +97,7 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0004 | No offer of Google apps that cannot be downloaded |
 | | 0005 | The text on a chosen tile can be read |
 | | 0007 | It takes add-ons that are EROFS images, as the App center makes them |
+| | 0008 | The welcome tour has our name and colors, and leads to our page for reports |
 | `packages/providers/DownloadProvider` | 0001 | A tap on a downloaded app in Downloads opens the installer |
 | `packages/apps/{Etar,Profiles,CertInstaller,KeyChain}`, `packages/screensavers/PhotoTable`, `packages/services/DeviceAsWebcam` | 0001 | Right to left in Arabic, Hebrew and Persian |
 | `packages/apps/Etar` | 0002 | The calendar's month stands above the days, not over one of them |
@@ -106,6 +108,7 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0005 | A package of its own, so it is no other app's update |
 | | 0006 | The phone's Win key opens the start menu |
 | | 0007 | The phone app learns which language the PC speaks, and offers it |
+| | 0008 | It is in the start menu |
 
 Arabic for every other app, icons, names and colors that are resources need no patch: they are overlays in
 `barq_vendor_pc_ui/overlay`. `scripts/image` of the main repository makes the changes in code inside a finished image.

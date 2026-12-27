@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 14:15:23 +0200
+Subject: [PATCH] Battery stats: a processor's number in a path stays in the
+ digits of files
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+With the numerals of Arabic, Persian and others, String.format() wrote
+/sys/devices/system/cpu/cpu٧/..., a file that does not exist: the time of
+the processors at each speed was never read, and the log had a line for
+every try.
+---
+ core/java/com/android/internal/os/KernelCpuSpeedReader.java | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/core/java/com/android/internal/os/KernelCpuSpeedReader.java b/core/java/com/android/internal/os/KernelCpuSpeedReader.java
+index 98fea010..65a8631d 100644
+--- a/core/java/com/android/internal/os/KernelCpuSpeedReader.java
++++ b/core/java/com/android/internal/os/KernelCpuSpeedReader.java
+@@ -49,8 +49,8 @@ public class KernelCpuSpeedReader {
+      * @param cpuNumber The cpu (cpu0, cpu1, etc) whose state to read.
+      */
+     public KernelCpuSpeedReader(int cpuNumber, int numSpeedSteps) {
+-        mProcFile = String.format("/sys/devices/system/cpu/cpu%d/cpufreq/stats/time_in_state",
+-                cpuNumber);
++        // Not in the numerals of the person's language, as String.format() has them.
++        mProcFile = "/sys/devices/system/cpu/cpu" + cpuNumber + "/cpufreq/stats/time_in_state";
+         mNumSpeedSteps = numSpeedSteps;
+         mLastSpeedTimesMs = new long[numSpeedSteps];
+         mDeltaSpeedTimesMs = new long[numSpeedSteps];

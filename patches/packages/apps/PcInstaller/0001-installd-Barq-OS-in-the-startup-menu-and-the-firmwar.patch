@@ -77,10 +77,10 @@ index b5305ab..ef2b754 100644
  	put(&w, text);
  	for (size_t i = 1; i < sizeof VARIANTS / sizeof *VARIANTS; i++)
 diff --git a/installd/src/install.c b/installd/src/install.c
-index d1a5909..99c2770 100644
+index 63e96d7..63f2db1 100644
 --- a/installd/src/install.c
 +++ b/installd/src/install.c
-@@ -26,7 +26,7 @@
+@@ -27,7 +27,7 @@
  #define DATA_WEIGHT (64ULL << 20)
  #define BOOT_WEIGHT (16ULL << 20)
  #define BIOS_DIR "pc-grub"

@@ -30,10 +30,10 @@ and is listed like any other system.
  20 files changed, 197 insertions(+), 197 deletions(-)
 
 diff --git a/core/src/org/lineageos/pcinstaller/core/InstallerClient.kt b/core/src/org/lineageos/pcinstaller/core/InstallerClient.kt
-index e114c04..9e64777 100644
+index 2c6e9a1..f89f5e7 100644
 --- a/core/src/org/lineageos/pcinstaller/core/InstallerClient.kt
 +++ b/core/src/org/lineageos/pcinstaller/core/InstallerClient.kt
-@@ -254,7 +254,7 @@ private fun List<Message>.toBootMenu(): BootMenu {
+@@ -265,7 +265,7 @@ private fun List<Message>.toBootMenu(): BootMenu {
  }
  
  private fun Message.toBootEntry() = BootEntry(
@@ -43,10 +43,10 @@ index e114c04..9e64777 100644
      isFound = flag("found"), isRunning = flag("running"), isHidden = flag("hidden"), isDefault = flag("default"),
      isInMenu = flag("in_menu"), isCopy = this["kind"] == "copy", base = this["base"].orEmpty(),
 diff --git a/core/src/org/lineageos/pcinstaller/core/Model.kt b/core/src/org/lineageos/pcinstaller/core/Model.kt
-index e6d37b0..bad2172 100644
+index 63de427..f5d013d 100644
 --- a/core/src/org/lineageos/pcinstaller/core/Model.kt
 +++ b/core/src/org/lineageos/pcinstaller/core/Model.kt
-@@ -188,9 +188,9 @@ data class Addon(
+@@ -214,9 +214,9 @@ data class Addon(
      val version: String = "",
  )
  
@@ -461,10 +461,10 @@ index fb17270..8436975 100644
  }
  
 diff --git a/installd/src/server.c b/installd/src/server.c
-index 7708ed5..46fca7f 100644
+index 3575ed4..2baafe0 100644
 --- a/installd/src/server.c
 +++ b/installd/src/server.c
-@@ -881,7 +881,7 @@ static struct boot_menu *read_request_menu(const struct request *q, int *has_men
+@@ -968,7 +968,7 @@ static struct boot_menu *read_request_menu(const struct request *q, int *has_men
  
  static void send_boot_entry(const struct request *q, const struct boot_entry *e)
  {

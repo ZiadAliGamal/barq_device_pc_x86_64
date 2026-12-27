@@ -1,0 +1,92 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 14:12:14 +0200
+Subject: [PATCH] Barq Connect is in the start menu, under its name in Russian
+ too
+
+---
+ AndroidManifest.xml       |  6 +++++-
+ res/values-ru/strings.xml | 14 +++++++-------
+ 2 files changed, 12 insertions(+), 8 deletions(-)
+
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 23060b3..d8cd0ed 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -46,7 +46,7 @@
+         android:allowBackup="false"
+         android:theme="@style/Theme.BarqConnect">
+ 
+-        <!-- Opened from Settings > Connected devices and from the phone panel. -->
++        <!-- In the start menu; opened from Settings > Connected devices and from the phone panel as well. -->
+         <activity
+             android:name=".ui.SettingsActivity"
+             android:exported="true"
+@@ -56,6 +56,10 @@
+                 <action android:name="org.barqos.connect.pc.action.SETTINGS" />
+                 <category android:name="android.intent.category.DEFAULT" />
+             </intent-filter>
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++            </intent-filter>
+         </activity>
+ 
+         <!-- The phone's messages, from the phone panel and the settings. -->
+diff --git a/res/values-ru/strings.xml b/res/values-ru/strings.xml
+index 8d3c8d4..ac10fdb 100644
+--- a/res/values-ru/strings.xml
++++ b/res/values-ru/strings.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+-    <string name="app_name" translatable="false">CapivaConnect</string>
++    <string name="app_name" translatable="false">Barq Connect</string>
+     <string name="share_target_label">Отправить на телефон</string>
+     <string name="service_running">Готово к работе с телефоном</string>
+ 
+@@ -12,7 +12,7 @@
+     <string name="channel_find">Найти этот компьютер</string>
+ 
+     <!-- Settings screen -->
+-    <string name="settings_main_switch">Использовать CapivaConnect</string>
++    <string name="settings_main_switch">Использовать Barq Connect</string>
+     <string name="settings_off_hint">Включите, чтобы пользоваться телефоном с этого компьютера.</string>
+     <string name="settings_this_computer">Этот компьютер</string>
+     <string name="settings_visible_as">Отображается как <xliff:g id="name" example="Notebook">%1$s</xliff:g></string>
+@@ -25,8 +25,8 @@
+     <string name="status_out_of_reach">Не подключено</string>
+     <string name="status_available">Готов к сопряжению</string>
+     <string name="install_title">Установите приложение на телефон</string>
+-    <string name="install_text">Установите CapivaConnect на телефон и откройте его в той же сети.</string>
+-    <string name="install_qr_description">QR-код для установки CapivaConnect на телефон</string>
++    <string name="install_text">Установите Barq Connect на телефон и откройте его в той же сети.</string>
++    <string name="install_qr_description">QR-код для установки Barq Connect на телефон</string>
+ 
+     <!-- Pairing -->
+     <string name="pair_check_code">Убедитесь, что на телефоне показан тот же код:</string>
+@@ -85,7 +85,7 @@
+     <string name="transfer_reason_timeout">Другое устройство не ответило.</string>
+     <string name="transfer_reason_connection">Соединение потеряно.</string>
+     <string name="transfer_reason_unknown">Повторите попытку.</string>
+-    <string name="share_no_phone">Телефон не подключён. Откройте CapivaConnect на телефоне.</string>
++    <string name="share_no_phone">Телефон не подключён. Откройте Barq Connect на телефоне.</string>
+     <string name="share_sending">Отправка на устройство <xliff:g id="name" example="Pixel">%1$s</xliff:g></string>
+     <string name="find_ringing_title"><xliff:g id="name" example="Pixel">%1$s</xliff:g> ищет этот компьютер</string>
+     <string name="find_ringing_text">Нажмите, чтобы остановить звук.</string>
+@@ -97,13 +97,13 @@
+     <string name="media_previous">Предыдущий</string>
+     <string name="media_play_pause">Воспроизведение или пауза</string>
+     <string name="media_next">Следующий</string>
+-    <string name="notification_listener_label">CapivaConnect: уведомления на телефон</string>
++    <string name="notification_listener_label">Barq Connect: уведомления на телефон</string>
+ 
+     <string name="messages_title">Сообщения</string>
+     <string name="messages_new">Новое</string>
+     <string name="messages_empty">Бесед пока нет.</string>
+     <string name="messages_pick">Выберите беседу.</string>
+-    <string name="messages_no_phone">Телефон не подключён. Откройте CapivaConnect на телефоне.</string>
++    <string name="messages_no_phone">Телефон не подключён. Откройте Barq Connect на телефоне.</string>
+     <string name="messages_to">Кому (номер телефона)</string>
+     <string name="messages_write">Напишите сообщение</string>
+     <string name="messages_send">Отправить</string>

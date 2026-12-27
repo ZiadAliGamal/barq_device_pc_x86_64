@@ -12,20 +12,20 @@ stream, compressed, with owners and labels, without mounting anything.
  3 files changed, 22 insertions(+), 12 deletions(-)
 
 diff --git a/README.md b/README.md
-index 948de60..b6db460 100644
+index c80240e..0a56e59 100644
 --- a/README.md
 +++ b/README.md
-@@ -468,7 +468,7 @@ compression, as `device/pc/pc_x86_64/addons/make_addon.py` writes it), told by i
+@@ -520,7 +520,7 @@ compression, as `device/pc/pc_x86_64/addons/make_addon.py` writes it), told by i
  `OK type=addon name= description=<title> size=`, and `APPLY_PACKAGE` writes `addons/<NN>-<name>.img` (NN above every
  existing one, or the same file when the name is already there) with a `.json` next to it (name, title and the optional `version` of `addon.json`; `ADDONS` reports it, empty when there is none), then `OK reboot=1`. An add-on
  is not signed: `bad_package` unless `addon.json` says format 1, Android 17, arch x86_64 and a name of `a-z0-9-`, and the
 -image is ext4; `bad_request` for the names `google` and `none`. Updates keep `addons/`.
 +image is ext4 or EROFS; `bad_request` for the names `google` and `none`. Updates keep `addons/`.
- The add-on `google-apps` (everything of the Google apps edition, Chrome included, over the microG edition: Google Play services, Play Store, the Googlebook apps; it replaces the `chrome` add-on: installing it removes that one, and `chrome` is refused with `addon_included` while it is in; see the
+ The add-on `google-apps` (everything of the Google apps edition, Chrome and Google's WebView included, over the microG edition: Google Play services, Play Store, the Googlebook apps; it replaces the `chrome` and `webview` add-ons: installing it removes them, and they are refused with `addon_included` while it is in, `INCLUDED_IN_GOOGLE_APPS` in `addon.c` and `Updates.kt`; see the
  device README) is the one case where the edition is not told by Phonesky: its image carries the folder
  `product/etc/pc-addons/google-apps`, which `find_running_flavor` (and `Updates.findEdition`) read first as `microg`, so
 diff --git a/installd/src/addon.c b/installd/src/addon.c
-index 3185e47..a9a3ac4 100644
+index a666a59..ba87e16 100644
 --- a/installd/src/addon.c
 +++ b/installd/src/addon.c
 @@ -28,8 +28,7 @@
@@ -78,7 +78,7 @@ index 3185e47..a9a3ac4 100644
  	z->image_offset = image.offset;
  	z->image_size = image.size;
 diff --git a/installd/src/addon.h b/installd/src/addon.h
-index 746cb8e..6683cac 100644
+index e2fddaf..f94c978 100644
 --- a/installd/src/addon.h
 +++ b/installd/src/addon.h
 @@ -1,5 +1,5 @@
@@ -88,12 +88,12 @@ index 746cb8e..6683cac 100644
   * device/pc/pc_x86_64/addons/make_addon.py). The app hands over the add-on zip (addon.img and addon.json,
   * stored without compression); the image goes into addons/<NN>-<name>.img with a <NN>-<name>.json next to it
   * that says who added it. Updates keep addons/ (patches/ goes away); a restart applies a change.
-@@ -54,7 +54,7 @@ struct addon_info {
+@@ -58,7 +58,7 @@ struct addon_info {
  
  /* The file starts like a zip (a seekable regular file only). */
  int is_addon_zip(int fd);
 -/* Errors: bad_package (not a stored zip, wrong format, Android or architecture, not an ext4 image). */
 +/* Errors: bad_package (not a stored zip, wrong format, Android or architecture, not an ext4 or EROFS image). */
  const char *open_addon_zip(struct addon_zip *z, int fd);
- /* Installing google-apps removes the chrome add-on in the same call (its files are in google-apps).
-  * Errors: not_installed, mount_failed, bad_request (a name the installer keeps), addon_included (chrome while
+ /* Installing google-apps removes the chrome and webview add-ons in the same call (their files are in google-apps).
+  * Errors: not_installed, mount_failed, bad_request (a name the installer keeps), addon_included (chrome or webview

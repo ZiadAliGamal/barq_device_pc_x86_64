@@ -8,7 +8,8 @@ Barq OS runs x86_64 code natively. Apps that ship only ARM libraries need a tran
 | `none` | no | no | yes |
 | `local` | Google's `libndk_translation` | Intel Houdini 14 | **no**, both are proprietary |
 
-The published ISO (`scripts/image/build.sh` of the main repository) has Digitalis. An app that brings x86_64 or x86 libraries too keeps
+The published ISO (`scripts/image/build.sh` of the main repository) has Digitalis. Those of `local` can be added on an
+installed computer: the App center gets them from Google's servers and GitHub when the person asks for it. An app that brings x86_64 or x86 libraries too keeps
 using those: the translator only runs what has nothing else.
 
 ## `digitalis`

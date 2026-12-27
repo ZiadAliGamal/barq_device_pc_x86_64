@@ -35,7 +35,7 @@ which then lists that system like any other.
  24 files changed, 102 insertions(+), 102 deletions(-)
 
 diff --git a/core/src/org/lineageos/pcinstaller/core/DiskPreparation.kt b/core/src/org/lineageos/pcinstaller/core/DiskPreparation.kt
-index fa32958..339195c 100644
+index bc07609..145f5b5 100644
 --- a/core/src/org/lineageos/pcinstaller/core/DiskPreparation.kt
 +++ b/core/src/org/lineageos/pcinstaller/core/DiskPreparation.kt
 @@ -12,7 +12,7 @@ class DiskPreparation(private val disks: DisksClient, private val installer: Ins
@@ -65,7 +65,7 @@ index fa32958..339195c 100644
      private fun createSystemIn(disk: String, gap: FreeGap, fallback: InstallError, onProgress: (Int) -> Unit): DaemonResult<String> =
          disks.createPartition(disk, DiskCatalog.alignedStart(gap), DiskCatalog.alignedSize(gap), "ext4", SYSTEM_LABEL) {
              onProgress(WRITE_SYSTEM_FROM + (it.share * WRITE_SYSTEM_SPAN).toInt())
-@@ -125,7 +125,7 @@ class DiskPreparation(private val disks: DisksClient, private val installer: Ins
+@@ -171,7 +171,7 @@ class DiskPreparation(private val disks: DisksClient, private val installer: Ins
  
      private companion object {
          const val ESP_LABEL = "ESP"
@@ -75,10 +75,10 @@ index fa32958..339195c 100644
          val ESP_TYPES = mapOf("gpt" to "C12A7328-F81F-11D2-BA4B-00A0C93EC93B", "mbr" to "0xef")
          const val ESP_SPAN = 90
 diff --git a/core/src/org/lineageos/pcinstaller/core/InstallerFlow.kt b/core/src/org/lineageos/pcinstaller/core/InstallerFlow.kt
-index 2d7e7aa..dadf7e5 100644
+index df00ee2..ddcf5bc 100644
 --- a/core/src/org/lineageos/pcinstaller/core/InstallerFlow.kt
 +++ b/core/src/org/lineageos/pcinstaller/core/InstallerFlow.kt
-@@ -24,7 +24,7 @@ data class FlowState(
+@@ -32,7 +32,7 @@ data class FlowState(
      val partitions: List<Partition> = emptyList(),
      val selected: Partition? = null,
      val existing: InstallState? = null,
@@ -88,7 +88,7 @@ index 2d7e7aa..dadf7e5 100644
      val data: DataForm = DataForm.IMAGE,
      val dataSize: Long = InstallRules.MIN_DATA,
 diff --git a/installd/src/addon.c b/installd/src/addon.c
-index 2c40c72..3185e47 100644
+index dbf19cf..a666a59 100644
 --- a/installd/src/addon.c
 +++ b/installd/src/addon.c
 @@ -214,7 +214,7 @@ int is_addon_for_build(const struct addon_zip *z, const char *build)
@@ -101,11 +101,11 @@ index 2c40c72..3185e47 100644
  static int is_zip_name(const char *file)
  {
 diff --git a/installd/src/addon.h b/installd/src/addon.h
-index 63f4d98..746cb8e 100644
+index c4ee651..e2fddaf 100644
 --- a/installd/src/addon.h
 +++ b/installd/src/addon.h
-@@ -23,7 +23,7 @@
- #define CHROME_ADDON "chrome"
+@@ -26,7 +26,7 @@
+ #define INCLUDED_ADDONS 2 /* how many add-ons google-apps includes (addon.c INCLUDED_IN_GOOGLE_APPS) */
  /* Add-on zips on the live USB drive, at the root of the partition holding the live system (pc-init lays them over the
   * live session; the installer copies the Google apps one into a new install instead of downloading it). */
 -#define LIVE_ADDONS_DIR "lineage-pc-addons"
@@ -113,7 +113,7 @@ index 63f4d98..746cb8e 100644
  
  /* The zip's addon.img and addon.json, found and checked; the fd stays the caller's. */
  struct addon_zip {
-@@ -72,7 +72,7 @@ const char *commit_addon(struct addon_stage *st);
+@@ -77,7 +77,7 @@ const char *commit_addon(struct addon_stage *st);
  void drop_addon(struct addon_stage *st);
  /* True when z was made for build (ro.system.build.date.utc), or when either is unknown (an add-on that names no build). */
  int is_addon_for_build(const struct addon_zip *z, const char *build);
@@ -177,7 +177,7 @@ index 099428e..e215e02 100644
  void scan_machine(const struct sys_env *env, const struct sys_ops *ops, const struct partition *parts, int count,
  		  struct machine_scan *out);
 diff --git a/installd/src/efifiles.c b/installd/src/efifiles.c
-index 7aa5527..fb74d84 100644
+index fc8f86b..a6a577d 100644
 --- a/installd/src/efifiles.c
 +++ b/installd/src/efifiles.c
 @@ -87,7 +87,7 @@ int is_fallback_free(const char *esp)
@@ -190,10 +190,10 @@ index 7aa5527..fb74d84 100644
   */
  static const char FALLBACK_MENU[] = "search --no-floppy --set=root --file /" EFI_MENU_DIR "/grub.cfg\n"
 diff --git a/installd/src/efifiles.h b/installd/src/efifiles.h
-index 206282d..d42d670 100644
+index 6aaf327..9f8b102 100644
 --- a/installd/src/efifiles.h
 +++ b/installd/src/efifiles.h
-@@ -1,20 +1,20 @@
+@@ -1,14 +1,14 @@
  /*
 - * The loaders we put on the ESP. EFI/LineageOS holds shim (Microsoft-signed), MokManager, our signed
 + * The loaders we put on the ESP. EFI/BarqOS holds shim (Microsoft-signed), MokManager, our signed
@@ -211,9 +211,10 @@ index 206282d..d42d670 100644
  int save_efi_files(const char *src_dir, const char *esp);
  /* EFI/BOOT holds our loader: our GRUB as BOOTX64.EFI (older installs), or our GRUB next to shim. */
  int is_our_fallback(const char *esp);
- /* No BOOTX64.EFI yet, or ours; decide before save_efi_files replaces our GRUB. */
- int is_fallback_free(const char *esp);
- int save_fallback_files(const char *src_dir, const char *esp);
+@@ -18,6 +18,6 @@ int save_fallback_files(const char *src_dir, const char *esp);
+ /* Bytes save_efi_files (and save_fallback_files with with_fallback) still need on the mounted ESP: every loader in whole
+  * clusters, less what our own copy there already takes, plus room for the menus. */
+ unsigned long long find_efi_need(const char *src_dir, const char *esp, int with_fallback, unsigned long long cluster);
 -/* EFI/BOOT/grub.cfg, which hands over to the menu in EFI/LineageOS. */
 +/* EFI/BOOT/grub.cfg, which hands over to the menu in EFI/BarqOS. */
  int save_fallback_menu(const char *esp);
@@ -232,10 +233,10 @@ index 90969e7..468f37c 100644
  	int has_theme;           /* with the font: the theme built into GRUB for that size draws the menu */
  	const char *const *checked_ids; /* installs whose starts are counted (TWEAK_TRIES), with menu_dir */
 diff --git a/installd/src/install.c b/installd/src/install.c
-index 99c2770..1e92da2 100644
+index 63f2db1..a30ddd8 100644
 --- a/installd/src/install.c
 +++ b/installd/src/install.c
-@@ -28,8 +28,8 @@
+@@ -29,8 +29,8 @@
  #define BIOS_DIR "pc-grub"
  #define BOOT_DESCRIPTION "Barq OS"
  /* shim starts our signed GRUB with Secure Boot on or off; older installs pointed at GRUB itself. */
@@ -246,7 +247,7 @@ index 99c2770..1e92da2 100644
  
  struct run {
  	const struct install_job *job;
-@@ -500,7 +500,7 @@ static int save_menu_entries(struct run *r)
+@@ -534,7 +534,7 @@ static int save_menu_entries(struct run *r)
  	return 0;
  }
  
@@ -256,7 +257,7 @@ index 99c2770..1e92da2 100644
  static int save_boot_entry(struct run *r)
  {
 diff --git a/installd/src/layout.h b/installd/src/layout.h
-index 123dacf..19bf6e9 100644
+index cb1bb2f..7fa20ee 100644
 --- a/installd/src/layout.h
 +++ b/installd/src/layout.h
 @@ -13,7 +13,7 @@
@@ -266,8 +267,8 @@ index 123dacf..19bf6e9 100644
 - * install's disk has EFI/LineageOS (a BIOS install, or a disk whose only ESP is elsewhere). */
 + * install's disk has EFI/BarqOS (a BIOS install, or a disk whose only ESP is elsewhere). */
  #define UPDATE_KEY "ENROLL_THIS_KEY_IN_MOKMANAGER.der"
- 
- /* PREVIOUS_* flags (grubcfg.h) from what the folder at dir holds: a previous or staged system, and the
+ /* The developer mode's public key (DER), only while the mode is on: patches signed with it are accepted
+  * (docs/UPDATES.md, "Developer mode"). Mode 0600; turning the mode off deletes it with the patches it signed. */
 diff --git a/installd/src/menus.c b/installd/src/menus.c
 index 6172d47..fb17270 100644
 --- a/installd/src/menus.c
@@ -293,7 +294,7 @@ index 8f51b8c..f0fa278 100644
   * entry in every menu directory on the computer, so whichever GRUB starts lists every install.
   */
 diff --git a/installd/src/model.h b/installd/src/model.h
-index 98c1ffa..ef6dec4 100644
+index 61b0601..0eb51e5 100644
 --- a/installd/src/model.h
 +++ b/installd/src/model.h
 @@ -12,7 +12,7 @@ struct partition {
@@ -303,8 +304,8 @@ index 98c1ffa..ef6dec4 100644
 -	int has_live_marker;     /* holds lineage/install-live.id: a live system, maybe not the one we booted */
 +	int has_live_marker;     /* holds barq/install-live.id: a live system, maybe not the one we booted */
  	int cannot_mount;        /* a read-only mount failed (e.g. Windows hibernated or Fast Startup) */
- };
- 
+ 	int is_removable;        /* on a disk that leaves with the person (is_removable_disk) */
+ 	int boot_rank;           /* UEFI: 1 + the place of the first boot entry the firmware starts from this ESP; 0 if none */
 diff --git a/installd/src/others.c b/installd/src/others.c
 index 86c5841..ac43c1c 100644
 --- a/installd/src/others.c
@@ -319,10 +320,10 @@ index 86c5841..ac43c1c 100644
  static const char *const LINUX_LOADERS[] = { "shimx64.efi", "grubx64.efi", "systemd-bootx64.efi" };
  static const struct {
 diff --git a/installd/src/server.c b/installd/src/server.c
-index 26eeec2..7708ed5 100644
+index a4a741e..3575ed4 100644
 --- a/installd/src/server.c
 +++ b/installd/src/server.c
-@@ -221,7 +221,7 @@ static void add_running_fields(struct server *s, struct line *l)
+@@ -223,7 +223,7 @@ static void add_running_fields(struct server *s, struct line *l)
  
  /* ---- add-ons on the live USB drive ---------------------------------------------------- */
  
@@ -331,7 +332,7 @@ index 26eeec2..7708ed5 100644
   * install copies: its open descriptor with z filled, or -1. The drive's mount is detached right away (the descriptor
   * keeps the file). */
  static int open_stick_addon(struct server *s, const char *name, struct addon_zip *z)
-@@ -562,7 +562,7 @@ static const char *handle_enroll_key(const struct request *q)
+@@ -564,7 +564,7 @@ static const char *handle_enroll_key(const struct request *q)
  
  /* ---- updates and patches for the running install (docs/UPDATES.md in the device tree) --- */
  
@@ -341,10 +342,10 @@ index 26eeec2..7708ed5 100644
  static const char *open_running(const struct request *q, struct apply_job *job)
  {
 diff --git a/installd/src/source.c b/installd/src/source.c
-index 20e587e..c5fcf5c 100644
+index 23eda5a..76b6464 100644
 --- a/installd/src/source.c
 +++ b/installd/src/source.c
-@@ -26,7 +26,7 @@ int parse_live_cmdline(const char *cmdline, char *folder, size_t cap)
+@@ -27,7 +27,7 @@ int parse_live_cmdline(const char *cmdline, char *folder, size_t cap)
  {
  	char buf[4096];
  	int live = 0;
@@ -353,7 +354,7 @@ index 20e587e..c5fcf5c 100644
  	snprintf(buf, sizeof buf, "%s", cmdline);
  	for (char *save = NULL, *w = strtok_r(buf, " \t\n", &save); w; w = strtok_r(NULL, " \t\n", &save)) {
  		live |= !strcmp(w, "pc.live=1");
-@@ -108,7 +108,7 @@ int find_live_source(const struct sys_env *env, const struct sys_ops *ops, struc
+@@ -114,7 +114,7 @@ int find_live_source(const struct sys_env *env, const struct sys_ops *ops, struc
  		return -1;
  	if (read_lines(env->mountinfo, text, sizeof text) || parse_root_device(text, &major, &minor))
  		return -1;
@@ -363,10 +364,10 @@ index 20e587e..c5fcf5c 100644
  	if (!major && !find_system_loop(env, out->folder, &minor))
  		major = LOOP_MAJOR;
 diff --git a/installd/src/source.h b/installd/src/source.h
-index a4a94b5..ac3361c 100644
+index ce40de7..a3cb0f4 100644
 --- a/installd/src/source.h
 +++ b/installd/src/source.h
-@@ -34,11 +34,11 @@ struct running_install {
+@@ -35,11 +35,11 @@ struct running_install {
  };
  
  /* A live USB drive holds <folder>/install-live.id next to the system. */

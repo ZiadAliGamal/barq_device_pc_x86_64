@@ -12,10 +12,10 @@ every start (#554).
  1 file changed, 15 insertions(+), 1 deletion(-)
 
 diff --git a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java b/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
-index 26bac45c..926e4f8c 100644
+index 4fe8ed65..ac487e77 100644
 --- a/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
 +++ b/packages/SystemUI/src/com/android/systemui/theme/ThemeOverlayController.java
-@@ -622,7 +622,7 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
+@@ -623,7 +623,7 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
          // Upon boot, make sure we have the most up to date colors
          Runnable updateColors = () -> {
              if (DEBUG) Log.d(TAG, "Boot colors: " + systemColor);
@@ -24,7 +24,7 @@ index 26bac45c..926e4f8c 100644
              reevaluateSystemTheme(shouldForceReloadForVersion());
          };
  
-@@ -1020,6 +1020,20 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
+@@ -1025,6 +1025,20 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
          return mWallpaperManager.getWallpaperColors(WALLPAPER_COLORS_SOURCE);
      }
  

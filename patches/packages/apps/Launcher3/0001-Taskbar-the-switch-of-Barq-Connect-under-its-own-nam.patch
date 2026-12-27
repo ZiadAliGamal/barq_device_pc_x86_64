@@ -22,7 +22,7 @@ index b7396a0..3527c38 100644
      @Provides
      @JvmStatic
 diff --git a/quickstep/src/com/android/launcher3/taskbar/TaskbarActivityContext.java b/quickstep/src/com/android/launcher3/taskbar/TaskbarActivityContext.java
-index 7911bc9..47bf9c9 100644
+index 378d5f1..7401692 100644
 --- a/quickstep/src/com/android/launcher3/taskbar/TaskbarActivityContext.java
 +++ b/quickstep/src/com/android/launcher3/taskbar/TaskbarActivityContext.java
 @@ -258,7 +258,7 @@ public class TaskbarActivityContext extends BaseTaskbarContext {

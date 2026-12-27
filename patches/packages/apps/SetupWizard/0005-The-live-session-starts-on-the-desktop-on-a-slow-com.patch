@@ -7,22 +7,14 @@ Skipping the setup turns its home screen off, but does not find it while the
 person's storage is still locked. On a slow computer or stick that is when it
 runs, and the setup came up anyway, again at every press of the home key.
 ---
- .../lineageos/setupwizard/SetupWizardActivity.kt   | 14 ++++++++++++++
- 1 file changed, 14 insertions(+)
+ .../lineageos/setupwizard/SetupWizardActivity.kt    | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
 
 diff --git a/app/src/main/java/org/lineageos/setupwizard/SetupWizardActivity.kt b/app/src/main/java/org/lineageos/setupwizard/SetupWizardActivity.kt
-index 71c7677..81e74b1 100644
+index 1653ce5..7171051 100644
 --- a/app/src/main/java/org/lineageos/setupwizard/SetupWizardActivity.kt
 +++ b/app/src/main/java/org/lineageos/setupwizard/SetupWizardActivity.kt
-@@ -11,6 +11,7 @@ import android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
- import android.os.Bundle
- import android.util.Log
- import androidx.appcompat.app.AppCompatActivity
-+import org.lineageos.setupwizard.pc.LiveSession
- import org.lineageos.setupwizard.util.SetupWizardUtils
- import org.lineageos.setupwizard.wizardmanager.WizardManager
- 
-@@ -21,6 +22,19 @@ class SetupWizardActivity : AppCompatActivity() {
+@@ -22,6 +22,19 @@ class SetupWizardActivity : AppCompatActivity() {
          if (LOGV) {
              Log.v(TAG, "onCreate savedInstanceState=$savedInstanceState")
          }

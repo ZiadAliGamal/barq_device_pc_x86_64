@@ -15,7 +15,7 @@ several systems (Ventoy) it does not take another one's ISO for its own.
  6 files changed, 13 insertions(+), 13 deletions(-)
 
 diff --git a/initrd/pc_init.c b/initrd/pc_init.c
-index 29bebf6..7899fa5 100644
+index 0e611e3..d127563 100644
 --- a/initrd/pc_init.c
 +++ b/initrd/pc_init.c
 @@ -16,7 +16,7 @@
@@ -27,7 +27,7 @@ index 29bebf6..7899fa5 100644
   *                   folder down of every partition, as Ventoy keeps them
   *   pc.id=ID        only accept a folder holding install-ID.id (written by the installer; the live ISO
   *                   uses pc.id=live), so an installed system and the live USB stick never get mixed up
-@@ -363,7 +363,7 @@ static int make_plan(const char *root, const struct options *o, struct plan *p)
+@@ -364,7 +364,7 @@ static int make_plan(const char *root, const struct options *o, struct plan *p)
  
  /* ---- ISO files on a partition (Ventoy and other multiboot sticks) ---------------------- */
  
@@ -36,7 +36,7 @@ index 29bebf6..7899fa5 100644
  #define ISO_PVD_OFFSET (16 * 2048)
  #define MAX_ISOS 16
  
-@@ -372,7 +372,7 @@ struct iso_list {
+@@ -373,7 +373,7 @@ struct iso_list {
  	size_t count;
  };
  

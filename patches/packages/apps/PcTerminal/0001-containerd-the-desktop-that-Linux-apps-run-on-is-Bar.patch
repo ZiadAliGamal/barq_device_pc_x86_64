@@ -53,7 +53,7 @@ index 2873c24..634c653 100644
  		/* The distro's xdg-desktop-portal takes its backends and portals.conf from the bundle only: PcWayland's
  		 * pc-portal, and gnome-keyring for secrets (README, "Session"). */
 diff --git a/containerd/src/session.c b/containerd/src/session.c
-index 30a38c1..fac831b 100644
+index 102fa16..e069c3b 100644
 --- a/containerd/src/session.c
 +++ b/containerd/src/session.c
 @@ -251,7 +251,7 @@ static void build_notifications(struct command *c, program_paths paths) { add_ar

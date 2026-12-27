@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 14:15:23 +0200
+Subject: [PATCH] SystemUI: cards of new notifications on the language's side
+
+The window manager takes Gravity.END of a window for the right edge in
+every language, so in Arabic the cards came up at the other end of the bar
+than its status area and the notifications.
+---
+ .../desktop/DesktopHeadsUpCardsWindow.kt       | 18 +++++++++++++++---
+ 1 file changed, 15 insertions(+), 3 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/desktop/DesktopHeadsUpCardsWindow.kt b/packages/SystemUI/src/com/android/systemui/desktop/DesktopHeadsUpCardsWindow.kt
+index a9fdd6e4..89b9c5e6 100644
+--- a/packages/SystemUI/src/com/android/systemui/desktop/DesktopHeadsUpCardsWindow.kt
++++ b/packages/SystemUI/src/com/android/systemui/desktop/DesktopHeadsUpCardsWindow.kt
+@@ -170,7 +170,7 @@ constructor(
+         // the single bar at the bottom (#478).
+         val index = if (host.isAtBottom) host.stack.childCount else 0
+         host.stack.addView(card, index, buildCardLayoutParams(host.stack.context, host.isAtBottom))
+-        val slide = resources.displayMetrics.density * SLIDE_DP
++        val slide = findSlide()
+         card.alpha = 0f
+         card.translationX = slide
+         card.animate().alpha(1f).translationX(0f).setDuration(ANIMATION_MS).start()
+@@ -181,7 +181,7 @@ constructor(
+         deadlines.remove(key)
+         expandedByUser.remove(key)
+         val card = cards.remove(key) ?: return
+-        val slide = resources.displayMetrics.density * SLIDE_DP
++        val slide = findSlide()
+         card.animate().alpha(0f).translationX(slide).setDuration(ANIMATION_MS).withEndAction {
+             (card.parent as? ViewGroup)?.removeView(card)
+             removeHostIfEmpty()
+@@ -249,7 +249,12 @@ constructor(
+                 PixelFormat.TRANSLUCENT,
+             )
+             .apply {
+-                gravity = (if (isAtBottom) Gravity.BOTTOM else Gravity.TOP) or Gravity.END
++                // The window manager takes the end for the right edge in every language.
++                gravity =
++                    Gravity.getAbsoluteGravity(
++                        (if (isAtBottom) Gravity.BOTTOM else Gravity.TOP) or Gravity.END,
++                        res.configuration.layoutDirection,
++                    )
+                 x = findEdgeMargin(res)
+                 y = if (isAtBottom) findBarClearance(context) else findStatusBarClearance(context)
+                 title = TAG
+@@ -276,6 +281,13 @@ constructor(
+             res.getDimensionPixelSize(R.dimen.desktop_heads_up_card_margin_top)
+     }
+ 
++    /** A card comes from the edge that it is at, and goes there. */
++    private fun findSlide(): Float {
++        val distance = resources.displayMetrics.density * SLIDE_DP
++        val isRtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
++        return if (isRtl) -distance else distance
++    }
++
+     private fun findEdgeMargin(res: Resources): Int =
+         res.getDimensionPixelSize(R.dimen.shade_panel_margin_horizontal)
+             .coerceAtLeast(res.getDimensionPixelSize(R.dimen.desktop_heads_up_card_margin_top))

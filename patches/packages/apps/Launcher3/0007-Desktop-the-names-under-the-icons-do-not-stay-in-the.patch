@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
-Date: Sat, 26 Dec 2026 21:30:07 +0200
+Date: Sun, 27 Dec 2026 11:23:33 +0200
 Subject: [PATCH] Desktop: the names under the icons do not stay in the old
  language
 
@@ -9,12 +9,12 @@ Subject: [PATCH] Desktop: the names under the icons do not stay in the old
  1 file changed, 11 insertions(+)
 
 diff --git a/src/com/android/launcher3/Launcher.java b/src/com/android/launcher3/Launcher.java
-index f777733..14eb325 100644
+index 9dab2b1..feae795 100644
 --- a/src/com/android/launcher3/Launcher.java
 +++ b/src/com/android/launcher3/Launcher.java
-@@ -2206,8 +2206,19 @@ public class Launcher extends StatefulActivity<LauncherState>
-                 && !LauncherPrefs.get(this).get(DesktopTrashIcon.PREF_TRASH_ADDED)) {
-             mModel.enqueueModelUpdateTask(new AddTrashToDesktopTask());
+@@ -2214,8 +2214,19 @@ public class Launcher extends StatefulActivity<LauncherState>
+                 && !LauncherPrefs.get(this).get(LiveInstallIcon.PREF_INSTALL_ADDED)) {
+             mModel.enqueueModelUpdateTask(new AddInstallToDesktopTask());
          }
 +        // The names under the icons are made again when the news of another language comes, but on a
 +        // busy computer that is before the locale of this process has changed.
@@ -32,6 +32,3 @@ index f777733..14eb325 100644
      private boolean canAnimatePageChange() {
          if (mDragController.isDragging()) {
              return false;
--- 
-2.43.0
-

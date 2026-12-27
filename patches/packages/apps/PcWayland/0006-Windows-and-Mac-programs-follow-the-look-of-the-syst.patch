@@ -89,6 +89,3 @@ index 0000000..c88d83d
 +        return NumberingSystem.getInstance(ULocale.forLocale(locale)).name
 +    }
 +}
--- 
-2.43.0
-
