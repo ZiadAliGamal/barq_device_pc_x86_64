@@ -1,0 +1,83 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 19:58:11 +0200
+Subject: [PATCH] System updates: no word about editions
+
+The base has more than one, told apart by the Google services in them. Barq OS
+has one, so "edition with microG" beside the version only raised a question.
+---
+ src/org/lineageos/pcinstaller/ui/Texts.kt     | 33 +++----------------
+ .../pcinstaller/ui/screens/UpdateScreens.kt   |  1 -
+ 2 files changed, 5 insertions(+), 29 deletions(-)
+
+diff --git a/src/org/lineageos/pcinstaller/ui/Texts.kt b/src/org/lineageos/pcinstaller/ui/Texts.kt
+index 954516f..2c1a31a 100644
+--- a/src/org/lineageos/pcinstaller/ui/Texts.kt
++++ b/src/org/lineageos/pcinstaller/ui/Texts.kt
+@@ -81,24 +81,6 @@ object Texts {
+         InstallError.GOOGLE_APPS_MISSING to R.string.error_google_apps_missing,
+     )
+ 
+-    /** An update's flavor, as the edition the person downloaded. */
+-    private val EDITIONS = mapOf(
+-        "gapps" to R.string.edition_gapps,
+-        "microg" to R.string.edition_microg,
+-        "none" to R.string.edition_none,
+-    )
+-
+-    /** The edition key of a microG install with the google-apps add-on; its flavor stays microg. */
+-    private const val GOOGLE_APPS_EDITION = "microg+google-apps"
+-
+-    /** The running system's edition inside a sentence ("Installed system: <date>, <edition>."). */
+-    private val INSTALLED_EDITIONS = mapOf(
+-        "gapps" to R.string.installed_edition_gapps,
+-        "microg" to R.string.installed_edition_microg,
+-        "none" to R.string.installed_edition_none,
+-        GOOGLE_APPS_EDITION to R.string.installed_edition_microg_google_apps,
+-    )
+-
+     private val STEPS = mapOf(
+         InstallStep.PREPARE to R.string.step_prepare,
+         InstallStep.KERNEL to R.string.step_kernel,
+@@ -168,24 +150,19 @@ object Texts {
+ 
+     fun fileSystem(context: Context, fs: String): String = FILE_SYSTEMS[fs] ?: context.getString(R.string.fs_unknown)
+ 
+-    fun edition(context: Context, flavor: String): String = EDITIONS[flavor]?.let(context::getString) ?: flavor
+-
+     /** A build time (seconds) as a date in the app's language, e.g. "27 de nov. de 2026". */
+     fun date(utcSeconds: Long, locale: Locale): String =
+         DateFormat.getDateInstance(DateFormat.MEDIUM, locale).format(Date(utcSeconds * 1000))
+ 
+     /**
+-     * "version 20261216-1540, edition with microG" for the running system: the release stamp of the update and ISO
+-     * file names (ro.build.version.incremental), the build date on builds without one, the edition alone when both
+-     * are unknown. Settings > About shows the same stamp.
++     * "version 20261216-1540" for the running system: the release stamp of the update and ISO file names
++     * (ro.build.version.incremental), the build date on builds without one. Settings > About shows the same stamp.
++     * Barq OS has one edition, so there is no word about it.
+      */
+     fun installedSystem(context: Context, running: RunningBuild): String {
+         val locale = context.resources.configuration.locales[0]
+-        val editionKey = GOOGLE_APPS_EDITION.takeIf { running.googleApps } ?: running.flavor
+-        val edition = INSTALLED_EDITIONS[editionKey]?.let(context::getString)
+-        val version = Changelog.readStamp(running.incremental)?.let { context.getString(R.string.installed_version, it) }
+-            ?: date(running.dateUtc, locale).takeIf { running.dateUtc > 0 }
+-        return listOfNotNull(version, edition).joinToString(", ")
++        return Changelog.readStamp(running.incremental)?.let { context.getString(R.string.installed_version, it) }
++            ?: date(running.dateUtc, locale).takeIf { running.dateUtc > 0 }.orEmpty()
+     }
+ 
+     private val DOWNLOAD_PHASES = mapOf(
+diff --git a/src/org/lineageos/pcinstaller/ui/screens/UpdateScreens.kt b/src/org/lineageos/pcinstaller/ui/screens/UpdateScreens.kt
+index 26ad08c..f61419c 100644
+--- a/src/org/lineageos/pcinstaller/ui/screens/UpdateScreens.kt
++++ b/src/org/lineageos/pcinstaller/ui/screens/UpdateScreens.kt
+@@ -394,7 +394,6 @@ private val PACKAGE_ROWS: Map<PackageType, (Context, PackageInfo, String) -> Lis
+         listOf(
+             R.string.update_new_label to info.version,
+             R.string.installed_label to installed,
+-            R.string.package_edition to Texts.edition(c, info.flavor),
+             R.string.package_size to Texts.bytes(c, info.size),
+         )
+     },

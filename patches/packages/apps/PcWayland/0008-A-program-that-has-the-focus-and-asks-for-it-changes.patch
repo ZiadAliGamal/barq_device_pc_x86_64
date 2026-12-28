@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 21:59:41 +0200
+Subject: [PATCH] A program that has the focus and asks for it changes nothing
+
+---
+ src/org/lineageos/pcwayland/WindowActivity.kt | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/org/lineageos/pcwayland/WindowActivity.kt b/src/org/lineageos/pcwayland/WindowActivity.kt
+index 6895816..4740607 100644
+--- a/src/org/lineageos/pcwayland/WindowActivity.kt
++++ b/src/org/lineageos/pcwayland/WindowActivity.kt
+@@ -207,7 +207,10 @@ open class WindowActivity : Activity() {
+         task.moveTo(bounds, then = ::sendStates)
+     }
+ 
++    // Windows programs ask for the focus again with every menu and every part of their window: each time that arranged
++    // the whole desktop anew, also when the window had it.
+     private fun moveTaskToFront() {
++        if (hasWindowFocus()) return
+         getSystemService(ActivityManager::class.java).appTasks.firstOrNull { it.taskInfo?.taskId == taskId }?.moveToFront()
+     }
+ 

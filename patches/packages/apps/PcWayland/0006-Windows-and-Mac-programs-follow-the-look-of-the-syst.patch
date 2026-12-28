@@ -6,9 +6,9 @@ Subject: [PATCH] Windows and Mac programs follow the look of the system
 Dark or light, the color, the scale and the digits: also while they are open.
 ---
  src/org/lineageos/pcwayland/LaunchActivity.kt |  2 +-
- src/org/lineageos/pcwayland/SettingsSync.kt   |  5 ++-
- src/org/lineageos/pcwayland/SystemLook.kt     | 43 +++++++++++++++++++
- 3 files changed, 48 insertions(+), 2 deletions(-)
+ src/org/lineageos/pcwayland/SettingsSync.kt   |  5 +-
+ src/org/lineageos/pcwayland/SystemLook.kt     | 48 +++++++++++++++++++
+ 3 files changed, 53 insertions(+), 2 deletions(-)
  create mode 100644 src/org/lineageos/pcwayland/SystemLook.kt
 
 diff --git a/src/org/lineageos/pcwayland/LaunchActivity.kt b/src/org/lineageos/pcwayland/LaunchActivity.kt
@@ -42,10 +42,10 @@ index dc1ebcc..27d6422 100644
          runCatching { context.unregisterReceiver(timeZoneReceiver) }
 diff --git a/src/org/lineageos/pcwayland/SystemLook.kt b/src/org/lineageos/pcwayland/SystemLook.kt
 new file mode 100644
-index 0000000..c88d83d
+index 0000000..97e60b1
 --- /dev/null
 +++ b/src/org/lineageos/pcwayland/SystemLook.kt
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,48 @@
 +package org.lineageos.pcwayland
 +
 +import android.app.LocaleManager
@@ -73,9 +73,14 @@ index 0000000..c88d83d
 +        return mapOf("BARQ_LOOK" to "system-scale=$scale system-dark=$dark system-accent=$accent system-digits=${digits(context)}")
 +    }
 +
-+    /** For those that are open: the App center tells them. */
++    private var told = ""
++
++    /** For those that are open: the App center tells them. Most changes of the configuration are only a window's new size. */
 +    fun changed(context: Context) {
 +        val now = context.resources.configuration
++        val look = "${now.isNightModeActive} ${now.densityDpi} ${accent(context)}"
++        if (look == told) return
++        told = look
 +        context.sendBroadcast(
 +            Intent(LOOK).setPackage(APP_CENTER)
 +                .putExtra("dark", now.isNightModeActive).putExtra("density", now.densityDpi).putExtra("accent", accent(context)),

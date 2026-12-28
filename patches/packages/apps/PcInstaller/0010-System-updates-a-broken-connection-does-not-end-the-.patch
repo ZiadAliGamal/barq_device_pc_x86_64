@@ -1,0 +1,67 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 19:27:08 +0200
+Subject: [PATCH] System updates: a broken connection does not end the download
+
+An update is about 2 GB. The part that came was kept, but somebody had to see
+the message and press the button again, each time. Now it goes on by itself
+after a rest, for as long as it gets anywhere, and gives up after some
+minutes in which nothing came.
+---
+ .../lineageos/pcinstaller/PackageDownload.kt  | 29 ++++++++++++++++++-
+ 1 file changed, 28 insertions(+), 1 deletion(-)
+
+diff --git a/src/org/lineageos/pcinstaller/PackageDownload.kt b/src/org/lineageos/pcinstaller/PackageDownload.kt
+index 293909f..40b021f 100644
+--- a/src/org/lineageos/pcinstaller/PackageDownload.kt
++++ b/src/org/lineageos/pcinstaller/PackageDownload.kt
+@@ -57,7 +57,7 @@ class PackageDownload(
+         keepOnlySamePackage()
+         if (total - file.length() > dir.usableSpace) return DaemonResult.Failed(InstallError.NO_ROOM)
+         return try {
+-            fetch()
++            fetchPatiently()
+             check()
+         } catch (e: IOException) {
+             DaemonResult.Failed(InstallError.DOWNLOAD_CANCELLED.takeIf { cancel.isCancelled } ?: InstallError.DOWNLOAD_FAILED)
+@@ -76,6 +76,30 @@ class PackageDownload(
+ 
+     private fun isComplete(): Boolean = total > 0 && file.length() == total
+ 
++    /**
++     * A broken connection does not end the download: after a rest it goes on where it stopped. It gives up after IDLE_TRIES
++     * breaks in a row that brought nothing, some minutes, and at once when the server does not have the file.
++     */
++    private fun fetchPatiently() {
++        var idle = 0
++        while (true) {
++            val before = file.length()
++            try {
++                return fetch()
++            } catch (e: IOException) {
++                idle = if (file.length() > before) 0 else idle + 1
++                if (cancel.isCancelled || idle == IDLE_TRIES || e.message == NOT_THERE) throw e
++            }
++            rest(minOf(idle + 1L, LONGEST_REST_S))
++        }
++    }
++
++    /** Ends early when the person cancels. */
++    private fun rest(seconds: Long) {
++        val end = SystemClock.elapsedRealtime() + seconds * 1000
++        while (!cancel.isCancelled && SystemClock.elapsedRealtime() < end) Thread.sleep(REPORT_EVERY_MS)
++    }
++
+     /** Each try asks the original url again; the last one stays with whatever mirror it gets. */
+     private fun fetch() {
+         repeat(MIRROR_TRIES) { attempt ->
+@@ -196,6 +220,9 @@ class PackageDownload(
+ 
+         private const val BUFFER = 1 shl 16
+         private const val MIRROR_TRIES = 4
++        private const val IDLE_TRIES = 30
++        private const val LONGEST_REST_S = 10L
++        private const val NOT_THERE = "HTTP 404"
+         private const val REPORT_EVERY_MS = 200L
+         private const val HTTP_RANGE_NOT_SATISFIABLE = 416
+         private val RESUMES = mapOf(HttpURLConnection.HTTP_OK to false, HttpURLConnection.HTTP_PARTIAL to true)

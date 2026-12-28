@@ -28,6 +28,13 @@ PRODUCT_PRODUCT_PROPERTIES += \
     ro.barq.version=$(BARQ_VERSION) \
     ro.barq.build.date=$(shell date -u +%Y%m%d)
 
+# Whose updates this system takes: the certificate of the Secure Boot key, when the build script put it here (packages/apps/PcInstaller,
+# installd/src/server.c).
+BARQ_UPDATE_KEY := $(wildcard $(BARQ_DEVICE_DIR)/keys/pc-update-key.der)
+ifneq ($(BARQ_UPDATE_KEY),)
+PRODUCT_COPY_FILES += $(BARQ_UPDATE_KEY):$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/pc-update-key.der
+endif
+
 # The base draws the live log instead of the boot animation (bootlog/, on unless this is 0). Barq OS shows its
 # animation; Settings > System > Boot log brings the log back, and the logs are saved either way.
 PRODUCT_SYSTEM_EXT_PROPERTIES += persist.sys.pc.bootlog=0

@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 18:13:34 +0200
+Subject: [PATCH] System updates: the list comes with every release
+
+The base's list offers the base: "Check for updates" on a Barq OS PC would
+have put that system in the place of this one. The list and what is new are
+now files of the newest release of barq-os, beside the package that they lead
+to, so a release and its update appear at the same moment. What is new is in
+Arabic on a system in Arabic, and in English on all others.
+---
+ src/org/lineageos/pcinstaller/OnlineUpdates.kt | 15 ++++++++-------
+ 1 file changed, 8 insertions(+), 7 deletions(-)
+
+diff --git a/src/org/lineageos/pcinstaller/OnlineUpdates.kt b/src/org/lineageos/pcinstaller/OnlineUpdates.kt
+index 9f6f5b5..3b4b6cc 100644
+--- a/src/org/lineageos/pcinstaller/OnlineUpdates.kt
++++ b/src/org/lineageos/pcinstaller/OnlineUpdates.kt
+@@ -6,6 +6,7 @@ import java.net.URL
+ import android.util.JsonReader
+ import android.util.JsonToken
+ import java.io.StringReader
++import java.util.Locale
+ import org.lineageos.pcinstaller.core.Catalog
+ import org.lineageos.pcinstaller.core.CatalogAddon
+ import org.lineageos.pcinstaller.core.CatalogEntry
+@@ -15,12 +16,12 @@ import org.lineageos.pcinstaller.core.DaemonResult
+ import org.lineageos.pcinstaller.core.InstallError
+ import org.lineageos.pcinstaller.core.SystemFeed
+ 
+-/** The online update list (github.com/mateusseiboth/lineage-pc-updates); PackageDownload fetches its files. */
++/** The online update list, a file of the newest release (github.com/ZiadAliGamal/barq-os); PackageDownload fetches the others. */
+ object OnlineUpdates {
+-    private const val REPOSITORY_URL = "https://raw.githubusercontent.com/mateusseiboth/lineage-pc-updates/main/"
+-    private const val CATALOG_URL = REPOSITORY_URL + "updates.json"
+-    /** Its "## Changelog" is the one changelog of the releases. */
+-    private const val README_URL = REPOSITORY_URL + "README.md"
++    private const val RELEASE_URL = "https://github.com/ZiadAliGamal/barq-os/releases/latest/download/"
++    private const val CATALOG_URL = RELEASE_URL + "updates.json"
++    /** Its "## Changelog" is the one changelog of the releases, in the two languages they are written in. */
++    private val changelogUrl get() = RELEASE_URL + if (Locale.getDefault().language == "ar") "changelog.ar.md" else "changelog.md"
+     private const val CONNECT_TIMEOUT_MS = 15_000
+     /** A mirror that sends nothing for this long is left for another one (PackageDownload). */
+     private const val READ_TIMEOUT_MS = 20_000
+@@ -37,9 +38,9 @@ object OnlineUpdates {
+             .fold({ DaemonResult.Ok(it) }, { DaemonResult.Failed(InstallError.CATALOG_UNREADABLE) })
+     }
+ 
+-    /** The changelog of the list's README; empty when it cannot be fetched or read. Blocks; call it off the main thread. */
++    /** The changelog; empty when it cannot be fetched or read. Blocks; call it off the main thread. */
+     fun fetchChangelog(): List<ChangelogSection> =
+-        runCatching { open(README_URL).use { it.bufferedReader().readText() } }.map(Changelog::parse).getOrDefault(emptyList())
++        runCatching { open(changelogUrl).use { it.bufferedReader().readText() } }.map(Changelog::parse).getOrDefault(emptyList())
+ 
+     private fun parseCatalog(json: Map<*, *>): Catalog {
+         val updates = json["updates"] as? Map<*, *> ?: emptyMap<String, Any>()

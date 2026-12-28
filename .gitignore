@@ -15,6 +15,7 @@ vendor/proprietary/
 **/libndk_translation*
 
 # Keys and access tokens.
+/keys/
 *.key
 *.pem
 *.pk8

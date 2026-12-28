@@ -831,10 +831,10 @@ index e464f9e..9caee13 100644
  				      { .name = "sdb1", .disk = "sdb", .fs = "vfat" } };
  	struct live_source src;
 diff --git a/src/org/lineageos/pcinstaller/OnlineUpdates.kt b/src/org/lineageos/pcinstaller/OnlineUpdates.kt
-index 920ddb5..28c1f97 100644
+index 3b4b6cc..61bb2b7 100644
 --- a/src/org/lineageos/pcinstaller/OnlineUpdates.kt
 +++ b/src/org/lineageos/pcinstaller/OnlineUpdates.kt
-@@ -124,7 +124,7 @@ object OnlineUpdates {
+@@ -125,7 +125,7 @@ object OnlineUpdates {
          connection.connectTimeout = CONNECT_TIMEOUT_MS
          connection.readTimeout = READ_TIMEOUT_MS
          connection.instanceFollowRedirects = true

@@ -5,35 +5,48 @@ Subject: [PATCH] Title bars of Linux windows follow the light or dark theme
 
 They took the color of the window's black backdrop and were dark on a light desktop.
 ---
- src/org/lineageos/pcwayland/WindowActivity.kt | 9 ++++++++-
- 1 file changed, 8 insertions(+), 1 deletion(-)
+ src/org/lineageos/pcwayland/WindowActivity.kt | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
 
 diff --git a/src/org/lineageos/pcwayland/WindowActivity.kt b/src/org/lineageos/pcwayland/WindowActivity.kt
-index d3ed4bb..f8ef4c7 100644
+index d3ed4bb..718b437 100644
 --- a/src/org/lineageos/pcwayland/WindowActivity.kt
 +++ b/src/org/lineageos/pcwayland/WindowActivity.kt
-@@ -102,6 +102,7 @@ open class WindowActivity : Activity() {
+@@ -27,6 +27,7 @@ open class WindowActivity : Activity() {
+     // The task really was full screen: leaving it afterwards is Android's doing, not a pending request.
+     private var hasEnteredFullscreen = false
+     private var isStopped = false
++    private var isTitleBarDark = false
+     private var notResponding: AlertDialog? = null
+     private var boundsBeforeMaximize: Bounds? = null
+     // Keys whose press stayed with Android (isLeftToAndroid): their release stays too.
+@@ -102,6 +103,8 @@ open class WindowActivity : Activity() {
          super.onConfigurationChanged(newConfig)
          sendDisplay()
          sendStates()
-+        updateTaskDescription()
++        // A window that is being resized comes here many times every second.
++        if (isNight() != isTitleBarDark) updateTaskDescription()
      }
  
      override fun onDestroy() {
-@@ -121,7 +122,11 @@ open class WindowActivity : Activity() {
+@@ -121,9 +124,15 @@ open class WindowActivity : Activity() {
          val label = record.title.ifEmpty { record.appId }
          val icon = AppCatalog(this).bitmapForAppId(record.appId) ?: ProgramPictures.of(this, record.appId)
          @Suppress("DEPRECATION")
 -        setTaskDescription(ActivityManager.TaskDescription(label, icon))
 +        val description = ActivityManager.TaskDescription(label, icon)
 +        // The title bar fits this color: light or dark, as those of all other apps are.
-+        val isNight = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-+        description.backgroundColor = if (isNight) CAPTION_DARK else CAPTION_LIGHT
++        isTitleBarDark = isNight()
++        description.backgroundColor = if (isTitleBarDark) CAPTION_DARK else CAPTION_LIGHT
 +        setTaskDescription(description)
      }
  
++    private fun isNight() = resources.configuration.isNightModeActive
++
      /** The client did not answer a close in time: Close app ends it, Wait asks again later. */
-@@ -272,6 +277,8 @@ open class WindowActivity : Activity() {
+     fun showNotResponding(onWait: () -> Unit, onClose: () -> Unit) {
+         if (isFinishing || isDestroyed) return
+@@ -272,6 +281,8 @@ open class WindowActivity : Activity() {
  
      companion object {
          const val EXTRA_WINDOW = "org.lineageos.pcwayland.extra.WINDOW"

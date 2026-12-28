@@ -1,0 +1,258 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 22:00:10 +0200
+Subject: [PATCH] Shell: a window that asks for its place is there at once
+
+Windows with a title bar of their own ask with moveTaskTo, for every step
+of a drag, and each was a change with an animation. It shows at once now,
+and between the first and the last step the app of the window can slide it
+through a binder, so it keeps up with the pointer.
+---
+ .../desktopmode/DesktopTasksController.kt     |  40 ++++--
+ .../DesktopTasksTransitionHandler.kt          |  17 ++-
+ .../desktoptaskshandlers/WindowSlides.kt      | 130 ++++++++++++++++++
+ 3 files changed, 172 insertions(+), 15 deletions(-)
+ create mode 100644 libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/desktoptaskshandlers/WindowSlides.kt
+
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopTasksController.kt b/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopTasksController.kt
+index cf7a3d58..d50ee937 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopTasksController.kt
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopTasksController.kt
+@@ -4394,6 +4394,9 @@ class DesktopTasksController(
+         return wct
+     }
+ 
++    private fun Rect.hasSameSizeAs(other: Rect) =
++        width() == other.width() && height() == other.height()
++
+     private fun handleTaskLocationRequest(
+         task: RunningTaskInfo,
+         transition: IBinder,
+@@ -4718,17 +4721,29 @@ class DesktopTasksController(
+         }
+ 
+         val bounds =
+-            decideDesktopTaskPlacementBounds(
+-                context,
+-                recentTasksController,
+-                repository,
+-                shellTaskOrganizer,
+-                displayController,
+-                task,
+-                targetDisplayId,
+-                targetDeskId,
+-                requestedTaskBounds,
+-            )
++            if (
++                requestedTaskBounds != null &&
++                    requestType == TRANSIT_CHANGE &&
++                    task.baseActivity?.packageName == PROGRAMS_PACKAGE &&
++                    requestedTaskBounds.hasSameSizeAs(
++                        task.configuration.windowConfiguration.bounds
++                    )
++            ) {
++                // Moved over the edge of the display by its own title bar: it stays there.
++                requestedTaskBounds
++            } else {
++                decideDesktopTaskPlacementBounds(
++                    context,
++                    recentTasksController,
++                    repository,
++                    shellTaskOrganizer,
++                    displayController,
++                    task,
++                    targetDisplayId,
++                    targetDeskId,
++                    requestedTaskBounds,
++                )
++            }
+         if (bounds != null) {
+             logV("handleFreeformTaskPlacement decided placement bounds to be %s", bounds)
+             wct.setBounds(task.token, bounds)
+@@ -7584,6 +7599,9 @@ class DesktopTasksController(
+     }
+ 
+     companion object {
++        // The app of Linux, Windows and Mac programs.
++        private const val PROGRAMS_PACKAGE = "org.lineageos.pcwayland"
++
+         // LineageOS for PCs: see adoptParkedDesktopTasks.
+         private const val ADOPT_PARKED_TASKS_DELAY_MS = 1000L
+         // Timeout used for CUJ_DESKTOP_MODE_ENTER_APP_HANDLE_DRAG_HOLD/RELEASE, this is longer than
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/desktoptaskshandlers/DesktopTasksTransitionHandler.kt b/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/desktoptaskshandlers/DesktopTasksTransitionHandler.kt
+index 30f10b8e..6e9c59a1 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/desktoptaskshandlers/DesktopTasksTransitionHandler.kt
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/desktoptaskshandlers/DesktopTasksTransitionHandler.kt
+@@ -37,6 +37,7 @@ class DesktopTasksTransitionHandler(
+     private val desktopState: ShellDesktopState,
+     private val desktopTasksController: Optional<DesktopTasksController>,
+ ) : TransitionHandler {
++    private val slides = WindowSlides()
+ 
+     init {
+         if (desktopState.canEnterDesktopMode) {
+@@ -47,8 +48,10 @@ class DesktopTasksTransitionHandler(
+     override fun handleRequest(
+         transition: IBinder,
+         request: TransitionRequestInfo,
+-    ): WindowContainerTransaction? =
+-        desktopTasksController.getOrNull()?.handleRequest(transition, request)
++    ): WindowContainerTransaction? {
++        if (request.requestedLocation != null) slides.expect(transition)
++        return desktopTasksController.getOrNull()?.handleRequest(transition, request)
++    }
+ 
+     override fun startAnimation(
+         transition: IBinder,
+@@ -57,7 +60,13 @@ class DesktopTasksTransitionHandler(
+         finishTransaction: Transaction,
+         finishCallback: TransitionFinishCallback,
+     ): Boolean {
+-        // This handler never animates anything - instead it delegates to other handlers.
+-        return false
++        // Other handlers animate, but for a window that asked for its place itself.
++        return slides.play(
++            transition,
++            info,
++            startTransaction,
++            finishTransaction,
++            finishCallback,
++        )
+     }
+ }
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/desktoptaskshandlers/WindowSlides.kt b/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/desktoptaskshandlers/WindowSlides.kt
+new file mode 100644
+index 00000000..9337b74c
+--- /dev/null
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/desktoptaskshandlers/WindowSlides.kt
+@@ -0,0 +1,130 @@
++/*
++ * Copyright (C) 2026 The Barq OS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.wm.shell.desktopmode.desktoptaskshandlers
++
++import android.app.ActivityThread
++import android.content.BroadcastReceiver
++import android.content.Context
++import android.content.Intent
++import android.content.IntentFilter
++import android.graphics.Point
++import android.graphics.Rect
++import android.os.Binder
++import android.os.Bundle
++import android.os.IBinder
++import android.os.Parcel
++import android.os.Process
++import android.os.UserHandle
++import android.util.Log
++import android.util.SparseArray
++import android.view.SurfaceControl
++import android.view.SurfaceControl.Transaction
++import android.view.WindowManager.TRANSIT_CHANGE
++import android.window.TransitionInfo
++import com.android.wm.shell.transition.Transitions.TransitionFinishCallback
++
++/**
++ * Windows that say themselves where they want to be ([android.app.ActivityManager.AppTask.moveTaskTo]), because they draw their own title
++ * bar. What they ask for shows at once, without the animation that every step of a drag had. Between the first and the last step the
++ * window only slides: its app, a part of the system, says so through this binder, which it gets as the answer to a broadcast.
++ */
++class WindowSlides : Binder() {
++    private class Window(val surface: SurfaceControl, val parent: Point)
++
++    private val requests = ArrayDeque<IBinder>()
++    private val windows = SparseArray<Window>()
++    private var isOpen = false
++
++    /** A window asks for a place with [transition]. */
++    fun expect(transition: IBinder) {
++        requests.add(transition)
++        if (requests.size > KNOWN) requests.removeFirst()
++        if (isOpen) return
++        isOpen = true
++        val answer =
++            object : BroadcastReceiver() {
++                override fun onReceive(context: Context, intent: Intent) {
++                    setResultExtras(Bundle().apply { putBinder(KEY, this@WindowSlides) })
++                }
++            }
++        ActivityThread.currentApplication()
++            .registerReceiver(answer, IntentFilter(ACTION), PERMISSION, null, Context.RECEIVER_EXPORTED)
++    }
++
++    /** Shows the change at once, when it is one that a window asked for and nothing else changes with it. */
++    fun play(
++        transition: IBinder,
++        info: TransitionInfo,
++        startTransaction: Transaction,
++        finishTransaction: Transaction,
++        finishCallback: TransitionFinishCallback,
++    ): Boolean {
++        if (!requests.remove(transition) || info.changes.any { it.mode != TRANSIT_CHANGE }) return false
++        for (change in info.changes) {
++            val bounds = change.endAbsBounds
++            val place = change.endRelOffset
++            for (transaction in arrayOf(startTransaction, finishTransaction)) {
++                transaction
++                    .setWindowCrop(change.leash, bounds.width(), bounds.height())
++                    .setPosition(change.leash, place.x.toFloat(), place.y.toFloat())
++            }
++            change.taskInfo?.let { remember(it.taskId, change.leash, bounds, place) }
++        }
++        startTransaction.apply()
++        finishCallback.onTransitionFinished(null)
++        return true
++    }
++
++    @Synchronized
++    private fun remember(taskId: Int, leash: SurfaceControl, bounds: Rect, place: Point) {
++        windows[taskId]?.surface?.release()
++        windows.put(taskId, Window(SurfaceControl(leash, TAG), Point(bounds.left - place.x, bounds.top - place.y)))
++        while (windows.size() > KNOWN) {
++            val first = if (windows.keyAt(0) == taskId) 1 else 0
++            windows.valueAt(first).surface.release()
++            windows.removeAt(first)
++        }
++    }
++
++    override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
++        if (code != SLIDE || UserHandle.getAppId(getCallingUid()) != Process.SYSTEM_UID) return false
++        val taskId = data.readInt()
++        val left = data.readInt()
++        val top = data.readInt()
++        synchronized(this) {
++            val window = windows[taskId]
++            if (window == null || !window.surface.isValid) {
++                Log.w(TAG, "no window $taskId")
++                return true
++            }
++            Transaction().use {
++                it.setPosition(window.surface, (left - window.parent.x).toFloat(), (top - window.parent.y).toFloat()).apply()
++            }
++        }
++        return true
++    }
++
++    private companion object {
++        const val TAG = "WindowSlides"
++        const val ACTION = "org.barqos.systemui.action.SLIDE"
++        const val KEY = "slide"
++        // Only the system's own apps have it.
++        const val PERMISSION = "android.permission.INTERNAL_SYSTEM_WINDOW"
++        const val SLIDE = FIRST_CALL_TRANSACTION
++        const val KNOWN = 24
++    }
++}

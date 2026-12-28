@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 21:01:05 +0200
+Subject: [PATCH] SystemUI: the list of notifications opens in its panel in RTL
+
+The single bar puts the list where its panel will be, so that it is there from
+the first picture on. That place is counted from the left edge of the screen
+and was given to the layout as the margin at the start, which is the right in
+Arabic: the list showed on the other side of the screen for a moment, until
+the panel had opened.
+---
+ .../ui/viewmodel/SharedNotificationContainerViewModel.kt  | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/viewmodel/SharedNotificationContainerViewModel.kt b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/viewmodel/SharedNotificationContainerViewModel.kt
+index 105fc9ef..b172cbfd 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/viewmodel/SharedNotificationContainerViewModel.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/notification/stack/ui/viewmodel/SharedNotificationContainerViewModel.kt
+@@ -351,10 +351,14 @@ constructor(
+                     marginEnd = padding,
+                 )
+             }
++            // The place is counted from the left edge of the screen in every language, the margins from the
++            // layout's start and end.
++            val end = (screenWidth - start - panelWidth).coerceAtLeast(0)
++            val isRtl = configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+             dimensions.copy(
+                 horizontalPosition = HorizontalPosition.EdgeToEdge,
+-                marginStart = start,
+-                marginEnd = (screenWidth - start - panelWidth).coerceAtLeast(0),
++                marginStart = if (isRtl) end else start,
++                marginEnd = if (isRtl) start else end,
+             )
+         }
+ 

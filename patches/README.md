@@ -42,6 +42,8 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0014 | The date in the bar changes with the language, also on a busy computer |
 | | 0015 | The battery's statistics find the processor in languages with numerals of their own |
 | | 0016 | New notifications come from the left in a language from right to left |
+| | 0017 | The list of notifications opens in its panel in a language from right to left; it was on the other side for a moment |
+| | 0018, 0019 | A window that draws its own title bar follows the pointer smoothly and goes over the edge of the screen |
 | `frameworks/libs/systemui` | 0001 | One family of color for the usual styles, which add purple beside any blue |
 | | 0002 | The day on the calendar's icon in the numerals of the system |
 | `packages/apps/Launcher3` | 0001 | The switch of Barq Connect under its own name |
@@ -84,6 +86,8 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0004 | Installers for Windows have a picture in the title bar and the taskbar |
 | | 0005 | The title bar of a Linux or Windows program is light or dark like all others; it was always dark |
 | | 0006 | Windows and Mac programs get to know the dark theme, the color, the scale and the numerals of the system |
+| | 0007 | A window that draws its own title bar, as browsers do, moves like all others: also when it is maximized or as wide as the screen |
+| | 0008 | A Windows program that asks for the focus and has it changes nothing; the whole desktop was arranged anew each time |
 | `packages/apps/PcTaskManager` | 0001 | The system's own programs under our name |
 | | 0002 | The details show the names on a small screen too |
 | `packages/apps/PcTextEditor` | 0001 | Teal and blue where the app has purple in its code |
@@ -92,12 +96,15 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0003 | Saved logs have our name |
 | `packages/apps/PcPrint` | 0001, 0002 | Printers, and Android, get to know the print service by our name |
 | `packages/apps/PcInstaller` | 0001, 0006 | Barq OS in the startup menu and the firmware's boot list |
-| | 0002 | System updates reads our list. The base's own would replace Barq OS with another system |
+| | 0002 | System updates reads the list that comes with our newest release. The base's own would replace Barq OS with another system |
 | | 0003 | The folders on the disks carry our name (device 0011) |
 | | 0004 | No offer of Google apps that cannot be downloaded |
 | | 0005 | The text on a chosen tile can be read |
 | | 0007 | It takes add-ons that are EROFS images, as the App center makes them |
 | | 0008 | The welcome tour has our name and colors, and leads to our page for reports |
+| | 0009 | The system carries the certificate of who built it, so an install made by hand takes updates too |
+| | 0010 | The download of an update goes on by itself when the connection breaks |
+| | 0011 | No word about editions: there is one |
 | `packages/providers/DownloadProvider` | 0001 | A tap on a downloaded app in Downloads opens the installer |
 | `packages/apps/{Etar,Profiles,CertInstaller,KeyChain}`, `packages/screensavers/PhotoTable`, `packages/services/DeviceAsWebcam` | 0001 | Right to left in Arabic, Hebrew and Persian |
 | `packages/apps/Etar` | 0002 | The calendar's month stands above the days, not over one of them |

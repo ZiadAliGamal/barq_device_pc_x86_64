@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 22:00:13 +0200
+Subject: [PATCH] WM: the system's windows with a title bar of their own go
+ over the edge
+
+AppTask.moveTaskTo took only places that are wholly on the display, so a
+window that draws its own title bar stopped at the edge, and one as wide
+as the display did not move at all. Those of other apps keep the check.
+---
+ .../java/com/android/server/wm/AppTaskImpl.java   | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/services/core/java/com/android/server/wm/AppTaskImpl.java b/services/core/java/com/android/server/wm/AppTaskImpl.java
+index 68cb9697..a4e0bfa6 100644
+--- a/services/core/java/com/android/server/wm/AppTaskImpl.java
++++ b/services/core/java/com/android/server/wm/AppTaskImpl.java
+@@ -316,6 +316,18 @@ class AppTaskImpl extends IAppTask.Stub {
+         }
+     }
+ 
++    /**
++     * The system's own windows with a title bar of their own (PcWayland) may be moved partly over
++     * the edge of the display, as those with the shell's caption.
++     */
++    private static boolean fitsOnDisplay(Rect display, Rect bounds, int callingUid) {
++        if (display.contains(bounds)) return true;
++        final int kept = 32;
++        return UserHandle.getAppId(callingUid) == Process.SYSTEM_UID
++                && bounds.top >= display.top && bounds.top <= display.bottom - kept
++                && bounds.left <= display.right - kept && bounds.right >= display.left + kept;
++    }
++
+     @TaskMoveRequestHandler.RequestResult
+     private int validateTaskMoveRequest(
+             int displayId,
+@@ -335,8 +347,7 @@ class AppTaskImpl extends IAppTask.Stub {
+             return RESULT_FAILED_UNABLE_TO_PLACE_TASK;
+         }
+ 
+-        final Rect maximalBounds = targetDisplay.getBounds();
+-        if (!maximalBounds.contains(bounds)) {
++        if (!fitsOnDisplay(targetDisplay.getBounds(), bounds, origCallingUid)) {
+             return RESULT_FAILED_BAD_BOUNDS;
+         }
+ 

@@ -1,0 +1,106 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 18:34:04 +0200
+Subject: [PATCH] installd: the running system carries its builder's
+ certificate too
+
+An update is only taken when it is signed by who built the installed system.
+The certificate for that lies on the EFI partition or in the install folder,
+where the installer puts it. Somebody who copies the three files out of the
+ISO by hand and starts them from another system's GRUB has neither, and every
+update ended with "no certificate". Now the system has a copy of its own.
+---
+ installd/src/server.c        | 17 +++++++++++++++--
+ installd/tests/test_server.c | 30 ++++++++++++++++++++++++++++++
+ 2 files changed, 45 insertions(+), 2 deletions(-)
+
+diff --git a/installd/src/server.c b/installd/src/server.c
+index 2baafe0..5c8242b 100644
+--- a/installd/src/server.c
++++ b/installd/src/server.c
+@@ -599,8 +599,21 @@ static int load_from_partition(struct server *s, const struct partition *p, cons
+ 	return failed;
+ }
+ 
++/* The certificate of who built the running system, in the system itself, beside its build.prop. */
++#define SYSTEM_KEY "system_ext/etc/pc-update-key.der"
++
++static int load_system_key(const struct server *s, unsigned char **der, size_t *len)
++{
++	char path[PATH_MAX];
++	const char *name = strrchr(s->env->build_prop, '/');
++	int folder = name ? (int)(name - s->env->build_prop) : 0;
++	snprintf(path, sizeof path, "%.*s/" SYSTEM_KEY, folder, s->env->build_prop);
++	return load_file(path, MAX_KEY_BYTES, der, len);
++}
++
+ /* The builder's certificate that the installer put on the ESP next to GRUB (efifiles.c), else the copy in
+- * the install folder (installs from 20261201 on keep one there, BIOS ones included). */
++ * the install folder (installs from 20261201 on keep one there, BIOS ones included), else the system's own: an
++ * install that somebody made by hand, with a menu entry of another system's GRUB, has neither of them. */
+ static int load_certificate(struct server *s, const struct partition *target, unsigned char **der, size_t *len)
+ {
+ 	const struct partition *esp = find_esp(s->parts, s->count, target);
+@@ -608,7 +621,7 @@ static int load_certificate(struct server *s, const struct partition *target, un
+ 	if (esp && !load_from_partition(s, esp, "esp", 1, CERT_PATH, der, len))
+ 		return 0;
+ 	snprintf(folder_key, sizeof folder_key, "%s/" UPDATE_KEY, s->running.folder);
+-	return load_from_partition(s, target, "key", 0, folder_key, der, len);
++	return load_from_partition(s, target, "key", 0, folder_key, der, len) ? load_system_key(s, der, len) : 0;
+ }
+ 
+ /* The builder's certificate always; the developer mode's key too while the mode is on. */
+diff --git a/installd/tests/test_server.c b/installd/tests/test_server.c
+index e4c7d4e..6cbc6b8 100644
+--- a/installd/tests/test_server.c
++++ b/installd/tests/test_server.c
+@@ -1,3 +1,4 @@
++#include <fcntl.h>
+ #include <sys/stat.h>
+ 
+ #include "check.h"
+@@ -55,6 +56,15 @@ static const char *send(const char *line)
+ 	return reply_count ? replies[reply_count - 1] : "";
+ }
+ 
++static const char *send_package(const char *line)
++{
++	int fd = open(fake_path("package.tar"), O_RDONLY | O_CLOEXEC);
++	reply_count = 0;
++	handle_line_with_fd(&server, line, fd, collect, NULL);
++	close(fd);
++	return reply_count ? replies[reply_count - 1] : "";
++}
++
+ static const char *field(int i, const char *key)
+ {
+ 	static struct msg m;
+@@ -356,8 +366,28 @@ static void without_a_usb_drive_there_is_no_update(void)
+ 	fake_teardown();
+ }
+ 
++/* "bad_package" says that there was a certificate to check the package with. */
++static void an_update_finds_the_certificate_in_the_system_last(void)
++{
++	static const char *const PLACES[] = { "mnt-sda1/EFI/BarqOS/ENROLL_THIS_KEY_IN_MOKMANAGER.der",
++					      "mnt-sda3/barq/ENROLL_THIS_KEY_IN_MOKMANAGER.der",
++					      "system_ext/etc/pc-update-key.der" };
++	setup_installed();
++	fake_write("package.tar", "no package");
++	for (size_t i = 0; i < sizeof PLACES / sizeof *PLACES; i++)
++		fake_sh("rm -f %s", PLACES[i]);
++	CHECK_STR(send_package("PACKAGE_INFO\n"), "ERR code=no_certificate\n");
++	for (size_t i = 0; i < sizeof PLACES / sizeof *PLACES; i++) {
++		fake_write(PLACES[i], "DER");
++		CHECK_STR(send_package("PACKAGE_INFO\n"), "ERR code=bad_package\n");
++		fake_sh("rm %s", PLACES[i]);
++	}
++	fake_teardown();
++}
++
+ int main(void)
+ {
++	RUN(an_update_finds_the_certificate_in_the_system_last);
+ 	RUN(a_bios_computer_installs_when_the_disk_has_room);
+ 	RUN(uninstall_removes_an_install);
+ 	RUN(an_installed_system_says_which_install_it_is);
