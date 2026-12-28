@@ -1,0 +1,6 @@
+[wrap-git]
+directory = gusb
+url = https://github.com/hughsie/libgusb.git
+revision = ed31c8134d80d006bd45450e84180be2a7c0742e
+depth = 1
+patch_directory = gusb

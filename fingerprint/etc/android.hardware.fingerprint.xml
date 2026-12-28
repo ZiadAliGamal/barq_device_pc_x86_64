@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Read only when ro.boot.product.vendor.sku is "fingerprint": then this computer has a reader. -->
+<permissions>
+    <feature name="android.hardware.fingerprint" />
+</permissions>

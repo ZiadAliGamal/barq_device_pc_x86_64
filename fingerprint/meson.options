@@ -1,0 +1,4 @@
+option('interface', type: 'string', description: 'What aidl makes of aidl/: folders with .cpp files, and include/')
+option('boringssl', type: 'string', description: 'Headers of the system\'s libcrypto')
+option('system', type: 'string', description: 'Folder with the system\'s libcrypto.so')
+option('drivers', type: 'string', value: 'default', description: 'As in libfprint; "all" has the readers without hardware as well, for tests')

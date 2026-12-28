@@ -1,0 +1,6 @@
+[wrap-git]
+directory = pcre2
+url = https://github.com/PCRE2Project/pcre2.git
+revision = f454e231fe5006dd7ff8f4693fd2b8eb94333429
+depth = 1
+patch_directory = pcre2

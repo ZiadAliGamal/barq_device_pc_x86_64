@@ -1,0 +1,21 @@
+# Fingerprint readers (README.md). Most computers have none, so this looks first, before the system starts: a reader sets
+# ro.vendor.barq.fingerprint, and the folder of features that has fingerprints in it (etc/permissions/sku_fingerprint).
+
+service vendor.fingerprint-look /vendor/bin/hw/android.hardware.biometrics.fingerprint-service.barq --look
+    user root
+    group root usb
+    disabled
+    oneshot
+
+on post-fs-data
+    exec_start vendor.fingerprint-look
+
+on property:ro.vendor.barq.fingerprint=*
+    start vendor.fingerprint-barq
+
+# Root: the readers' device nodes, and the files in sysfs that let a reader sleep.
+service vendor.fingerprint-barq /vendor/bin/hw/android.hardware.biometrics.fingerprint-service.barq
+    interface aidl android.hardware.biometrics.fingerprint.IFingerprint/default
+    user root
+    group root usb
+    disabled

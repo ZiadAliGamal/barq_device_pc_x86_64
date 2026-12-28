@@ -1,0 +1,8 @@
+[wrap-git]
+directory = json-glib
+url = https://github.com/GNOME/json-glib.git
+revision = 8273a7d2539c115c0eb1bcc9e8cd9d26fcde204a
+depth = 1
+
+[provide]
+json-glib-1.0 = json_glib_dep

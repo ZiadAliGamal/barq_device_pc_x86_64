@@ -1,0 +1,7 @@
+[wrap-git]
+directory = libfprint
+url = https://gitlab.freedesktop.org/libfprint/libfprint.git
+revision = 80a4b5ec612892c5c056c48dddaa561452cf37ec
+depth = 1
+patch_directory = libfprint
+diff_files = libfprint.diff
