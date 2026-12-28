@@ -216,6 +216,25 @@ public:
         g_source_unref(source);
     }
 
+    // The same after some time.
+    void later(int ms, std::function<void()> job) {
+        struct Waiting {
+            Reader *self;
+            std::function<void()> job;
+        };
+        GSource *source = g_timeout_source_new(ms);
+        g_source_set_callback(
+            source,
+            [](gpointer data) -> gboolean {
+                auto *waiting = static_cast<Waiting *>(data);
+                waiting->self->later(std::move(waiting->job));
+                return G_SOURCE_REMOVE;
+            },
+            new Waiting{this, std::move(job)}, [](gpointer data) { delete static_cast<Waiting *>(data); });
+        g_source_attach(source, context_);
+        g_source_unref(source);
+    }
+
     // The reader, open. After the computer slept it can be another one for the system, which takes a moment to appear.
     FpDevice *open(GCancellable *cancellable) {
         close_later_ = 0;
@@ -251,20 +270,10 @@ public:
 
     // It may sleep when nobody needs it: the next finger often comes soon after the last one.
     void rest() {
-        if (!close_later_) close_later_ = now_ms();
-        GSource *source = g_timeout_source_new(10'000);
-        g_source_set_callback(
-            source,
-            [](gpointer self) -> gboolean {
-                auto *reader = static_cast<Reader *>(self);
-                reader->later([reader] {
-                    if (reader->close_later_ && now_ms() - reader->close_later_ >= 9'000) reader->close();
-                });
-                return G_SOURCE_REMOVE;
-            },
-            this, nullptr);
-        g_source_attach(source, context_);
-        g_source_unref(source);
+        close_later_ = now_ms();
+        later(10'000, [this] {
+            if (close_later_ && now_ms() - close_later_ >= 9'000) close();
+        });
     }
 
     // Lets the drivers go on meanwhile.
@@ -538,9 +547,16 @@ private:
             if (tries.wrong % TRIES_BEFORE_REST == 0) {
                 tries.rests_until = now_ms() + REST_MS;
                 callback_->onLockoutTimed(REST_MS);
+                state_->reader.later(REST_MS, [its = ref<Session>()] { its->end_rest(); });
                 return;
             }
         }
+    }
+
+    // The system waits to hear that, and listens for a finger again.
+    void end_rest() {
+        const auto its = state_->tries.find(user_);
+        if (its != state_->tries.end() && its->second.wrong < TRIES && its->second.rests_until <= now_ms()) callback_->onLockoutCleared();
     }
 
     // How far the enrollment is, for the callback of the driver.

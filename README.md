@@ -13,6 +13,7 @@ source build/envsetup.sh && lunch lineage_barq_x86_64-cp2a-userdebug && m system
 | `patches/`, `apply_barq_patches.sh` | [Our changes](patches/README.md) to projects we do not fork. Run the script after every sync |
 | `kernel/` | Kernel patches and options of ours, added to the base's when the script runs |
 | `grub/` | The theme of the startup menu |
+| `fingerprint/` | [Fingerprint readers](fingerprint/README.md): the service that Android asks, with the drivers |
 | `bridge/` | [ARM apps](bridge/README.md): which translator goes in, if any |
 
 The build only takes product names that start with `lineage_`. The device stays `pc_x86_64`: the board file, the output folder and
