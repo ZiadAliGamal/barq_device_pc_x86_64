@@ -1,0 +1,598 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 04:22:41 +0200
+Subject: [PATCH] System updates: only what changed
+
+Most of a system is the same from one version to the next. Beside the whole
+package the list may have smaller ones, each for the system of one build:
+their system is which blocks of the installed image stay and the bytes of the
+others. pc-installd puts the new image together beside the old one, which is
+only read, and takes it when the sum in the signed manifest is right. When
+that fails the app offers the whole package the next time.
+---
+ installd/src/apply.c                          |  30 +++-
+ installd/src/changes.c                        |  75 +++++++++
+ installd/src/changes.h                        |  34 +++++
+ installd/src/layout.h                         |   1 +
+ installd/src/manifest.c                       |   7 +-
+ installd/src/manifest.h                       |   3 +
+ installd/src/unzstd.c                         |  20 ++-
+ installd/src/unzstd.h                         |   6 +
+ installd/tests/test_changes.c                 | 144 ++++++++++++++++++
+ installd/tests/test_manifest.c                |  20 +++
+ .../pcinstaller/InstallerViewModel.kt         |   5 +-
+ .../lineageos/pcinstaller/OnlineUpdates.kt    |   2 +-
+ src/org/lineageos/pcinstaller/OnlyChanges.kt  |  36 +++++
+ 13 files changed, 374 insertions(+), 9 deletions(-)
+ create mode 100644 installd/src/changes.c
+ create mode 100644 installd/src/changes.h
+ create mode 100644 installd/tests/test_changes.c
+ create mode 100644 src/org/lineageos/pcinstaller/OnlyChanges.kt
+
+diff --git a/installd/src/apply.c b/installd/src/apply.c
+index d4bf7d3..8e941b4 100644
+--- a/installd/src/apply.c
++++ b/installd/src/apply.c
+@@ -43,6 +43,7 @@ struct apply_run {
+ 	int fd;               /* the member being written */
+ 	struct unzstd z;
+ 	int is_unzstd_open;
++	int base;             /* the installed system's image, while a member with only the changes to it is read; else -1 */
+ 	const char *sink_error;
+ 	int is_menu_changed;  /* kernel, initrd or system changed: the GRUB entry follows */
+ 	int is_loaders_carried; /* the package has a bootloader member: the ESP gets it after the commit */
+@@ -377,20 +378,37 @@ static const char *check_image(struct apply_run *r, const struct manifest_file *
+ 	return size != f->image_size || strcmp(hex, f->image_sha256) ? "bad_package" : NULL;
+ }
+ 
++/* The decoder of an image, also of one that has only the changes to the installed system (check_update saw that it is
++ * made for that one). */
++static const char *open_image(struct apply_run *r, const struct manifest_file *f)
++{
++	if (!f->is_image)
++		return NULL;
++	if (open_unzstd(&r->z, r->fd))
++		return "io";
++	r->is_unzstd_open = 1;
++	if (!*f->base)
++		return NULL;
++	r->base = open(in_folder(r, SYSTEM_IMAGE), O_RDONLY | O_CLOEXEC);
++	take_unzstd_as_changes(&r->z, r->base);
++	return r->base < 0 ? "io" : NULL;
++}
++
+ static const char *stream_member(struct apply_run *r, const struct manifest_file *f)
+ {
+ 	const struct manifest_file *read = NULL;
+-	if (f->is_image && open_unzstd(&r->z, r->fd))
+-		return "io";
+-	r->is_unzstd_open = f->is_image;
+ 	r->sink_error = NULL;
+-	const char *error = read_package_member(r->pkg, &read, on_member_bytes, r);
++	r->base = -1;
++	const char *error = open_image(r, f);
++	error = error ? error : read_package_member(r->pkg, &read, on_member_bytes, r);
+ 	error = error && r->sink_error ? r->sink_error : error;
+ 	if (!error && f->is_image)
+ 		error = check_image(r, f);
+ 	if (r->is_unzstd_open)
+ 		close_unzstd(&r->z);
+ 	r->is_unzstd_open = 0;
++	if (r->base >= 0)
++		close(r->base);
+ 	return error;
+ }
+ 
+@@ -423,6 +441,10 @@ static const char *check_update(struct apply_run *r)
+ 		return "bad_request";
+ 	if (z && strcmp(z->build, r->m->build))
+ 		return "wrong_base";
++	/* Only the changes to a system: they need that one, as an image. */
++	const char *base = find_manifest_file(r->m, "system")->base;
++	if (*base && (strcmp(base, r->job->current_build) || r->job->is_previous || !r->state.is_image))
++		return "wrong_base";
+ 	int is_moving = z && !strcmp(r->job->current_flavor, "gapps");
+ 	return strcmp(r->m->flavor, r->job->current_flavor) && !is_moving ? "wrong_flavor" : NULL;
+ }
+diff --git a/installd/src/changes.c b/installd/src/changes.c
+new file mode 100644
+index 0000000..65de4a9
+--- /dev/null
++++ b/installd/src/changes.c
+@@ -0,0 +1,75 @@
++#define _GNU_SOURCE
++#include "changes.h"
++
++#include <errno.h>
++#include <stdint.h>
++#include <string.h>
++#include <unistd.h>
++
++#define COPY_SIZE (256 * 1024)
++
++void begin_changes(struct changes *c, int base) { *c = (struct changes){ .base = base }; }
++
++static uint32_t read_u32(const unsigned char *p)
++{
++	return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
++}
++
++/* Blocks that stay. A read error is the disk's (-1); an image that ends too early is not the one meant. */
++static int copy_old(const struct changes *c, uint32_t blocks, uint32_t first, changes_sink sink, void *ctx)
++{
++	static unsigned char buffer[COPY_SIZE];
++	off_t at = (off_t)first * CHANGES_BLOCK;
++	unsigned long long left = (unsigned long long)blocks * CHANGES_BLOCK;
++	while (left) {
++		ssize_t n = pread(c->base, buffer, left < COPY_SIZE ? (size_t)left : COPY_SIZE, at);
++		if (n < 0 && errno == EINTR)
++			continue;
++		if (n <= 0)
++			return n ? -1 : CHANGES_BAD;
++		int failed = sink(ctx, buffer, (size_t)n);
++		if (failed)
++			return failed;
++		at += n;
++		left -= (size_t)n;
++	}
++	return 0;
++}
++
++static int take_head(struct changes *c, changes_sink sink, void *ctx)
++{
++	uint32_t blocks = read_u32(c->head), first = read_u32(c->head + 4);
++	c->have = 0;
++	if (!c->is_marked) {
++		c->is_marked = !memcmp(c->head, CHANGES_MARK, sizeof c->head);
++		return c->is_marked ? 0 : CHANGES_BAD;
++	}
++	if (!blocks)
++		return CHANGES_BAD;
++	if (first != CHANGES_NEW)
++		return copy_old(c, blocks, first, sink, ctx);
++	c->left = (unsigned long long)blocks * CHANGES_BLOCK;
++	return 0;
++}
++
++int expand_changes(struct changes *c, const unsigned char *data, size_t len, changes_sink sink, void *ctx)
++{
++	int failed = 0;
++	while (!failed && len) {
++		size_t want = c->left ? (c->left < len ? (size_t)c->left : len) : sizeof c->head - c->have;
++		size_t n = want < len ? want : len;
++		if (c->left) {
++			failed = sink(ctx, data, n);
++			c->left -= n;
++		} else {
++			memcpy(c->head + c->have, data, n);
++			c->have += n;
++			failed = c->have == sizeof c->head ? take_head(c, sink, ctx) : 0;
++		}
++		data += n;
++		len -= n;
++	}
++	return failed;
++}
++
++int check_changes_end(const struct changes *c) { return c->is_marked && !c->have && !c->left ? 0 : CHANGES_BAD; }
+diff --git a/installd/src/changes.h b/installd/src/changes.h
+new file mode 100644
+index 0000000..46f2166
+--- /dev/null
++++ b/installd/src/changes.h
+@@ -0,0 +1,34 @@
++/*
++ * The system of an update as changes to the one that is installed: which blocks of the old image stay, and the bytes
++ * of the others. After a mark of eight bytes come pieces, each with a head of two little-endian numbers of 32 bits:
++ *   blocks, first   so many blocks of 4 KiB from the old image, beginning with this one
++ *   blocks, NEW     so many blocks that follow right here
++ * What comes out is the whole new image. Whoever uses this checks its sha256: a damaged old image shows there.
++ */
++#pragma once
++#include <stddef.h>
++#include <sys/types.h>
++
++#define CHANGES_MARK "BARQCHG1"
++#define CHANGES_BLOCK 4096
++#define CHANGES_NEW 0xffffffffu
++
++/* The new image, piece by piece; anything but 0 stops. */
++typedef int (*changes_sink)(void *ctx, const unsigned char *data, size_t len);
++
++struct changes {
++	int base; /* the old image, open for reading; it stays the caller's */
++	unsigned char head[8];
++	size_t have;
++	int is_marked;
++	unsigned long long left; /* bytes of new blocks still to come */
++};
++
++/* expand_changes and check_changes_end: 0, what the sink answered, or this when the input makes no sense or the
++ * old image is too short. */
++#define CHANGES_BAD (-2)
++
++void begin_changes(struct changes *c, int base);
++int expand_changes(struct changes *c, const unsigned char *data, size_t len, changes_sink sink, void *ctx);
++/* After the last byte: nothing may be missing. */
++int check_changes_end(const struct changes *c);
+diff --git a/installd/src/layout.h b/installd/src/layout.h
+index 7fa20ee..4c25dba 100644
+--- a/installd/src/layout.h
++++ b/installd/src/layout.h
+@@ -8,6 +8,7 @@
+ #define KERNEL_OLD "kernel.old"
+ #define INITRD_FILE "initrd.img"
+ #define INITRD_OLD "initrd.old.img"
++#define SYSTEM_IMAGE "system.img"
+ #define SYSTEM_NEW_IMAGE "system.new.img"
+ #define SYSTEM_NEW_DIR "system.new"
+ #define PATCHES_DIR "patches"
+diff --git a/installd/src/manifest.c b/installd/src/manifest.c
+index b7840c6..4793a39 100644
+--- a/installd/src/manifest.c
++++ b/installd/src/manifest.c
+@@ -110,7 +110,8 @@ static int read_image_fields(const struct doc *d, int obj, struct manifest_file
+ {
+ 	return read_u64_key(d, obj, "image_size", &f->image_size) ||
+ 	       copy_text(d, obj, "image_sha256", f->image_sha256, sizeof f->image_sha256, 1) ||
+-	       !is_sha256(f->image_sha256) || !f->image_size;
++	       !is_sha256(f->image_sha256) || !f->image_size ||
++	       copy_text(d, obj, "base", f->base, sizeof f->base, 0) || (*f->base && !is_digits(f->base));
+ }
+ 
+ static int read_file(const struct doc *d, int obj, struct manifest_file *f, unsigned *roles)
+@@ -125,7 +126,9 @@ static int read_file(const struct doc *d, int obj, struct manifest_file *f, unsi
+ 		return -1;
+ 	*roles |= 1u << role;
+ 	f->is_image = ROLES[role].is_image;
+-	return f->is_image ? read_image_fields(d, obj, f) : 0;
++	if (f->is_image && read_image_fields(d, obj, f))
++		return -1;
++	return *f->base && 1u << role != SYSTEM ? -1 : 0;
+ }
+ 
+ static int has_unique_names(const struct manifest *m)
+diff --git a/installd/src/manifest.h b/installd/src/manifest.h
+index ce07bf0..988d868 100644
+--- a/installd/src/manifest.h
++++ b/installd/src/manifest.h
+@@ -17,6 +17,9 @@ struct manifest_file {
+ 	int is_image;    /* zstd of an image: image_size/image_sha256 describe it decompressed */
+ 	unsigned long long image_size;
+ 	char image_sha256[SHA256_HEX];
++	/* system only: the member has only what is different from the system of this build (ro.system.build.date.utc,
++	 * changes.h); empty when it has all of it. The installers before 20261228 take such a package for damaged. */
++	char base[24];
+ };
+ 
+ struct manifest {
+diff --git a/installd/src/unzstd.c b/installd/src/unzstd.c
+index bf411cc..5d21cf3 100644
+--- a/installd/src/unzstd.c
++++ b/installd/src/unzstd.c
+@@ -105,6 +105,19 @@ int open_unzstd(struct unzstd *z, int fd)
+ 	return 0;
+ }
+ 
++/* A piece of the image: hashed and written. */
++static int put_image(void *ctx, const unsigned char *data, size_t len)
++{
++	struct unzstd *z = ctx;
++	return update_sha256_stream(&z->hash, data, len) || write_out(z, data, len) ? -1 : 0;
++}
++
++void take_unzstd_as_changes(struct unzstd *z, int base)
++{
++	z->is_changes = 1;
++	begin_changes(&z->changes, base);
++}
++
+ static int drain(struct unzstd *z, struct zstd_in *in)
+ {
+ 	struct zstd_out out = { z->out, OUT_SIZE, 0 };
+@@ -112,7 +125,10 @@ static int drain(struct unzstd *z, struct zstd_in *in)
+ 	z->is_full = out.pos == OUT_SIZE;
+ 	if (api.is_error(z->last))
+ 		return UNZSTD_BAD_STREAM;
+-	return update_sha256_stream(&z->hash, z->out, out.pos) || write_out(z, z->out, out.pos) ? -1 : 0;
++	if (!z->is_changes)
++		return put_image(z, z->out, out.pos);
++	int failed = expand_changes(&z->changes, z->out, out.pos, put_image, z);
++	return failed == CHANGES_BAD ? UNZSTD_BAD_STREAM : failed;
+ }
+ 
+ int write_unzstd(struct unzstd *z, const void *data, size_t len)
+@@ -141,6 +157,8 @@ static int flush(struct unzstd *z)
+ int finish_unzstd(struct unzstd *z, char sha256[SHA256_HEX], unsigned long long *size)
+ {
+ 	int failed = flush(z);
++	if (!failed && z->is_changes && check_changes_end(&z->changes))
++		failed = UNZSTD_BAD_STREAM;
+ 	if (!failed && (ftruncate(z->fd, (off_t)z->written) || finish_sha256_stream(&z->hash, sha256)))
+ 		failed = -1;
+ 	*size = z->written;
+diff --git a/installd/src/unzstd.h b/installd/src/unzstd.h
+index a0e624a..69f9c49 100644
+--- a/installd/src/unzstd.h
++++ b/installd/src/unzstd.h
+@@ -6,6 +6,7 @@
+ #pragma once
+ #include <stddef.h>
+ 
++#include "changes.h"
+ #include "pkgsig.h"
+ 
+ struct unzstd {
+@@ -16,6 +17,8 @@ struct unzstd {
+ 	int is_full;  /* the last call filled the output buffer: the decoder may hold more */
+ 	unsigned char *out;
+ 	struct sha256_stream hash;
++	int is_changes; /* what comes out of the decoder is changes to another image (changes.h) */
++	struct changes changes;
+ };
+ 
+ /* write_unzstd and finish_unzstd: 0, -1 when the image cannot be written (errno set), or this when the
+@@ -24,6 +27,9 @@ struct unzstd {
+ 
+ /* fd: the image being written, empty. -1 when libzstd cannot be loaded. */
+ int open_unzstd(struct unzstd *z, int fd);
++/* Right after open_unzstd: the stream has only what is different from the image base, which stays the caller's. The
++ * file, its size and its hash are those of the whole new image. */
++void take_unzstd_as_changes(struct unzstd *z, int base);
+ int write_unzstd(struct unzstd *z, const void *data, size_t len);
+ /* Checks that the last frame is complete; also frees z (not the fd). */
+ int finish_unzstd(struct unzstd *z, char sha256[SHA256_HEX], unsigned long long *size);
+diff --git a/installd/tests/test_changes.c b/installd/tests/test_changes.c
+new file mode 100644
+index 0000000..cf2587e
+--- /dev/null
++++ b/installd/tests/test_changes.c
+@@ -0,0 +1,144 @@
++#include <fcntl.h>
++#include <stdlib.h>
++#include <string.h>
++#include <unistd.h>
++
++#include "changes.h"
++#include "check.h"
++
++#define B CHANGES_BLOCK
++
++static unsigned char out[16 * B];
++static size_t out_len;
++static int sink_answer;
++
++static int collect(void *ctx, const unsigned char *data, size_t len)
++{
++	(void)ctx;
++	if (sink_answer || out_len + len > sizeof out)
++		return sink_answer ? sink_answer : -1;
++	memcpy(out + out_len, data, len);
++	out_len += len;
++	return 0;
++}
++
++/* An old image whose blocks are full of 'a', 'b', 'c' and so on. */
++static int make_old(int blocks)
++{
++	char path[] = "/tmp/changes-XXXXXX";
++	unsigned char block[B];
++	int fd = mkstemp(path);
++	unlink(path);
++	for (int i = 0; i < blocks; i++) {
++		memset(block, 'a' + i, sizeof block);
++		CHECK(write(fd, block, sizeof block) == (ssize_t)sizeof block);
++	}
++	return fd;
++}
++
++struct text {
++	unsigned char data[8 * B];
++	size_t len;
++};
++
++static void add(struct text *t, const void *data, size_t len)
++{
++	memcpy(t->data + t->len, data, len);
++	t->len += len;
++}
++
++static void add_head(struct text *t, unsigned blocks, unsigned first)
++{
++	unsigned char head[8];
++	for (int i = 0; i < 4; i++) {
++		head[i] = (unsigned char)(blocks >> 8 * i);
++		head[4 + i] = (unsigned char)(first >> 8 * i);
++	}
++	add(t, head, sizeof head);
++}
++
++static void add_new(struct text *t, char c)
++{
++	unsigned char block[B];
++	memset(block, c, sizeof block);
++	add(t, block, sizeof block);
++}
++
++/* In pieces of step bytes, as a decoder hands them over. */
++static int expand(const struct text *t, int old, size_t step)
++{
++	struct changes c;
++	int failed = 0;
++	out_len = 0;
++	begin_changes(&c, old);
++	for (size_t at = 0; !failed && at < t->len; at += step)
++		failed = expand_changes(&c, t->data + at, t->len - at < step ? t->len - at : step, collect, NULL);
++	return failed ? failed : check_changes_end(&c);
++}
++
++static void puts_old_and_new_blocks_together(void)
++{
++	static const size_t STEPS[] = { 1, 7, 8, B - 1, B, B + 3, 8 * B };
++	static struct text t;
++	int old = make_old(5);
++	t.len = 0;
++	add(&t, CHANGES_MARK, 8);
++	add_head(&t, 2, 3);
++	add_head(&t, 2, CHANGES_NEW);
++	add_new(&t, 'X');
++	add_new(&t, 'Y');
++	add_head(&t, 1, 0);
++	for (size_t i = 0; i < sizeof STEPS / sizeof *STEPS; i++) {
++		CHECK(!expand(&t, old, STEPS[i]));
++		CHECK(out_len == 5 * B);
++		for (int b = 0; b < 5; b++)
++			CHECK(out[b * B] == "deXYa"[b] && out[b * B + B - 1] == "deXYa"[b]);
++	}
++	close(old);
++}
++
++static void what_makes_no_sense_is_refused(void)
++{
++	static struct text t;
++	int old = make_old(2);
++	t.len = 0;
++	CHECK(expand(&t, old, B) == CHANGES_BAD); /* nothing at all */
++	add(&t, "BARQCHG2", 8);
++	CHECK(expand(&t, old, B) == CHANGES_BAD);
++	t.len = 0;
++	add(&t, CHANGES_MARK, 8);
++	CHECK(!expand(&t, old, B));
++	add_head(&t, 0, 0);
++	CHECK(expand(&t, old, B) == CHANGES_BAD); /* a piece of no size */
++	t.len = 8;
++	add_head(&t, 2, 1);
++	CHECK(expand(&t, old, B) == CHANGES_BAD); /* over the end of the old image */
++	t.len = 8;
++	add_head(&t, 1, CHANGES_NEW);
++	add(&t, "half", 4);
++	CHECK(expand(&t, old, B) == CHANGES_BAD); /* ends too early */
++	t.len = 12;
++	CHECK(expand(&t, old, B) == CHANGES_BAD); /* in the middle of a head */
++	close(old);
++}
++
++static void what_the_sink_answers_comes_back(void)
++{
++	static struct text t;
++	int old = make_old(1);
++	t.len = 0;
++	add(&t, CHANGES_MARK, 8);
++	add_head(&t, 1, 0);
++	sink_answer = -1;
++	CHECK(expand(&t, old, B) == -1);
++	sink_answer = 0;
++	close(old);
++}
++
++int main(void)
++{
++	RUN(puts_old_and_new_blocks_together);
++	RUN(what_makes_no_sense_is_refused);
++	RUN(what_the_sink_answers_comes_back);
++	return CHECK_DONE();
++}
+diff --git a/installd/tests/test_manifest.c b/installd/tests/test_manifest.c
+index 938d1b3..5c0e4c2 100644
+--- a/installd/tests/test_manifest.c
++++ b/installd/tests/test_manifest.c
+@@ -41,8 +41,28 @@ static void the_role_cannot_repeat(void)
+ 		    FILE_("a.tar", "bootloader") "," FILE_("b.tar", "bootloader") "]}", &m));
+ }
+ 
++#define CHANGES(name, role, base)                                                                       \
++	"{\"name\":\"" name "\",\"role\":\"" role "\",\"size\":10,\"sha256\":\"" H "\",\"image_size\":10,\"image_sha256\":\"" H \
++	"\",\"base\":\"" base "\"}"
++#define UPDATE_OF(system)                                                                                                  \
++	"{\"format\":1,\"type\":\"update\",\"version\":\"1\",\"build\":\"7\",\"flavor\":\"none\",\"files\":[" FILE_("kernel", "kernel") \
++	"," FILE_("initrd.img", "initrd") "," system "]}"
++
++static void a_system_may_be_the_changes_to_another(void)
++{
++	struct manifest m;
++	CHECK(!parse(UPDATE_OF(IMAGE("system.img.zst", "system")), &m));
++	CHECK_STR(find_manifest_file(&m, "system")->base, "");
++	CHECK(!parse(UPDATE_OF(CHANGES("system.changes.zst", "system", "1798426800")), &m));
++	CHECK_STR(find_manifest_file(&m, "system")->base, "1798426800");
++	CHECK(parse(UPDATE_OF(CHANGES("system.changes.zst", "system", "yesterday")), &m));
++	CHECK(parse("{\"format\":1,\"type\":\"patch\",\"version\":\"1\",\"build\":\"7\",\"name\":\"x\",\"files\":["
++		    CHANGES("overlay.img.zst", "overlay", "1798426800") "]}", &m));
++}
++
+ int main(void)
+ {
++	RUN(a_system_may_be_the_changes_to_another);
+ 	RUN(an_update_may_carry_the_bootloader);
+ 	RUN(an_update_without_a_system_is_still_refused);
+ 	RUN(a_patch_may_be_only_the_bootloader);
+diff --git a/src/org/lineageos/pcinstaller/InstallerViewModel.kt b/src/org/lineageos/pcinstaller/InstallerViewModel.kt
+index 113ebf3..5cafdf6 100644
+--- a/src/org/lineageos/pcinstaller/InstallerViewModel.kt
++++ b/src/org/lineageos/pcinstaller/InstallerViewModel.kt
+@@ -75,7 +75,10 @@ class InstallerViewModel(application: Application) : AndroidViewModel(applicatio
+     private val _busy = MutableStateFlow(false)
+     val busy: StateFlow<Boolean> = _busy.asStateFlow()
+ 
+-    private fun on(event: FlowEvent) = _state.update { InstallerFlow.reduce(it, event) }
++    private fun on(event: FlowEvent) {
++        OnlyChanges.on(getApplication(), event)
++        _state.update { InstallerFlow.reduce(it, event) }
++    }
+ 
+     private fun runTask(task: () -> FlowEvent) {
+         if (!_busy.compareAndSet(expect = false, update = true)) return
+diff --git a/src/org/lineageos/pcinstaller/OnlineUpdates.kt b/src/org/lineageos/pcinstaller/OnlineUpdates.kt
+index 61bb2b7..8f2d185 100644
+--- a/src/org/lineageos/pcinstaller/OnlineUpdates.kt
++++ b/src/org/lineageos/pcinstaller/OnlineUpdates.kt
+@@ -49,7 +49,7 @@ object OnlineUpdates {
+             updates = updates.entries.associate { (flavor, entry) -> flavor as String to parseEntry(entry as Map<*, *>) },
+             patches = patches.map { parseEntry(it as Map<*, *>) },
+             addons = (json["addons"] as? List<*> ?: emptyList<Any>()).map { parseAddon(it as Map<*, *>) },
+-            system = (json["system"] as? Map<*, *>)?.let(::parseSystem),
++            system = (json["system"] as? Map<*, *>)?.let(OnlyChanges::choose)?.let(::parseSystem),
+         )
+     }
+ 
+diff --git a/src/org/lineageos/pcinstaller/OnlyChanges.kt b/src/org/lineageos/pcinstaller/OnlyChanges.kt
+new file mode 100644
+index 0000000..35fb5c1
+--- /dev/null
++++ b/src/org/lineageos/pcinstaller/OnlyChanges.kt
+@@ -0,0 +1,36 @@
++package org.lineageos.pcinstaller
++
++import android.app.ActivityThread
++import android.content.Context
++import android.os.SystemProperties
++import org.lineageos.pcinstaller.core.FlowEvent
++import org.lineageos.pcinstaller.core.InstallError
++
++/**
++ * An update brings only what changed. The list has, beside the whole system, a package for each of the versions before it
++ * with the blocks that are new since then; pc-installd puts the system together from the installed one and these
++ * (installd/src/changes.h), and checks all of it.
++ */
++object OnlyChanges {
++    private const val OFFERED = "offered"
++    private const val FAILED = "failed"
++
++    /** "system" of the list, with the package for the running version in the place of the whole one when there is one. */
++    fun choose(system: Map<*, *>): Map<*, *> {
++        val context = ActivityThread.currentApplication()
++        val running = SystemProperties.get("ro.system.build.date.utc")
++        val failed = kept(context).getString(FAILED, "")
++        val change = (system["changes"] as? List<*>).orEmpty().filterIsInstance<Map<*, *>>()
++            .firstOrNull { it["from"]?.toString() == running && it["url"]?.toString() != failed }
++        kept(context).edit().putString(OFFERED, change?.get("url")?.toString()).apply()
++        return if (change == null) system else system + listOf("url", "size", "sha256").associateWith { change[it] }
++    }
++
++    /** An update that could not be put together, for whatever reason but missing room: the next time all of it is downloaded. */
++    fun on(context: Context, event: FlowEvent) {
++        if (event !is FlowEvent.InstallFailed || event.error == InstallError.NO_ROOM) return
++        kept(context).edit().putString(FAILED, kept(context).getString(OFFERED, "")).apply()
++    }
++
++    private fun kept(context: Context) = context.getSharedPreferences("changes", Context.MODE_PRIVATE)
++}

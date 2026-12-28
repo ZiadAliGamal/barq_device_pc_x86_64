@@ -105,6 +105,7 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0009 | The system carries the certificate of who built it, so an install made by hand takes updates too |
 | | 0010 | The download of an update goes on by itself when the connection breaks |
 | | 0011 | No word about editions: there is one |
+| | 0012 | Only what changed since the installed version is downloaded, when the release has that. The service puts the new system together beside the old one and checks all of it |
 | `packages/providers/DownloadProvider` | 0001 | A tap on a downloaded app in Downloads opens the installer |
 | `packages/apps/{Etar,Profiles,CertInstaller,KeyChain}`, `packages/screensavers/PhotoTable`, `packages/services/DeviceAsWebcam` | 0001 | Right to left in Arabic, Hebrew and Persian |
 | `packages/apps/Etar` | 0002 | The calendar's month stands above the days, not over one of them |
