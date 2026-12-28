@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 08:00:21 +0200
+Subject: [PATCH] containerd: Windows and Mac programs get ntsync and udmabuf
+
+---
+ containerd/src/mounts.c | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/containerd/src/mounts.c b/containerd/src/mounts.c
+index ad4619e..6854723 100644
+--- a/containerd/src/mounts.c
++++ b/containerd/src/mounts.c
+@@ -35,12 +35,15 @@ static void add_tmpfs(struct plan *p, const char *target, const char *options, u
+ /* The host device nodes every Linux program expects; the container cannot make its own. */
+ static const char *const DEVICE_NODES[] = { "null", "zero", "full", "random", "urandom", "tty" };
+ 
+-/* Shared with the host when present: GPU render nodes, sound cards, FUSE. */
++/* Shared with the host when present: GPU render nodes, sound cards, FUSE; how Windows programs wait for each other inside
++ * the kernel (Wine, since Linux 6.14), without which every lock of theirs is a question to one single process; and memory
++ * that a program and the GPU share (udmabuf), without which every picture of a Mac program is copied twice. */
+ static const struct {
+ 	const char *name;
+ 	enum mount_kind kind;
+ 	int is_file;
+-} HOST_DEVICES[] = { { "dri", MOUNT_RBIND, 0 }, { "snd", MOUNT_RBIND, 0 }, { "fuse", MOUNT_BIND, 1 } };
++} HOST_DEVICES[] = { { "dri", MOUNT_RBIND, 0 }, { "snd", MOUNT_RBIND, 0 }, { "fuse", MOUNT_BIND, 1 },
++		     { "ntsync", MOUNT_BIND, 1 }, { "udmabuf", MOUNT_BIND, 1 } };
+ 
+ static const char *const DEV_LINKS[][2] = {
+ 	{ "/dev/ptmx", "pts/ptmx" },	    { "/dev/fd", "/proc/self/fd" },	  { "/dev/stdin", "/proc/self/fd/0" },

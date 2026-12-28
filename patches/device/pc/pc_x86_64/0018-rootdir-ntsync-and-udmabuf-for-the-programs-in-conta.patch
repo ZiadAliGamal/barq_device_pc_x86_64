@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 08:00:20 +0200
+Subject: [PATCH] rootdir: ntsync and udmabuf for the programs in containers
+
+---
+ rootdir/pc-drivers.sh | 3 ++-
+ rootdir/ueventd.rc    | 4 ++++
+ 2 files changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/rootdir/pc-drivers.sh b/rootdir/pc-drivers.sh
+index 5722977..43afefa 100644
+--- a/rootdir/pc-drivers.sh
++++ b/rootdir/pc-drivers.sh
+@@ -123,7 +123,8 @@ esac
+ 
+ # Devices only a module creates, which no uevent asks for: /dev/uinput (Bluetooth remote controls and
+ # media keys) and /dev/vhost-net (networking of the Linux terminal's VMs).
+-/system/bin/modprobe -a -d $modules uinput vhost_net
++# /dev/ntsync, how Windows programs wait for each other inside the kernel, is another one.
++/system/bin/modprobe -a -d $modules uinput vhost_net ntsync
+ 
+ # Android does not use rfkill for Wi-Fi: a radio another system left blocked (airplane mode, the
+ # laptop's Wi-Fi key) kept the Wi-Fi toggle from ever turning on, and a laptop's own switch blocks
+diff --git a/rootdir/ueventd.rc b/rootdir/ueventd.rc
+index 038e057..5dab26d 100644
+--- a/rootdir/ueventd.rc
++++ b/rootdir/ueventd.rc
+@@ -3,6 +3,10 @@ modalias_handling enabled
+ 
+ /dev/dri/*                0666   system     graphics
+ /dev/kfd                  0666   system     graphics
++# pc-containerd hands these to the containers: how Windows programs wait for each other inside the kernel, as open to everybody as the
++# kernel makes it, and memory that Mac programs share with the GPU.
++/dev/ntsync               0666   root       root
++/dev/udmabuf              0666   root       root
+ /dev/uinput               0660   system     bluetooth
+ /dev/rfkill               0660   bluetooth  bluetooth
+ # USB webcams: the external camera HAL runs as cameraserver, in the group camera.

@@ -27,6 +27,7 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0013 | Firmware that has to be fetched comes from its maker or a public collection, not from a private server |
 | | 0016 | ARM apps start: a setting meant for another translator stopped all of them |
 | | 0017 | Files that the ISO has twice are on the medium once |
+| | 0018 | Two parts of the kernel for the programs in containers: how Windows programs wait for each other, and memory that a program shares with the graphics chip |
 | `frameworks/base` | 0001 | The bar's popups open under their button in Arabic too; they opened on the other side |
 | | 0002, 0011 | The phone panel leads to our phone app, and knows the computer's side under our name |
 | | 0003 | The desktop bar's own colors: slate and sky instead of lavender |
@@ -88,6 +89,8 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0006 | Windows and Mac programs get to know the dark theme, the color, the scale and the numerals of the system |
 | | 0007 | A window that draws its own title bar, as browsers do, moves like all others: also when it is maximized or as wide as the screen |
 | | 0008 | A Windows program that asks for the focus and has it changes nothing; the whole desktop was arranged anew each time |
+| `packages/apps/PcTerminal` | 0002 | Windows programs wait for each other inside the kernel, some twenty times as fast, and Mac programs share their pictures with the graphics chip (with device 0018) |
+| | 0003 | The server that shows the pictures of Windows and X11 programs comes before a program that keeps every core busy |
 | `packages/apps/PcTaskManager` | 0001 | The system's own programs under our name |
 | | 0002 | The details show the names on a small screen too |
 | `packages/apps/PcTextEditor` | 0001 | Teal and blue where the app has purple in its code |

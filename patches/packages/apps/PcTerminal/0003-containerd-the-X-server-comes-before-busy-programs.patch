@@ -1,0 +1,182 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 09:38:56 +0200
+Subject: [PATCH] containerd: the X server comes before busy programs
+
+Threads of Windows programs run at a nice value of -2 and below, since Wine carries over their priorities; the X server that shows all of their pictures ran at 0. Beside a game that keeps every core busy it got a fifth of a core and waited for up to 240 ms.
+---
+ containerd/src/server.c        |  2 +-
+ containerd/src/session.c       | 45 +++++++++++++++++++---------------
+ containerd/src/sysops.h        |  1 +
+ containerd/src/sysops_linux.c  |  4 +++
+ containerd/tests/test_reaper.c |  2 +-
+ 5 files changed, 32 insertions(+), 22 deletions(-)
+
+diff --git a/containerd/src/server.c b/containerd/src/server.c
+index e9284a1..276c560 100644
+--- a/containerd/src/server.c
++++ b/containerd/src/server.c
+@@ -1036,7 +1036,7 @@ static const char *handle_exec(struct request *q)
+ 	start_user_session(q, &c, is_new);
+ 	build_cgroup_path(q, c.name, cgroup_dir, sizeof cgroup_dir);
+ 	struct exec_spec spec = { find_running_init(q, c.name), cgroup_dir, x.argv, x.env.vars, x.cwd, x.uid, x.uid,
+-				  x.use_pty, x.rows, x.cols, c.id_base, q->s->env->is_rootless };
++				  x.use_pty, x.rows, x.cols, c.id_base, q->s->env->is_rootless, 0 };
+ 	if (spec.init_pid < 0)
+ 		return "start_failed";
+ 	if (q->s->ops->exec_in(q->s->env, &spec, &pty, &pid, q->message, sizeof q->message))
+diff --git a/containerd/src/session.c b/containerd/src/session.c
+index e069c3b..0732291 100644
+--- a/containerd/src/session.c
++++ b/containerd/src/session.c
+@@ -368,32 +368,37 @@ struct piece {
+ 	int (*prepare)(const struct session_target *t);
+ 	int is_root;                      /* runs as the container's root, not its user */
+ 	int (*is_done)(const struct session_target *t); /* a one-time piece: nothing left to do */
++	int nice;
+ };
+ 
+ /* The distro's programs first, then the bundle's; X11 the other way round: the bundle's Xwayland has glamor,
+  * DRI3 and GLX with its own Mesa, the same on every distro, and a distro's is only the fallback. No dbus-broker: it needs
+  * systemd's user instance, which no container runs, and left alone it keeps a socket nobody answers. */
++/* Every picture of every X11 program goes through the server, and it draws nothing by itself that could take long. Threads of
++ * Windows programs may be at -2 and more (Wine carries over their priorities); at 0 the server waited for a busy game. */
++#define SERVER_NICE -10
++
+ static const struct piece PIECES[] = {
+-	{ "locale", { "localedef" }, { { { "localedef" }, build_locale, 0 } }, NULL, 1, has_wanted_locale },
+-	{ "pacman-keyring", { "pacman-key" }, { { { "sh", "pacman-key" }, build_pacman_keyring, 0 } }, NULL, 1, has_pacman_keyring },
+-	{ "base-packages", { "pc-base-packages" }, { { { "sh" }, build_base_packages, 0 } }, NULL, 1, has_base_packages },
+-	{ "system-bus", { "pc-system-bus" }, { { { "pc-system-bus" }, build_system_bus, 1 } }, NULL, 1, NULL },
+-	{ "flatpak-repo", { "flatpak" }, { { { "flatpak" }, build_flatpak_repo, 0 } }, NULL, 1, has_flatpak_repo },
+-	{ "flatpak-user-remote", { "flatpak" }, { { { "flatpak" }, build_flatpak_user_remote, 0 } }, NULL, 0, has_flatpak_user_remote },
++	{ "locale", { "localedef" }, { { { "localedef" }, build_locale, 0 } }, NULL, 1, has_wanted_locale, 0 },
++	{ "pacman-keyring", { "pacman-key" }, { { { "sh", "pacman-key" }, build_pacman_keyring, 0 } }, NULL, 1, has_pacman_keyring, 0 },
++	{ "base-packages", { "pc-base-packages" }, { { { "sh" }, build_base_packages, 0 } }, NULL, 1, has_base_packages, 0 },
++	{ "system-bus", { "pc-system-bus" }, { { { "pc-system-bus" }, build_system_bus, 1 } }, NULL, 1, NULL, 0 },
++	{ "flatpak-repo", { "flatpak" }, { { { "flatpak" }, build_flatpak_repo, 0 } }, NULL, 1, has_flatpak_repo, 0 },
++	{ "flatpak-user-remote", { "flatpak" }, { { { "flatpak" }, build_flatpak_user_remote, 0 } }, NULL, 0, has_flatpak_user_remote, 0 },
+ 	{ "bus",
+ 	  { "dbus-daemon" },
+ 	  { { { "dbus-daemon" }, build_dbus_daemon, 0 }, { { "dbus-daemon" }, build_bundle_dbus_daemon, 1 } },
+-	  NULL, 0, NULL },
+-	{ "tray", { "pc-tray" }, { { { "pc-tray" }, build_tray, 1 } }, NULL, 0, NULL },
+-	{ "notifications", { "pc-notifications" }, { { { "pc-notifications" }, build_notifications, 1 } }, NULL, 0, NULL },
+-	{ "portal", { "pc-portal" }, { { { "pc-portal" }, build_portal, 1 } }, NULL, 0, NULL },
+-	{ "screen-reader", { "orca" }, { { { "orca" }, build_screen_reader, 0 } }, NULL, 0, is_screen_reader_off },
+-	{ "sound", { "pipewire" }, { { { "pipewire" }, build_pipewire, 0 } }, write_audio_conf, 0, NULL },
++	  NULL, 0, NULL, 0 },
++	{ "tray", { "pc-tray" }, { { { "pc-tray" }, build_tray, 1 } }, NULL, 0, NULL, 0 },
++	{ "notifications", { "pc-notifications" }, { { { "pc-notifications" }, build_notifications, 1 } }, NULL, 0, NULL, 0 },
++	{ "portal", { "pc-portal" }, { { { "pc-portal" }, build_portal, 1 } }, NULL, 0, NULL, 0 },
++	{ "screen-reader", { "orca" }, { { { "orca" }, build_screen_reader, 0 } }, NULL, 0, is_screen_reader_off, 0 },
++	{ "sound", { "pipewire" }, { { { "pipewire" }, build_pipewire, 0 } }, write_audio_conf, 0, NULL, 0 },
+ 	{ "x11",
+ 	  { "xwayland-satellite" },
+ 	  { { { "xwayland-satellite", "Xwayland" }, build_satellite, 1 }, { { "xwayland-satellite", "Xwayland" }, build_satellite, 0 } },
+-	  NULL, 0, NULL },
+-	{ "tray-x11", { "pc-tray-x11" }, { { { "pc-tray-x11" }, build_tray, 1 } }, NULL, 0, NULL },
++	  NULL, 0, NULL, SERVER_NICE },
++	{ "tray-x11", { "pc-tray-x11" }, { { { "pc-tray-x11" }, build_tray, 1 } }, NULL, 0, NULL, 0 },
+ };
+ 
+ static int has_line(const char *text, const char *line)
+@@ -443,13 +448,13 @@ static int find_launcher_programs(const struct session_target *t, const struct l
+ 	return 0;
+ }
+ 
+-static int run_as(const struct session_target *t, const char *name, int is_root, struct command *c)
++static int run_as(const struct session_target *t, const char *name, int is_root, int nice, struct command *c)
+ {
+ 	char error[256] = "";
+ 	int pty = -1, pid = 0;
+ 	unsigned id = is_root ? 0 : CONTAINER_USER_ID;
+ 	struct exec_spec spec = { t->init_pid, t->cgroup_dir, c->argv, t->envp, is_root ? "/" : t->home, id, id,
+-				  0, 0, 0, t->id_base, t->env->is_rootless };
++				  0, 0, 0, t->id_base, t->env->is_rootless, nice };
+ 	if (t->ops->exec_in(t->env, &spec, &pty, &pid, error, sizeof error)) {
+ 		fprintf(stderr, "pc-containerd: session %s: %s\n", name, error);
+ 		return 0;
+@@ -459,7 +464,7 @@ static int run_as(const struct session_target *t, const char *name, int is_root,
+ 
+ static int run_command(const struct session_target *t, const struct piece *p, struct command *c)
+ {
+-	return run_as(t, p->name, p->is_root, c);
++	return run_as(t, p->name, p->is_root, p->nice, c);
+ }
+ 
+ static int start_piece(const struct session_target *t, const struct piece *p)
+@@ -505,7 +510,7 @@ void run_autostart(const struct session_target *t, const struct app_places *plac
+ 	if (length < 0)
+ 		return;
+ 	struct command c = { .argv = { "/bin/sh", "-c", script, NULL }, .count = 3, .t = t };
+-	run_as(t, "autostart", 0, &c);
++	run_as(t, "autostart", 0, 0, &c);
+ }
+ 
+ /* ---- sound and graphics packages ------------------------------------------------------------ */
+@@ -551,7 +556,7 @@ int install_base_packages(const struct session_target *t)
+ 	if (build_base_script(profile, 1, script, sizeof script))
+ 		return -1;
+ 	char *argv[] = { "/bin/sh", "-c", script, NULL };
+-	struct exec_spec spec = { t->init_pid, t->cgroup_dir, argv, t->envp, "/", 0, 0, 1, 24, 80, t->id_base, t->env->is_rootless };
++	struct exec_spec spec = { t->init_pid, t->cgroup_dir, argv, t->envp, "/", 0, 0, 1, 24, 80, t->id_base, t->env->is_rootless, 0 };
+ 	if (t->ops->exec_in(t->env, &spec, &pty, &pid, error, sizeof error)) {
+ 		fprintf(stderr, "pc-containerd: base packages: %s\n", error);
+ 		return -1;
+@@ -660,7 +665,7 @@ static void write_appearance(const struct session_target *t)
+ 	add_arg(&c, "/bin/sh");
+ 	add_arg(&c, "-c");
+ 	add_arg(&c, "%s", script);
+-	run_as(t, "appearance", 0, &c);
++	run_as(t, "appearance", 0, 0, &c);
+ }
+ 
+ void apply_settings(const struct session_target *t)
+diff --git a/containerd/src/sysops.h b/containerd/src/sysops.h
+index d9c340a..0600ff8 100644
+--- a/containerd/src/sysops.h
++++ b/containerd/src/sysops.h
+@@ -62,6 +62,7 @@ struct exec_spec {
+ 	int use_pty, rows, cols;
+ 	unsigned id_base;       /* host id of container id 0 */
+ 	int is_rootless;
++	int nice;               /* below 0: its turn on the processor comes before that of others */
+ };
+ 
+ struct sys_ops {
+diff --git a/containerd/src/sysops_linux.c b/containerd/src/sysops_linux.c
+index 0324515..4a7aab7 100644
+--- a/containerd/src/sysops_linux.c
++++ b/containerd/src/sysops_linux.c
+@@ -19,6 +19,7 @@
+ #include <sys/ioctl.h>
+ #include <sys/mount.h>
+ #include <sys/prctl.h>
++#include <sys/resource.h>
+ #include <sys/stat.h>
+ #include <sys/syscall.h>
+ #include <sys/wait.h>
+@@ -640,6 +641,9 @@ static void run_command(const struct exec_spec *spec, int slave, int status)
+ 	/* init gives the daemon umask 077; a login gives the container's programs 022, or files they write (dnf's
+ 	 * state in /usr/lib/sysimage) are unreadable to the other users. */
+ 	umask(022);
++	/* Allowed by the limit that Android's init has, which the daemon keeps (RLIMIT_NICE). It runs without that too. */
++	if (spec->nice)
++		setpriority(PRIO_PROCESS, 0, spec->nice);
+ 	int in = slave >= 0 ? slave : open("/dev/null", O_RDWR | O_CLOEXEC);
+ 	if (slave >= 0)
+ 		ioctl(slave, TIOCSCTTY, 0);
+diff --git a/containerd/tests/test_reaper.c b/containerd/tests/test_reaper.c
+index e975cfa..a3a505e 100644
+--- a/containerd/tests/test_reaper.c
++++ b/containerd/tests/test_reaper.c
+@@ -68,7 +68,7 @@ static int run_sleep(int init, int other_than)
+ 	static char *argv[] = { "/usr/bin/sleep", "1000", NULL }, *envp[] = { "PATH=/usr/bin:/bin", NULL };
+ 	char error[256];
+ 	int pty = -1, pid = -1;
+-	struct exec_spec spec = { init, cgroup_dir, argv, envp, "/", 1000, 1000, 0, 0, 0, ID_BASE, 0 };
++	struct exec_spec spec = { init, cgroup_dir, argv, envp, "/", 1000, 1000, 0, 0, 0, ID_BASE, 0, 0 };
+ 	CHECK(!linux_sys_ops()->exec_in(&env, &spec, &pty, &pid, error, sizeof error));
+ 	CHECK(pid > 1); /* its pid inside the container */
+ 	return find_host_pid("/usr/bin/sleep", other_than);
