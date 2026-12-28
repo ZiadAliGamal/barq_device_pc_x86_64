@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 15:15:13 +0200
+Subject: [PATCH] containerd: programs see a game controller that is plugged in
+ later
+
+Nothing told them: no udevd runs in a container, and the node comes as a mount over an empty file.
+---
+ containerd/src/runtime.c      |  3 +++
+ containerd/src/sysops_nodes.c | 11 +++++++++++
+ 2 files changed, 14 insertions(+)
+
+diff --git a/containerd/src/runtime.c b/containerd/src/runtime.c
+index 634c653..e20dd86 100644
+--- a/containerd/src/runtime.c
++++ b/containerd/src/runtime.c
+@@ -110,6 +110,9 @@ int build_exec_env(struct exec_env *e, const struct env_input *in, const char *c
+ 		{ "PC_STORAGE", in->storage && *in->storage ? in->storage : in->home },
+ 		{ "XCURSOR_SIZE", cursor_size },
+ 		{ "QT_QPA_PLATFORMTHEME", "gtk3" },
++		/* No udevd runs in here, and SDL then never hears of a game controller that is plugged in later. So it watches
++		 * /dev/input by itself (sysops_nodes.c). */
++		{ "SDL_JOYSTICK_DISABLE_UDEV", "1" },
+ 	};
+ 	int failed = 0;
+ 	for (size_t i = 0; i < sizeof DEFAULTS / sizeof *DEFAULTS; i++)
+diff --git a/containerd/src/sysops_nodes.c b/containerd/src/sysops_nodes.c
+index b42cd49..9264b50 100644
+--- a/containerd/src/sysops_nodes.c
++++ b/containerd/src/sysops_nodes.c
+@@ -69,12 +69,23 @@ static int make_target(int root, unsigned id_base, const char *rel)
+ 	return target;
+ }
+ 
++/* A program that waits for a game controller watches the folder (inotify) and looked at the file when it was made, before the node
++ * was there. Giving the file the owner that it has makes it look again: a mount alone says nothing. */
++static void tell_watchers(int target)
++{
++	struct stat st;
++	if (fstat(target, &st) || fchownat(target, "", st.st_uid, st.st_gid, AT_EMPTY_PATH))
++		errno = 0;
++}
++
+ static int attach_node(int root, int tree, unsigned id_base, const char *rel)
+ {
+ 	int target = make_target(root, id_base, rel);
+ 	if (target < 0)
+ 		return -1;
+ 	int failed = (int)syscall(SYS_move_mount, tree, "", target, "", MOVE_MOUNT_F_EMPTY_PATH | MOVE_MOUNT_T_EMPTY_PATH);
++	if (!failed)
++		tell_watchers(target);
+ 	close(target);
+ 	return failed;
+ }

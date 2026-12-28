@@ -1,0 +1,100 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 15:15:24 +0200
+Subject: [PATCH] The process of all windows stays when the memory gets short,
+ and sound comes first
+
+With all of them minimized it was one of the first to go, and every Linux, Windows and Mac program with it.
+---
+ src/org/lineageos/pcwayland/AudioOut.kt          |  3 +++
+ src/org/lineageos/pcwayland/CompositorService.kt | 11 +++++++++++
+ src/org/lineageos/pcwayland/MicIn.kt             |  3 +++
+ 3 files changed, 17 insertions(+)
+
+diff --git a/src/org/lineageos/pcwayland/AudioOut.kt b/src/org/lineageos/pcwayland/AudioOut.kt
+index e58dca5..f020c8a 100644
+--- a/src/org/lineageos/pcwayland/AudioOut.kt
++++ b/src/org/lineageos/pcwayland/AudioOut.kt
+@@ -1,5 +1,6 @@
+ package org.lineageos.pcwayland
+ 
++import android.os.Process
+ import android.system.ErrnoException
+ import android.system.Os
+ import android.system.OsConstants
+@@ -34,6 +35,8 @@ class AudioOut(private val path: String) {
+     }
+ 
+     private fun run() {
++        // Before the other work of the processor: a game that keeps it busy must not cut the sound.
++        Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
+         val player = AudioPlayer()
+         val frames = PcmFrames(AudioOutFormat.PIPE_BYTES)
+         while (isRunning) {
+diff --git a/src/org/lineageos/pcwayland/CompositorService.kt b/src/org/lineageos/pcwayland/CompositorService.kt
+index 79e2369..93882b8 100644
+--- a/src/org/lineageos/pcwayland/CompositorService.kt
++++ b/src/org/lineageos/pcwayland/CompositorService.kt
+@@ -1,10 +1,12 @@
+ package org.lineageos.pcwayland
+ 
++import android.app.ActivityManager
+ import android.app.Service
+ import android.content.Context
+ import android.content.Intent
+ import android.content.res.Configuration
+ import android.hardware.display.DisplayManager
++import android.os.Binder
+ import android.os.Handler
+ import android.os.HandlerThread
+ import android.os.IBinder
+@@ -30,6 +32,7 @@ import org.lineageos.pcwayland.core.OpenRequest
+  */
+ class CompositorService : Service() {
+     private val main = Handler(Looper.getMainLooper())
++    private val token = Binder()
+     private val app get() = application as WaylandApp
+     private val shortcutThread = HandlerThread("shortcuts").apply { start() }
+     private val shortcutHandler = Handler(shortcutThread.looper)
+@@ -42,12 +45,20 @@ class CompositorService : Service() {
+ 
+     override fun onCreate() {
+         super.onCreate()
++        stayAlive()
+         tryStart()
+         shortcutHandler.post(::syncShortcuts)
+     }
+ 
+     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
+ 
++    // All programs of the containers draw through this process, and end with it. With their windows minimized it was one of those that
++    // Android ends first when a game or a browser wants the memory.
++    private fun stayAlive() {
++        runCatching { ActivityManager.getService().setProcessImportant(token, Process.myPid(), true, "Windows of Linux programs") }
++            .onFailure { Log.w(TAG, "stays an ordinary process: $it") }
++    }
++
+     override fun onBind(intent: Intent?): IBinder? = null
+ 
+     override fun onConfigurationChanged(newConfig: Configuration) {
+diff --git a/src/org/lineageos/pcwayland/MicIn.kt b/src/org/lineageos/pcwayland/MicIn.kt
+index aef3dba..067ed2b 100644
+--- a/src/org/lineageos/pcwayland/MicIn.kt
++++ b/src/org/lineageos/pcwayland/MicIn.kt
+@@ -4,6 +4,7 @@ import android.content.Context
+ import android.media.AudioFormat
+ import android.media.AudioRecord
+ import android.media.MediaRecorder
++import android.os.Process
+ import android.os.SystemClock
+ import android.system.ErrnoException
+ import android.system.Os
+@@ -38,6 +39,8 @@ class MicIn(private val context: Context, private val path: String) {
+     }
+ 
+     private fun run() {
++        // Before the other work of the processor: a game that keeps it busy must not cut the sound.
++        Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO)
+         while (isRunning) {
+             val fd = openFifo()
+             if (fd == null) {

@@ -1,0 +1,86 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 15:15:23 +0200
+Subject: [PATCH] The whole way of the mouse, and a button that is held belongs
+ to its window
+
+A window gets all that the mouse did between two pictures as one event with several samples, of which clients
+got the last one only: a mouse that reports often turned the view of a game by a part of its way. And a scroll
+bar stopped to follow when the pointer left the window, which never heard that the button was let go.
+---
+ src/org/lineageos/pcwayland/WaylandView.kt | 39 ++++++++++++++++++----
+ 1 file changed, 33 insertions(+), 6 deletions(-)
+
+diff --git a/src/org/lineageos/pcwayland/WaylandView.kt b/src/org/lineageos/pcwayland/WaylandView.kt
+index db2086a..2e7d45e 100644
+--- a/src/org/lineageos/pcwayland/WaylandView.kt
++++ b/src/org/lineageos/pcwayland/WaylandView.kt
+@@ -104,6 +104,8 @@ class WaylandView(context: Context, private val window: Int) : SurfaceView(conte
+         if (event.isFromSource(InputDevice.SOURCE_MOUSE)) {
+             onMove(event)
+             onButtons(event)
++            // Let go outside of the window: the pointer is over another one now.
++            if (event.buttonState == 0 && (keptInside(event.x, width) != event.x || keptInside(event.y, height) != event.y)) onLeave()
+             return true
+         }
+         return onFingers(event)
+@@ -111,6 +113,7 @@ class WaylandView(context: Context, private val window: Int) : SurfaceView(conte
+ 
+     /** Pointer capture (a client locked the pointer): only relative motion and buttons arrive. */
+     override fun onCapturedPointerEvent(event: MotionEvent): Boolean {
++        for (h in 0 until event.historySize) sendEarlier(event, h, event.getHistoricalX(h), event.getHistoricalY(h))
+         val dxRaw = event.getAxisValue(MotionEvent.AXIS_RELATIVE_X).takeIf { it != 0f } ?: event.x
+         val dyRaw = event.getAxisValue(MotionEvent.AXIS_RELATIVE_Y).takeIf { it != 0f } ?: event.y
+         NativeCompositor.nativeRelative(window, event.x, event.y, dxRaw, dyRaw, event.eventTimeNanos / 1000)
+@@ -320,21 +323,45 @@ class WaylandView(context: Context, private val window: Int) : SurfaceView(conte
+         rawY = event.rawY
+     }
+ 
++    // Android gives a window all that the mouse did between two pictures as one event with several samples: the client gets each.
+     private fun onMove(event: MotionEvent) {
+         removeCallbacks(sendLeave)
+-        NativeCompositor.nativeMotion(window, event.x, event.y, event.eventTime)
++        for (h in 0 until event.historySize) {
++            NativeCompositor.nativeMotion(
++                window, keptInside(event.getHistoricalX(h), width), keptInside(event.getHistoricalY(h), height), event.getHistoricalEventTime(h),
++            )
++            sendEarlier(event, h, 0f, 0f)
++        }
++        val x = keptInside(event.x, width)
++        val y = keptInside(event.y, height)
++        NativeCompositor.nativeMotion(window, x, y, event.eventTime)
+         val dx = event.getAxisValue(MotionEvent.AXIS_RELATIVE_X)
+         val dy = event.getAxisValue(MotionEvent.AXIS_RELATIVE_Y)
+-        val moved = !lastX.isNaN() && (dx != 0f || dy != 0f || event.x != lastX || event.y != lastY)
++        val moved = !lastX.isNaN() && (dx != 0f || dy != 0f || x != lastX || y != lastY)
+         if (moved) {
+-            val relX = if (dx != 0f) dx else event.x - lastX
+-            val relY = if (dy != 0f) dy else event.y - lastY
++            val relX = if (dx != 0f) dx else x - lastX
++            val relY = if (dy != 0f) dy else y - lastY
+             NativeCompositor.nativeRelative(window, relX, relY, relX, relY, event.eventTimeNanos / 1000)
+         }
+-        lastX = event.x
+-        lastY = event.y
++        lastX = x
++        lastY = y
+     }
+ 
++    // The relative motion of a sample before the last one; [x] and [y] are what a captured pointer has as its position.
++    private fun sendEarlier(event: MotionEvent, sample: Int, x: Float, y: Float) {
++        val dx = event.getHistoricalAxisValue(MotionEvent.AXIS_RELATIVE_X, sample).takeIf { it != 0f } ?: x
++        val dy = event.getHistoricalAxisValue(MotionEvent.AXIS_RELATIVE_Y, sample).takeIf { it != 0f } ?: y
++        if (dx == 0f && dy == 0f) return
++        NativeCompositor.nativeRelative(
++            window, x.takeIf { it != 0f } ?: dx, y.takeIf { it != 0f } ?: dy, dx, dy, event.getHistoricalEventTimeNanos(sample) / 1000,
++        )
++    }
++
++    // A button that was pressed in a window belongs to it until it is let go, also outside of it: a scroll bar goes on to follow, at the
++    // edge of the window. The last point that still is on the client, whose own points may be larger than those of the screen.
++    private fun keptInside(at: Float, size: Int): Float =
++        at.coerceAtMost(size - resources.displayMetrics.density.coerceAtLeast(1f)).coerceAtLeast(0f)
++
+     // While the pointer is locked the hover exit is the mouse reset of pointer capture, not the pointer
+     // leaving: a wl_pointer.leave would make the client drop its lock.
+     // A touchpad's two-finger scroll and pinch also start with a hover exit (UncapturedGestureConverter

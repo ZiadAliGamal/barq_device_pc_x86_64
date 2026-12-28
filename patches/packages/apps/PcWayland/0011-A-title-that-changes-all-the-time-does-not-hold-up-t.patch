@@ -1,0 +1,89 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 15:15:23 +0200
+Subject: [PATCH] A title that changes all the time does not hold up the mouse
+
+Every change made the icon and the description of the window anew and read the list of all programs twice, on the
+thread that brings the mouse and the keys to all windows.
+---
+ src/org/lineageos/pcwayland/AppCatalog.kt | 14 +++++++++++++-
+ src/org/lineageos/pcwayland/WindowHub.kt  | 17 ++++++++++++++++-
+ 2 files changed, 29 insertions(+), 2 deletions(-)
+
+diff --git a/src/org/lineageos/pcwayland/AppCatalog.kt b/src/org/lineageos/pcwayland/AppCatalog.kt
+index 60cf526..a736893 100644
+--- a/src/org/lineageos/pcwayland/AppCatalog.kt
++++ b/src/org/lineageos/pcwayland/AppCatalog.kt
+@@ -27,7 +27,15 @@ class AppCatalog(private val context: Context) {
+     private val iconDir get() = File(context.filesDir, "icons").apply { mkdirs() }
+ 
+     /** Every app that can run, launcher entries and NoDisplay ones. */
+-    fun entries(): List<AppShortcut> = CatalogJson.read(runCatching { listFile.readText() }.getOrDefault(""))
++    fun entries(): List<AppShortcut> = synchronized(Companion) {
++        val file = listFile
++        val state = Triple(file.path, file.lastModified(), file.length())
++        if (state != readState) {
++            readEntries = CatalogJson.read(runCatching { file.readText() }.getOrDefault(""))
++            readState = state
++        }
++        readEntries
++    }
+ 
+     /** The apps with a launcher entry. */
+     fun shortcuts(): List<AppShortcut> = ShortcutPlan.launcherEntriesOf(entries())
+@@ -98,6 +106,10 @@ class AppCatalog(private val context: Context) {
+         private const val SVG_SIZE = 192
+         private const val DEFAULT_USER = "user"
+ 
++        // What the list held when it was read last, and which file that was: its path, time and size.
++        private var readState: Triple<String, Long, Long>? = null
++        private var readEntries: List<AppShortcut> = emptyList()
++
+         private val DECODERS: Map<String, (ByteArray) -> Bitmap?> = mapOf(
+             "png" to { bytes -> BitmapFactory.decodeByteArray(bytes, 0, bytes.size) },
+             "svg" to { bytes -> Svg.parse(bytes.decodeToString())?.let { SvgRenderer.render(it, SVG_SIZE) } },
+diff --git a/src/org/lineageos/pcwayland/WindowHub.kt b/src/org/lineageos/pcwayland/WindowHub.kt
+index 39b3b9a..263e1c1 100644
+--- a/src/org/lineageos/pcwayland/WindowHub.kt
++++ b/src/org/lineageos/pcwayland/WindowHub.kt
+@@ -39,6 +39,8 @@ class WindowHub(private val context: Context) : NativeCompositor.Listener {
+         var pendingDisplay: Int? = null,
+         // Set from a user close until the client answers (unmaps, or opens a dialog of its own, like a save prompt).
+         var closeWatch: Runnable? = null,
++        // The window shows its new title in a moment.
++        var isTitleWaiting: Boolean = false,
+     )
+ 
+     /** The Activity a window opens in, and the height of the caption Android draws above it. */
+@@ -171,10 +173,22 @@ class WindowHub(private val context: Context) : NativeCompositor.Listener {
+ 
+     override fun onWindowChanged(window: Int, title: String, appId: String) {
+         val record = records[window] ?: return
++        if (record.title == title && record.appId == appId) return
+         record.title = title
+         record.appId = appId
+         sendContainer(window, appId)
+-        record.activity?.updateTaskDescription()
++        showTitle(record)
++    }
++
++    // Some programs change their title with every step of their work: four times in a second at most, as each makes the picture of the
++    // window anew, on the thread that brings the mouse and the keys to all windows.
++    private fun showTitle(record: Record) {
++        if (record.isTitleWaiting) return
++        record.isTitleWaiting = true
++        main.postDelayed({
++            record.isTitleWaiting = false
++            record.activity?.updateTaskDescription()
++        }, TITLE_DELAY_MS)
+     }
+ 
+     override fun onWindowUnmapped(window: Int) {
+@@ -323,6 +337,7 @@ class WindowHub(private val context: Context) : NativeCompositor.Listener {
+     companion object {
+         private const val REOPEN_DELAY_MS = 1500L
+         private const val UNRESPONSIVE_MS = 8000L
++        private const val TITLE_DELAY_MS = 250L
+         private const val X11_KILL = "/run/pc-x11/bin/pc-x11-kill"
+         private val FULLSCREEN_REQUESTS = setOf(WindowRequest.FULLSCREEN, WindowRequest.EXIT_FULLSCREEN)
+ 

@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 15:15:13 +0200
+Subject: [PATCH] containerd: two programs at once start a container only once
+
+Every program is started over a connection of its own. Two of them on a container that did not run each made an
+init, and the programs of one never saw those of the other: Windows programs waited for each other for good.
+---
+ containerd/src/server.c | 36 +++++++++++++++++++++++++++---------
+ 1 file changed, 27 insertions(+), 9 deletions(-)
+
+diff --git a/containerd/src/server.c b/containerd/src/server.c
+index 276c560..051d0e9 100644
+--- a/containerd/src/server.c
++++ b/containerd/src/server.c
+@@ -9,6 +9,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <sys/file.h>
+ #include <sys/socket.h>
+ #include <sys/stat.h>
+ #include <time.h>
+@@ -315,6 +316,26 @@ static const char *start_container(struct request *q, const struct container *c,
+ 	return NULL;
+ }
+ 
++/* Starts the container when it is stopped; *is_new says whether it was. Every connection has a process of its own, and a person
++ * opens two programs one right after the other: both requests found nobody and each started a container, with the programs of one
++ * waiting for those of the other. */
++static const char *ensure_running(struct request *q, const struct container *c, const char *resolv, int *is_new)
++{
++	const char *error = NULL;
++	int lock = open_rootfs(q, c);
++	if (lock >= 0)
++		flock(lock, LOCK_EX);
++	*is_new = find_running_init(q, c->name) < 0;
++	if (*is_new)
++		error = start_container(q, c, resolv);
++	/* What was started meanwhile may have the file open as well: closing it here would not be enough. */
++	if (lock >= 0) {
++		flock(lock, LOCK_UN);
++		close(lock);
++	}
++	return error;
++}
++
+ static int is_cgroup_empty(const char *dir)
+ {
+ 	char path[PATH_MAX + 32], text[64];
+@@ -581,10 +602,9 @@ static const char *handle_start(struct request *q)
+ 	char text[512];
+ 	const char *resolv = NULL;
+ 	const char *error = find_named(q, "name", &c);
+-	int is_new = !error && find_running_init(q, c.name) < 0;
++	int is_new = 0;
+ 	error = error ? error : build_resolv(q, text, sizeof text, &resolv);
+-	if (is_new && !error)
+-		error = start_container(q, &c, resolv);
++	error = error ? error : ensure_running(q, &c, resolv, &is_new);
+ 	if (error)
+ 		return error;
+ 	if (!is_new)
+@@ -942,10 +962,9 @@ static const char *handle_provision(struct request *q)
+ 	char text[512];
+ 	const char *resolv = NULL;
+ 	const char *error = find_named(q, "name", &c);
+-	int is_new = !error && find_running_init(q, c.name) < 0;
++	int is_new = 0;
+ 	error = error ? error : build_resolv(q, text, sizeof text, &resolv);
+-	if (is_new && !error)
+-		error = start_container(q, &c, resolv);
++	error = error ? error : ensure_running(q, &c, resolv, &is_new);
+ 	if (error)
+ 		return error;
+ 	if (!is_new)
+@@ -1028,9 +1047,8 @@ static const char *handle_exec(struct request *q)
+ 	int pty = -1, pid = 0;
+ 	const char *error = find_named(q, "name", &c);
+ 	error = error ? error : read_exec(q, &c, &x);
+-	int is_new = !error && find_running_init(q, c.name) < 0;
+-	if (is_new)
+-		error = start_container(q, &c, NULL);
++	int is_new = 0;
++	error = error ? error : ensure_running(q, &c, NULL, &is_new);
+ 	if (error)
+ 		return error;
+ 	start_user_session(q, &c, is_new);

@@ -1,0 +1,116 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 15:15:23 +0200
+Subject: [PATCH] The side buttons of a mouse, and the key for a menu, are for
+ the program
+
+While no other button is held Android drops the event of a side button and gives the window a key instead: Back
+did nothing in programs, and games never heard of either. Back does not even come as a key.
+---
+ src/org/lineageos/pcwayland/WaylandView.kt    | 11 +++++++
+ src/org/lineageos/pcwayland/WindowActivity.kt | 29 ++++++++++++++++++-
+ 2 files changed, 39 insertions(+), 1 deletion(-)
+
+diff --git a/src/org/lineageos/pcwayland/WaylandView.kt b/src/org/lineageos/pcwayland/WaylandView.kt
+index 2e7d45e..8a27a22 100644
+--- a/src/org/lineageos/pcwayland/WaylandView.kt
++++ b/src/org/lineageos/pcwayland/WaylandView.kt
+@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
+ import android.app.Activity
+ import android.content.Context
+ import android.graphics.Bitmap
++import android.os.SystemClock
+ import android.view.InputDevice
+ import android.view.MotionEvent
+ import android.view.PointerIcon
+@@ -111,6 +112,15 @@ class WaylandView(context: Context, private val window: Int) : SurfaceView(conte
+         return onFingers(event)
+     }
+ 
++    /**
++     * A side button of the mouse, Back or Forward. While no other button is held Android tells a window of them as keys only: it drops
++     * the button's own event, as nothing is down. Otherwise, and with the pointer captured, that one comes, to [onButtons].
++     */
++    fun onSideButton(button: Int, isPressed: Boolean) {
++        if (hasPointerCapture() || buttons and SIDE_BUTTONS.inv() != 0) return
++        sendButtons(if (isPressed) buttons or button else buttons and button.inv(), SystemClock.uptimeMillis())
++    }
++
+     /** Pointer capture (a client locked the pointer): only relative motion and buttons arrive. */
+     override fun onCapturedPointerEvent(event: MotionEvent): Boolean {
+         for (h in 0 until event.historySize) sendEarlier(event, h, event.getHistoricalX(h), event.getHistoricalY(h))
+@@ -395,6 +405,7 @@ class WaylandView(context: Context, private val window: Int) : SurfaceView(conte
+     }
+ 
+     companion object {
++        private const val SIDE_BUTTONS = PointerMapping.BACK or PointerMapping.FORWARD
+         private const val AXIS_SOURCE_WHEEL = 0
+         private const val AXIS_SOURCE_FINGER = 1
+         private const val LEAVE_DELAY_MS = 50L
+diff --git a/src/org/lineageos/pcwayland/WindowActivity.kt b/src/org/lineageos/pcwayland/WindowActivity.kt
+index 4740607..09bcdac 100644
+--- a/src/org/lineageos/pcwayland/WindowActivity.kt
++++ b/src/org/lineageos/pcwayland/WindowActivity.kt
+@@ -8,12 +8,17 @@ import android.graphics.Point
+ import android.hardware.display.DisplayManager
+ import android.os.Bundle
+ import android.os.OutcomeReceiver
++import android.view.InputDevice
+ import android.view.KeyEvent
+ import android.view.View
+ import android.view.WindowInsets
+ import android.view.WindowInsetsController
++import android.window.BackEvent
++import android.window.OnBackAnimationCallback
++import android.window.OnBackInvokedDispatcher
+ import org.lineageos.pcwayland.core.Bounds
+ import org.lineageos.pcwayland.core.KeymapTable
++import org.lineageos.pcwayland.core.PointerMapping
+ import org.lineageos.pcwayland.core.WindowPlacement
+ import org.lineageos.pcwayland.core.WindowRequest
+ 
+@@ -36,6 +41,22 @@ open class WindowActivity : Activity() {
+     private val fit = TaskFit(task, { view }, ::canResize)
+     private val hub get() = (application as WaylandApp).windows
+ 
++    // Back, from a mouse's side button, a keyboard or the taskbar, never reaches onKeyDown: Android gives it to this.
++    private val back = object : OnBackAnimationCallback {
++        override fun onBackStarted(backEvent: BackEvent) {
++            view?.onSideButton(PointerMapping.BACK, true)
++        }
++
++        override fun onBackInvoked() {
++            view?.onSideButton(PointerMapping.BACK, true)
++            view?.onSideButton(PointerMapping.BACK, false)
++        }
++
++        override fun onBackCancelled() {
++            view?.onSideButton(PointerMapping.BACK, false)
++        }
++    }
++
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
+         window = intent.getIntExtra(EXTRA_WINDOW, 0)
+@@ -44,6 +65,7 @@ open class WindowActivity : Activity() {
+             return
+         }
+         view = WaylandView(this, window).also { setContentView(it) }
++        onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, back)
+         hub.attach(window, this)
+         updateTaskDescription()
+     }
+@@ -257,7 +279,12 @@ open class WindowActivity : Activity() {
+     // Key repeats come from the client (wl_keyboard.repeat_info); system keys stay with Android, and so do the
+     // keys Android acts on only when the focused window leaves them unhandled (ANDROID_KEYS).
+     private fun sendKey(event: KeyEvent, isPressed: Boolean): Boolean {
+-        if (event.isSystem || event.keyCode in ANDROID_KEYS || window == 0) return false
++        if (event.isFromSource(InputDevice.SOURCE_MOUSE) || event.isFromSource(InputDevice.SOURCE_MOUSE_RELATIVE)) {
++            if (event.keyCode == KeyEvent.KEYCODE_FORWARD) view?.onSideButton(PointerMapping.FORWARD, isPressed)
++            return true
++        }
++        val isAndroids = event.isSystem && event.keyCode != KeyEvent.KEYCODE_MENU || event.keyCode in ANDROID_KEYS
++        if (isAndroids || window == 0) return false
+         if (isLeftToAndroid(event, isPressed)) return false
+         val keyName = KeyEvent.keyCodeToString(event.keyCode).removePrefix("KEYCODE_")
+         val code = KeymapTable.evdevCodeOf(event.scanCode, keyName, (application as WaylandApp).keyboards.layout) ?: return false

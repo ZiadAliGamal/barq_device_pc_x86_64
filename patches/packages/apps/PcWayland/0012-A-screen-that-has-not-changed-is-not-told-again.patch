@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 15:15:23 +0200
+Subject: [PATCH] A screen that has not changed is not told again
+
+Every window was laid out anew with each event of a screen, also those that changed nothing.
+---
+ src/org/lineageos/pcwayland/DisplaySync.kt | 20 ++++++++++++++++----
+ 1 file changed, 16 insertions(+), 4 deletions(-)
+
+diff --git a/src/org/lineageos/pcwayland/DisplaySync.kt b/src/org/lineageos/pcwayland/DisplaySync.kt
+index 674fc62..62cc258 100644
+--- a/src/org/lineageos/pcwayland/DisplaySync.kt
++++ b/src/org/lineageos/pcwayland/DisplaySync.kt
+@@ -19,6 +19,10 @@ class DisplaySync(private val context: Context) : DisplayManager.DisplayListener
+     private val manager = context.getSystemService(DisplayManager::class.java)
+     private val known = mutableSetOf<Int>()
+ 
++    // What the compositor has of each: Android tells of a display also when only its brightness changed, and every window would be
++    // told its size anew.
++    private val sent = mutableMapOf<Int, List<Number>>()
++
+     /** Main thread. */
+     fun start() {
+         manager.registerDisplayListener(this, Handler(Looper.getMainLooper()))
+@@ -44,14 +48,22 @@ class DisplaySync(private val context: Context) : DisplayManager.DisplayListener
+             display.getRealMetrics(metrics)
+             val place = places?.get(display.displayId)
+             val work = workAreaOf(display)
++            val refresh = (display.refreshRate * 1000).roundToInt()
++            val left = place?.left?.roundToInt() ?: 0
++            val top = place?.top?.roundToInt() ?: 0
++            val workWidth = work?.let { it.right - it.left } ?: 0
++            val workHeight = work?.let { it.bottom - it.top } ?: 0
++            val now = listOf(metrics.widthPixels, metrics.heightPixels, metrics.density, refresh, left, top, workWidth, workHeight)
++            if (sent.put(display.displayId, now) == now) return@forEach
+             NativeCompositor.nativeSetDisplay(
+-                display.displayId, metrics.widthPixels, metrics.heightPixels, metrics.density,
+-                (display.refreshRate * 1000).roundToInt(), place?.left?.roundToInt() ?: 0, place?.top?.roundToInt() ?: 0,
+-                work?.let { it.right - it.left } ?: 0, work?.let { it.bottom - it.top } ?: 0,
++                display.displayId, metrics.widthPixels, metrics.heightPixels, metrics.density, refresh, left, top, workWidth, workHeight,
+             )
+         }
+         val present = displays.map { it.displayId }.toSet()
+-        (known - present).forEach(NativeCompositor::nativeRemoveDisplay)
++        (known - present).forEach {
++            sent.remove(it)
++            NativeCompositor.nativeRemoveDisplay(it)
++        }
+         known.clear()
+         known.addAll(present)
+     }

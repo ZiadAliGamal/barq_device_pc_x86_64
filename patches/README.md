@@ -89,8 +89,16 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0006 | Windows and Mac programs get to know the dark theme, the color, the scale and the numerals of the system |
 | | 0007 | A window that draws its own title bar, as browsers do, moves like all others: also when it is maximized or as wide as the screen |
 | | 0008 | A Windows program that asks for the focus and has it changes nothing; the whole desktop was arranged anew each time |
+| | 0009 | Programs get the whole way of a mouse that reports often, not a part of it; a scroll bar goes on to follow outside of its window |
+| | 0010 | The side buttons of a mouse and the keyboard's key for a menu reach Windows, Mac and Linux programs |
+| | 0011 | A program that changes its title all the time does not hold up the mouse and the keys of the others |
+| | 0012 | Windows are not laid out anew when a screen has not changed |
+| | 0013 | The process that all windows of Windows, Mac and Linux programs need is not among the first to go when the memory gets short; its sound comes first |
 | `packages/apps/PcTerminal` | 0002 | Windows programs wait for each other inside the kernel, some twenty times as fast, and Mac programs share their pictures with the graphics chip (with device 0018) |
 | | 0003 | The server that shows the pictures of Windows and X11 programs comes before a program that keeps every core busy |
+| | 0004 | Two programs that open at the same time find each other: each could start the Windows part for itself, and wait for the other for good |
+| | 0005 | A program that takes all of the memory is ended itself, and not everything else before it |
+| | 0006 | Programs and games see a game controller that is plugged in while they are open |
 | `packages/apps/PcTaskManager` | 0001 | The system's own programs under our name |
 | | 0002 | The details show the names on a small screen too |
 | `packages/apps/PcTextEditor` | 0001 | Teal and blue where the app has purple in its code |

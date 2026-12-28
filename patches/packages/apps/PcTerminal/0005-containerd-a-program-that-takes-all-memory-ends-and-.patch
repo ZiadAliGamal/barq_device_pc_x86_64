@@ -1,0 +1,81 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 15:15:13 +0200
+Subject: [PATCH] containerd: a program that takes all memory ends, and not the
+ others
+
+They had the value of the service that starts them, which is never ended: when the memory ran out the system
+ended everything else first. The X server that all windows need stays the last of them.
+---
+ containerd/src/mounts.h       |  2 +-
+ containerd/src/session.c      |  6 +++---
+ containerd/src/sysops_linux.c | 19 +++++++++++++++++++
+ 3 files changed, 23 insertions(+), 4 deletions(-)
+
+diff --git a/containerd/src/mounts.h b/containerd/src/mounts.h
+index 09e6fd9..eb1e058 100644
+--- a/containerd/src/mounts.h
++++ b/containerd/src/mounts.h
+@@ -5,7 +5,7 @@
+ #pragma once
+ #include <stddef.h>
+ 
+-#define MOUNT_STEPS_MAX 32 /* build_mount_plan makes 29 at most */
++#define MOUNT_STEPS_MAX 32 /* build_mount_plan makes 31 at most */
+ 
+ enum mount_kind {
+ 	MOUNT_PROC,    /* a proc of the container's pid namespace */
+diff --git a/containerd/src/session.c b/containerd/src/session.c
+index 0732291..e818b3f 100644
+--- a/containerd/src/session.c
++++ b/containerd/src/session.c
+@@ -371,13 +371,13 @@ struct piece {
+ 	int nice;
+ };
+ 
+-/* The distro's programs first, then the bundle's; X11 the other way round: the bundle's Xwayland has glamor,
+- * DRI3 and GLX with its own Mesa, the same on every distro, and a distro's is only the fallback. No dbus-broker: it needs
+- * systemd's user instance, which no container runs, and left alone it keeps a socket nobody answers. */
+ /* Every picture of every X11 program goes through the server, and it draws nothing by itself that could take long. Threads of
+  * Windows programs may be at -2 and more (Wine carries over their priorities); at 0 the server waited for a busy game. */
+ #define SERVER_NICE -10
+ 
++/* The distro's programs first, then the bundle's; X11 the other way round: the bundle's Xwayland has glamor,
++ * DRI3 and GLX with its own Mesa, the same on every distro, and a distro's is only the fallback. No dbus-broker: it needs
++ * systemd's user instance, which no container runs, and left alone it keeps a socket nobody answers. */
+ static const struct piece PIECES[] = {
+ 	{ "locale", { "localedef" }, { { { "localedef" }, build_locale, 0 } }, NULL, 1, has_wanted_locale, 0 },
+ 	{ "pacman-keyring", { "pacman-key" }, { { { "sh", "pacman-key" }, build_pacman_keyring, 0 } }, NULL, 1, has_pacman_keyring, 0 },
+diff --git a/containerd/src/sysops_linux.c b/containerd/src/sysops_linux.c
+index 4a7aab7..21222e3 100644
+--- a/containerd/src/sysops_linux.c
++++ b/containerd/src/sysops_linux.c
+@@ -661,9 +661,28 @@ static void run_command(const struct exec_spec *spec, int slave, int status)
+ 	_exit(127);
+ }
+ 
++/* The daemon has the -1000 of a service of Android's init, and all that it starts would keep that: when a program uses up the
++ * memory the kernel would end everything else, and never that program. So they count a little more than an app that is open. The
++ * X server, without which no window stays, comes after them. By the host's /proc, before the container's is there. */
++#define PROGRAM_OOM_ADJ "100"
++#define SERVER_OOM_ADJ "-500"
++
++static void set_oom_adj(const struct sys_env *env, const struct exec_spec *spec)
++{
++	char path[PATH_MAX];
++	const char *value = spec->nice < 0 ? SERVER_OOM_ADJ : PROGRAM_OOM_ADJ;
++	snprintf(path, sizeof path, "%s/self/oom_score_adj", env->proc);
++	int fd = open(path, O_WRONLY | O_CLOEXEC);
++	if (fd < 0 || write(fd, value, strlen(value)) < 0)
++		errno = 0; /* denied in host trials */
++	if (fd >= 0)
++		close(fd);
++}
++
+ static void run_entering_child(const struct sys_env *env, const struct exec_spec *spec, int slave, int status, int report)
+ {
+ 	int ns[NS_COUNT];
++	set_oom_adj(env, spec);
+ 	if (!env->is_rootless && join_cgroup(env, spec->cgroup_dir, (int)syscall(SYS_getpid)))
+ 		errno = 0; /* stats miss it, nothing else */
+ 	if (open_namespaces(spec->init_pid, ns))
