@@ -8,10 +8,10 @@ Subject: [PATCH] A program that has the focus and asks for it changes nothing
  1 file changed, 3 insertions(+)
 
 diff --git a/src/org/lineageos/pcwayland/WindowActivity.kt b/src/org/lineageos/pcwayland/WindowActivity.kt
-index 6895816..4740607 100644
+index add081f..db67034 100644
 --- a/src/org/lineageos/pcwayland/WindowActivity.kt
 +++ b/src/org/lineageos/pcwayland/WindowActivity.kt
-@@ -207,7 +207,10 @@ open class WindowActivity : Activity() {
+@@ -210,7 +210,10 @@ open class WindowActivity : Activity() {
          task.moveTo(bounds, then = ::sendStates)
      }
  

@@ -15,10 +15,10 @@ through a binder, so it keeps up with the pointer.
  create mode 100644 libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/desktoptaskshandlers/WindowSlides.kt
 
 diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopTasksController.kt b/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopTasksController.kt
-index cf7a3d58..d50ee937 100644
+index e93382f4..dcf87346 100644
 --- a/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopTasksController.kt
 +++ b/libs/WindowManager/Shell/src/com/android/wm/shell/desktopmode/DesktopTasksController.kt
-@@ -4394,6 +4394,9 @@ class DesktopTasksController(
+@@ -4436,6 +4436,9 @@ class DesktopTasksController(
          return wct
      }
  
@@ -28,7 +28,7 @@ index cf7a3d58..d50ee937 100644
      private fun handleTaskLocationRequest(
          task: RunningTaskInfo,
          transition: IBinder,
-@@ -4718,17 +4721,29 @@ class DesktopTasksController(
+@@ -4760,17 +4763,29 @@ class DesktopTasksController(
          }
  
          val bounds =
@@ -69,7 +69,7 @@ index cf7a3d58..d50ee937 100644
          if (bounds != null) {
              logV("handleFreeformTaskPlacement decided placement bounds to be %s", bounds)
              wct.setBounds(task.token, bounds)
-@@ -7584,6 +7599,9 @@ class DesktopTasksController(
+@@ -7643,6 +7658,9 @@ class DesktopTasksController(
      }
  
      companion object {

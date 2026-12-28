@@ -9,7 +9,7 @@ They took the color of the window's black backdrop and were dark on a light desk
  1 file changed, 12 insertions(+), 1 deletion(-)
 
 diff --git a/src/org/lineageos/pcwayland/WindowActivity.kt b/src/org/lineageos/pcwayland/WindowActivity.kt
-index d3ed4bb..718b437 100644
+index b9d1a5e..1cba1c3 100644
 --- a/src/org/lineageos/pcwayland/WindowActivity.kt
 +++ b/src/org/lineageos/pcwayland/WindowActivity.kt
 @@ -27,6 +27,7 @@ open class WindowActivity : Activity() {
@@ -46,7 +46,7 @@ index d3ed4bb..718b437 100644
      /** The client did not answer a close in time: Close app ends it, Wait asks again later. */
      fun showNotResponding(onWait: () -> Unit, onClose: () -> Unit) {
          if (isFinishing || isDestroyed) return
-@@ -272,6 +281,8 @@ open class WindowActivity : Activity() {
+@@ -275,6 +284,8 @@ open class WindowActivity : Activity() {
  
      companion object {
          const val EXTRA_WINDOW = "org.lineageos.pcwayland.extra.WINDOW"

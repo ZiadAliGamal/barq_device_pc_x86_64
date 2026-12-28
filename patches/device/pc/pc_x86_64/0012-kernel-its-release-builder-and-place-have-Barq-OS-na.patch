@@ -10,7 +10,7 @@ Subject: [PATCH] kernel: its release, builder and place have Barq OS' name
  2 files changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/kernel/build_kernel.sh b/kernel/build_kernel.sh
-index bcb7cfd..46a04e9 100755
+index 90ebf58..4e5b269 100755
 --- a/kernel/build_kernel.sh
 +++ b/kernel/build_kernel.sh
 @@ -18,8 +18,8 @@ REQUIRED=${KERNEL_ANDROID_BASE:-$TOP/kernel/configs/b/android-6.12/android-base.

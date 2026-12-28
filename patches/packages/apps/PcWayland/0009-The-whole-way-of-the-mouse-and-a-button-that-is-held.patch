@@ -12,7 +12,7 @@ bar stopped to follow when the pointer left the window, which never heard that t
  1 file changed, 33 insertions(+), 6 deletions(-)
 
 diff --git a/src/org/lineageos/pcwayland/WaylandView.kt b/src/org/lineageos/pcwayland/WaylandView.kt
-index db2086a..2e7d45e 100644
+index b0e3735..59696ef 100644
 --- a/src/org/lineageos/pcwayland/WaylandView.kt
 +++ b/src/org/lineageos/pcwayland/WaylandView.kt
 @@ -104,6 +104,8 @@ class WaylandView(context: Context, private val window: Int) : SurfaceView(conte

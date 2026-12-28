@@ -11,7 +11,7 @@ than its status area and the notifications.
  1 file changed, 15 insertions(+), 3 deletions(-)
 
 diff --git a/packages/SystemUI/src/com/android/systemui/desktop/DesktopHeadsUpCardsWindow.kt b/packages/SystemUI/src/com/android/systemui/desktop/DesktopHeadsUpCardsWindow.kt
-index a9fdd6e4..89b9c5e6 100644
+index 6e8f7976..44c0a4ff 100644
 --- a/packages/SystemUI/src/com/android/systemui/desktop/DesktopHeadsUpCardsWindow.kt
 +++ b/packages/SystemUI/src/com/android/systemui/desktop/DesktopHeadsUpCardsWindow.kt
 @@ -170,7 +170,7 @@ constructor(

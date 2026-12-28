@@ -12,7 +12,7 @@ did nothing in programs, and games never heard of either. Back does not even com
  2 files changed, 39 insertions(+), 1 deletion(-)
 
 diff --git a/src/org/lineageos/pcwayland/WaylandView.kt b/src/org/lineageos/pcwayland/WaylandView.kt
-index 2e7d45e..8a27a22 100644
+index 59696ef..4366b5c 100644
 --- a/src/org/lineageos/pcwayland/WaylandView.kt
 +++ b/src/org/lineageos/pcwayland/WaylandView.kt
 @@ -4,6 +4,7 @@ import android.annotation.SuppressLint
@@ -48,7 +48,7 @@ index 2e7d45e..8a27a22 100644
          private const val AXIS_SOURCE_FINGER = 1
          private const val LEAVE_DELAY_MS = 50L
 diff --git a/src/org/lineageos/pcwayland/WindowActivity.kt b/src/org/lineageos/pcwayland/WindowActivity.kt
-index 4740607..09bcdac 100644
+index db67034..ab3fae4 100644
 --- a/src/org/lineageos/pcwayland/WindowActivity.kt
 +++ b/src/org/lineageos/pcwayland/WindowActivity.kt
 @@ -8,12 +8,17 @@ import android.graphics.Point
@@ -100,7 +100,7 @@ index 4740607..09bcdac 100644
          hub.attach(window, this)
          updateTaskDescription()
      }
-@@ -257,7 +279,12 @@ open class WindowActivity : Activity() {
+@@ -260,7 +282,12 @@ open class WindowActivity : Activity() {
      // Key repeats come from the client (wl_keyboard.repeat_info); system keys stay with Android, and so do the
      // keys Android acts on only when the focused window leaves them unhandled (ANDROID_KEYS).
      private fun sendKey(event: KeyEvent, isPressed: Boolean): Boolean {

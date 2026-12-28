@@ -63,7 +63,7 @@ index 0000000..a29b4d4
 +    }
 +}
 diff --git a/src/org/lineageos/pcwayland/WindowActivity.kt b/src/org/lineageos/pcwayland/WindowActivity.kt
-index f0b926b..d3ed4bb 100644
+index 28b47dd..b9d1a5e 100644
 --- a/src/org/lineageos/pcwayland/WindowActivity.kt
 +++ b/src/org/lineageos/pcwayland/WindowActivity.kt
 @@ -119,7 +119,7 @@ open class WindowActivity : Activity() {

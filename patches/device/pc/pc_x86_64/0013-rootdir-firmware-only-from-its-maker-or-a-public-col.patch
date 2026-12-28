@@ -11,7 +11,7 @@ file can put it into its place.
  2 files changed, 7 insertions(+), 5 deletions(-)
 
 diff --git a/rootdir/init.pc.rc b/rootdir/init.pc.rc
-index 9da9718..ab5d13a 100644
+index 03daea8..f40b582 100644
 --- a/rootdir/init.pc.rc
 +++ b/rootdir/init.pc.rc
 @@ -1,4 +1,4 @@

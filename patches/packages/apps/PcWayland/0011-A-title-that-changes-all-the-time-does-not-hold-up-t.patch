@@ -6,15 +6,15 @@ Subject: [PATCH] A title that changes all the time does not hold up the mouse
 Every change made the icon and the description of the window anew and read the list of all programs twice, on the
 thread that brings the mouse and the keys to all windows.
 ---
- src/org/lineageos/pcwayland/AppCatalog.kt | 14 +++++++++++++-
+ src/org/lineageos/pcwayland/AppCatalog.kt | 16 +++++++++++++++-
  src/org/lineageos/pcwayland/WindowHub.kt  | 17 ++++++++++++++++-
- 2 files changed, 29 insertions(+), 2 deletions(-)
+ 2 files changed, 31 insertions(+), 2 deletions(-)
 
 diff --git a/src/org/lineageos/pcwayland/AppCatalog.kt b/src/org/lineageos/pcwayland/AppCatalog.kt
-index 60cf526..a736893 100644
+index 60cf526..d285ec4 100644
 --- a/src/org/lineageos/pcwayland/AppCatalog.kt
 +++ b/src/org/lineageos/pcwayland/AppCatalog.kt
-@@ -27,7 +27,15 @@ class AppCatalog(private val context: Context) {
+@@ -27,7 +27,17 @@ class AppCatalog(private val context: Context) {
      private val iconDir get() = File(context.filesDir, "icons").apply { mkdirs() }
  
      /** Every app that can run, launcher entries and NoDisplay ones. */
@@ -23,15 +23,17 @@ index 60cf526..a736893 100644
 +        val file = listFile
 +        val state = Triple(file.path, file.lastModified(), file.length())
 +        if (state != readState) {
-+            readEntries = CatalogJson.read(runCatching { file.readText() }.getOrDefault(""))
-+            readState = state
++            val text = runCatching { file.readText() }.getOrNull()
++            readEntries = CatalogJson.read(text.orEmpty())
++            // One that is there and could not be read now is asked for again.
++            readState = state.takeIf { text != null || !file.exists() }
 +        }
 +        readEntries
 +    }
  
      /** The apps with a launcher entry. */
      fun shortcuts(): List<AppShortcut> = ShortcutPlan.launcherEntriesOf(entries())
-@@ -98,6 +106,10 @@ class AppCatalog(private val context: Context) {
+@@ -98,6 +108,10 @@ class AppCatalog(private val context: Context) {
          private const val SVG_SIZE = 192
          private const val DEFAULT_USER = "user"
  

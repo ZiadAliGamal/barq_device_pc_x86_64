@@ -9,10 +9,10 @@ Subject: [PATCH] Barq Connect is found under its own name
  2 files changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/res/values/pc_strings.xml b/res/values/pc_strings.xml
-index f360bd6..12d13b0 100644
+index ad45d41..e34dee8 100644
 --- a/res/values/pc_strings.xml
 +++ b/res/values/pc_strings.xml
-@@ -187,8 +187,8 @@
+@@ -188,8 +188,8 @@
  
      <!-- Connected devices: the phone link (packages/apps/CapivaConnect) -->
      <string name="capiva_connect_title" translatable="false">CapivaConnect</string>

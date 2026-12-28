@@ -25,26 +25,24 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0011 | The folders on the disks carry our name, so Barq OS can sit beside another system of the same base |
 | | 0012, 0015 | The kernel and the drivers say that they are Barq OS' |
 | | 0013 | Firmware that has to be fetched comes from its maker or a public collection, not from a private server |
-| | 0016 | ARM apps start: a setting meant for another translator stopped all of them |
-| | 0017 | Files that the ISO has twice are on the medium once |
-| | 0018 | Two parts of the kernel for the programs in containers: how Windows programs wait for each other, and memory that a program shares with the graphics chip |
+| | 0016 | Files that the ISO has twice are on the medium once |
+| | 0017 | Two parts of the kernel for the programs in containers: how Windows programs wait for each other, and memory that a program shares with the graphics chip |
 | `frameworks/base` | 0001 | The bar's popups open under their button in Arabic too; they opened on the other side |
-| | 0002, 0011 | The phone panel leads to our phone app, and knows the computer's side under our name |
+| | 0002, 0010 | The phone panel leads to our phone app, and knows the computer's side under our name |
 | | 0003 | The desktop bar's own colors: slate and sky instead of lavender |
-| | 0004 | The wallpaper's colors stay after a restart |
-| | 0005 | A light window's title bar keeps its dark buttons in the dark theme |
-| | 0006 | Overlays are no apps: they fill no list of apps any more |
-| | 0007 | The system's own dialogs are right to left in Arabic, Hebrew and Persian |
-| | 0008 | An app does not lose the network for good because the system looked at it in the middle of an update |
-| | 0009 | Meta+Space and left Alt+Shift change the language, as on other computers |
-| | 0010 | A damaged file about the use of apps does not make the computer start again and again |
-| | 0012 | The tool for screenshots no longer shows up in its own pictures on slow computers |
-| | 0013 | The open programs stay in the taskbar while a slow computer opens another |
-| | 0014 | The date in the bar changes with the language, also on a busy computer |
-| | 0015 | The battery's statistics find the processor in languages with numerals of their own |
-| | 0016 | New notifications come from the left in a language from right to left |
-| | 0017 | The list of notifications opens in its panel in a language from right to left; it was on the other side for a moment |
-| | 0018, 0019 | A window that draws its own title bar follows the pointer smoothly and goes over the edge of the screen |
+| | 0004 | A light window's title bar keeps its dark buttons in the dark theme |
+| | 0005 | Overlays are no apps: they fill no list of apps any more |
+| | 0006 | The system's own dialogs are right to left in Arabic, Hebrew and Persian |
+| | 0007 | An app does not lose the network for good because the system looked at it in the middle of an update |
+| | 0008 | Meta+Space and left Alt+Shift change the language, as on other computers |
+| | 0009 | A damaged file about the use of apps does not make the computer start again and again |
+| | 0011 | The tool for screenshots no longer shows up in its own pictures on slow computers |
+| | 0012 | The open programs stay in the taskbar while a slow computer opens another |
+| | 0013 | The date in the bar changes with the language, also on a busy computer |
+| | 0014 | The battery's statistics find the processor in languages with numerals of their own |
+| | 0015 | New notifications come from the left in a language from right to left |
+| | 0016 | The list of notifications opens in its panel in a language from right to left; it was on the other side for a moment |
+| | 0017, 0018 | A window that draws its own title bar follows the pointer smoothly and goes over the edge of the screen |
 | `frameworks/libs/systemui` | 0001 | One family of color for the usual styles, which add purple beside any blue |
 | | 0002 | The day on the calendar's icon in the numerals of the system |
 | `packages/apps/Launcher3` | 0001 | The switch of Barq Connect under its own name |
@@ -94,7 +92,7 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0011 | A program that changes its title all the time does not hold up the mouse and the keys of the others |
 | | 0012 | Windows are not laid out anew when a screen has not changed |
 | | 0013 | The process that all windows of Windows, Mac and Linux programs need is not among the first to go when the memory gets short; its sound comes first |
-| `packages/apps/PcTerminal` | 0002 | Windows programs wait for each other inside the kernel, some twenty times as fast, and Mac programs share their pictures with the graphics chip (with device 0018) |
+| `packages/apps/PcTerminal` | 0002 | Windows programs wait for each other inside the kernel, some twenty times as fast, and Mac programs share their pictures with the graphics chip (with device 0017) |
 | | 0003 | The server that shows the pictures of Windows and X11 programs comes before a program that keeps every core busy |
 | | 0004 | Two programs that open at the same time find each other: each could start the Windows part for itself, and wait for the other for good |
 | | 0005 | A program that takes all of the memory is ended itself, and not everything else before it |

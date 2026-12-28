@@ -23,7 +23,7 @@ index 5722977..43afefa 100644
  # Android does not use rfkill for Wi-Fi: a radio another system left blocked (airplane mode, the
  # laptop's Wi-Fi key) kept the Wi-Fi toggle from ever turning on, and a laptop's own switch blocks
 diff --git a/rootdir/ueventd.rc b/rootdir/ueventd.rc
-index 038e057..5dab26d 100644
+index 4c0c4b7..20756cc 100644
 --- a/rootdir/ueventd.rc
 +++ b/rootdir/ueventd.rc
 @@ -3,6 +3,10 @@ modalias_handling enabled
