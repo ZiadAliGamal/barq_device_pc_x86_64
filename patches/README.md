@@ -52,6 +52,7 @@ kernel/config.d/name.config                              kernel options, one fil
 | | 0005 | The icons and widgets of the desktop begin at the right in a language from right to left |
 | | 0006 | The first pinned app of the taskbar is beside the Start button there too |
 | | 0007 | The names under the desktop's icons change with the language, also on a busy computer |
+| | 0008 | The start key opens the start menu after every start of the computer; in one start of ten it did nothing |
 | `packages/apps/Settings` | 0001 | The Bluetooth page finds headphones, keyboards and phones on older Intel chips |
 | | 0002 | A search among the languages that comes too early does not close the page |
 | | 0003 | One's own private DNS name is not replaced by a provider's |

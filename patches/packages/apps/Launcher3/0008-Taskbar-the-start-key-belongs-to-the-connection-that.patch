@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZiadAliGamal <322548377+ZiadAliGamal@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 15:57:33 +0200
+Subject: [PATCH] Taskbar: the start key belongs to the connection that is
+ there
+
+SystemUI connects to the launcher several times while the computer starts. The taskbar of a
+connection that has ended already was still made after that, and took the start key from the one
+that is there: in about one start of ten the key opened nothing until the next start.
+---
+ quickstep/src/com/android/quickstep/AllAppsActionManager.kt | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/quickstep/src/com/android/quickstep/AllAppsActionManager.kt b/quickstep/src/com/android/quickstep/AllAppsActionManager.kt
+index 6b60e4d..c10173c 100644
+--- a/quickstep/src/com/android/quickstep/AllAppsActionManager.kt
++++ b/quickstep/src/com/android/quickstep/AllAppsActionManager.kt
+@@ -114,6 +114,10 @@ constructor(
+ 
+     private fun updateSystemAction() {
+         synchronized(this) {
++            // SystemUI connects several times while the computer starts, and each connection has a
++            // manager of its own. The taskbar of one that has ended is still made after that and
++            // comes here: it must not take the key from the connection that is there now.
++            if (onSettingsChangeSafeCloseable == null) return
+             val isInSetupFlow = isSetupUiVisible || !isUserSetupComplete
+             val shouldRegisterAction =
+                 (isHomeAndOverviewSame || isTaskbarPresent) && !isInSetupFlow && isUserUnlocked
+-- 
+2.43.0
+
